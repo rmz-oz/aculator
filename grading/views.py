@@ -27,6 +27,7 @@ from .access import (
     role_of,
     visible_enrollments,
 )
+from .alms import ALMSError
 from .alms_import import assessment_snapshot, build_preview
 from .bologna import CatalogueError
 from .demo import demo_user
@@ -692,7 +693,18 @@ def alms_grade_import(request, offering_id):
         )
 
     # Load remote data outside the database transaction.
-    items = import_string(loader_path)(offering)
+
+    try:
+        items = import_string(loader_path)(offering)
+    except ALMSError as error:
+        return _alms_page(request, offering, errors=[str(error)], status=502)
+
+    if not items:
+        return _alms_page(
+            request, offering,
+            errors=[_("ALMS returned no supported grade items for this course.")],
+        )
+
     if request.method == "GET":
         return _alms_page(request, offering, items=items)
 
