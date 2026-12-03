@@ -39,7 +39,9 @@ def grouped_means(groups):
 def calculate_course(grades, lo_weights, component_weights):
     """Return LO scores, component scores, LO counts, and PO counts.
 
-    grades maps assessment IDs to (score, max_score).
+    grades maps assessment IDs to (score, max_score). max_score must be
+    positive. An absence that counts is a score of 0; leave out grades that
+    do not count (missing, or replaced by a makeup).
     lo_weights contains (assessment_id, lo_id, weight) rows.
     component_weights contains (lo_id, (po_code, component_code), level) rows.
     """
@@ -91,7 +93,12 @@ def po_display_scores(component_scores):
 
 
 def evaluate_po_report(definitions, component_scores, threshold):
-    """Evaluate each PO against its defined components and the raw threshold."""
+    """Evaluate each PO against its defined components and the raw threshold.
+
+    definitions contains (po_code, [(component_code, description), ...]) rows.
+    A component without a score has status "no evidence" and keeps its PO
+    from being met; a PO without defined components is not met.
+    """
     threshold = Decimal(str(threshold))
     if not threshold.is_finite() or not ZERO <= threshold <= HUNDRED:
         raise ValueError("Threshold must be between 0 and 100.")

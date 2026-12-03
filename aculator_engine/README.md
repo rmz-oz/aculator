@@ -36,6 +36,10 @@ attempts that count before calling `combine_components` with ECTS weights.
 Use `evaluate_po_report` for threshold checks on unrounded scores and
 `display` to round for presentation.
 
+The Aculator app also computes the same scores in SQL (`refresh_scores()`,
+migration 0014) for its reports. `grading/test_score_tables.py` keeps the two
+equal; change both together.
+
 ## Tests
 
 From the repository root:

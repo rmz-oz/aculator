@@ -1,6 +1,7 @@
 [tool.ruff]
 line-length = 120
 extend-exclude = ["**/migrations"]
+
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"

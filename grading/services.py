@@ -86,7 +86,9 @@ def _component_results(enrollments):
     offerings = set(offering_of.values())
 
     grades_by_enrollment = defaultdict(dict)
-    # Filter by term so PostgreSQL can read only the relevant grade partitions.
+    # Grades are partitioned by term (#33). Naming the terms lets PostgreSQL
+    # plan and read only their partitions; without it every partition is
+    # planned (docs/partitioning.md). Costs one small query.
     terms = set(CourseOffering.objects.filter(pk__in=offerings).values_list("term_id", flat=True))
     grades = list(
         Grade.objects.filter(
@@ -96,6 +98,8 @@ def _component_results(enrollments):
         ).select_related("assessment")
     )
 
+    # Absent grades are stored as 0 and count. max_score > 0 is a database
+    # constraint, so the engine's division is safe.
     for grade in grades:
         grades_by_enrollment[grade.enrollment_id][grade.assessment_id] = (
             grade.score,
@@ -176,7 +180,11 @@ def course_po_scores(enrollment):
 
 
 def student_component_scores(student, enrollments=None):
-    """Combine each component across the student's eligible courses using ECTS weights."""
+    """Combine each component across courses using ECTS weights.
+
+    `enrollments` narrows the courses, e.g. to the ones a viewer may see;
+    by default every course the student has taken counts.
+    """
     every_course = enrollments is None
     if every_course:
         enrollments = Enrollment.objects.all()
@@ -218,7 +226,11 @@ def offering_po_scores(offering):
 
 
 def po_report(component_scores, threshold):
-    """Evaluate every defined component using unrounded scores."""
+    """Evaluate every defined component using unrounded scores.
+
+    Missing evidence has score=None and blocks PO attainment.
+    A PO without defined components is not met.
+    """
     outcomes = ProgramOutcome.objects.prefetch_related("components")
     definitions = (
         (po.code, [(component.code, component.description) for component in po.components.all()])
@@ -262,7 +274,6 @@ def department_po_scores(min_students=DEPARTMENT_MIN_STUDENTS):
             [min_students],
         )
         return {code: score for code, score in cursor.fetchall()}
-
 
 def report_scores_from_views(enrollments):
     """Read report scores from materialized views and count graded evidence."""
