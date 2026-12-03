@@ -202,5 +202,6 @@ Extra work, no points: decision notes on outcome weights ([#62](https://github.c
 
 ### Planning (2026-12-03)
 
-- Goal: an instructor takes grades from ALMS with a preview, students and the head see weak POs and changed scores, and five people try the app.
+- Goal: an instructor takes grades from ALMS with a preview; the head sees POs under target and records what is done about them, with an email (MÜDEK closing the loop, #19); a student sees which PO moved after new grades (#52) and which electives feed a weak PO (#51); five people try the app and what they hit becomes issues (#55).
 - 36 points, above the average of 28: 29 new and 7 carried over (#82, #96, #50). #83, #84 and #54 were opened as pull requests on the first day.
+- Report section 2 numbers come from the milestones: `python scripts/sprint_stats.py --check` writes `docs/report-data/` and fails if the velocity here differs from GitHub.
