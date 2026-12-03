@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<h1>{% trans "Import grades from ALMS" %}</h1>
+<p>{{ offering.course.code }} — {{ offering.term }}</p>
+
+{% if errors %}
+<div role="alert">
+  <ul>
+    {% for error in errors %}
+    <li>{{ error }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if saved_count %}
+<p role="status">
+  {% blocktrans count count=saved_count %}Saved {{ count }} grade.{% plural %}Saved {{ count }} grades.{% endblocktrans %}
+</p>
+{% endif %}
+
+{% if items %}
+<form method="post">
+  {% csrf_token %}
+  {% for item in items %}
+  <div class="field">
+    <label for="item_{{ item.id }}">{{ item.name }} ({{ item.max_score }})</label>
+    <select id="item_{{ item.id }}" name="item_{{ item.id }}">
+      <option value="">{% trans "Leave unmatched" %}</option>
+      {% for assessment in assessments %}
+      {% with assessment_id=assessment.pk|stringformat:"s" %}
+      <option value="{{ assessment_id }}"{% if item.selected_assessment == assessment_id %} selected{% endif %}>
+        {{ assessment.name }} ({{ assessment.max_score }})
+      </option>
+      {% endwith %}
+      {% endfor %}
+    </select>
+  </div>
+  {% endfor %}
+  <button class="action" type="submit" name="action" value="preview">
+    {% trans "Preview changes" %}
+  </button>
+</form>
+{% endif %}
+
+{% if rows %}
+<table>
+  <caption>{% trans "Grade import preview" %}</caption>
+  <thead>
+    <tr>
+      <th scope="col">{% trans "ALMS item" %}</th>
+      <th scope="col">{% trans "Assessment" %}</th>
+      <th scope="col">{% trans "Student number" %}</th>
+      <th scope="col">{% trans "Current score" %}</th>
+      <th scope="col">{% trans "ALMS score" %}</th>
+      <th scope="col">{% trans "Status" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.item }}</td>
+      <td>{{ row.assessment|default:"—" }}</td>
+      <td>{{ row.student_number }}</td>
+      <td>{{ row.old_score|default_if_none:"—" }}</td>
+      <td>{{ row.score|default_if_none:"—" }}</td>
+      <td>{{ row.state }}{% if row.reason %} — {{ row.reason }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if preview_token %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="preview_token" value="{{ preview_token }}">
+  <button class="action" type="submit" name="action" value="confirm">
+    {% trans "Confirm import" %}
+  </button>
+</form>
+{% endif %}
+
+<p><a href="{% url 'course_report' offering.pk %}">{% trans "Back to course report" %}</a></p>
+{% endblock %}

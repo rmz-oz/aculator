@@ -42,6 +42,103 @@ class GradeImportTests(TransactionTestCase):
             for i in range(1, 4)
         ]
         self.client.force_login(self.instructor)
+
+    def test_alms_confirm_rolls_back_all_assessments_on_save_error(self):
+        second = Assessment.objects.create(
+            offering=self.offering,
+            name="Project",
+            max_score=D("50"),
+        )
+        items = [
+            {
+                "id": item_id,
+                "name": name,
+                "max_score": "50",
+                "grades": [{"student_number": "20230001", "score": "35"}],
+            }
+            for item_id, name in [("410", "ALMS Final"), ("411", "ALMS Project")]
+        ]
+        url = reverse("alms_grade_import", args=[self.offering.pk])
+
+        with (
+            self.settings(ALMS_GRADEBOOK_LOADER="grading.alms.load_gradebook"),
+            patch("grading.views.import_string", return_value=lambda offering: items),
+        ):
+            preview = self.client.post(url, {
+                "action": "preview",
+                "item_410": str(self.assessment.pk),
+                "item_411": str(second.pk),
+            })
+
+        self.assertEqual(preview.status_code, 200)
+        token = preview.context["preview_token"]
+        self.assertIsNotNone(token)
+        grades = Grade.objects.filter(assessment__in=[self.assessment, second])
+        self.assertFalse(grades.exists())
+
+        save_scores = views._save_scores
+
+        def fail_on_second_assessment(assessment, scores):
+            if assessment.pk == second.pk:
+                self.assertTrue(grades.filter(assessment=self.assessment).exists())
+                raise RuntimeError("Second assessment failed")
+            save_scores(assessment, scores)
+
+        with (
+            patch("grading.views._save_scores", side_effect=fail_on_second_assessment) as save,
+            self.assertRaisesMessage(RuntimeError, "Second assessment failed"),
+        ):
+            self.client.post(url, {"action": "confirm", "preview_token": token})
+
+        self.assertEqual(save.call_count, 2)
+        self.assertFalse(grades.exists())
+
+    def test_alms_preview_shows_changes_without_writing_until_confirmed(self):
+        Grade.objects.create(
+            assessment=self.assessment,
+            enrollment=self.enrollments[0],
+            score=D("20"),
+        )
+        items = [{
+            "id": "410",
+            "name": "ALMS Final",
+            "max_score": "50",
+            "grades": [
+                {"student_number": "20230001", "score": "35"},
+                {"student_number": "20230002", "score": "40"},
+                {"student_number": "20239999", "score": "28"},
+            ],
+        }]
+        url = reverse("alms_grade_import", args=[self.offering.pk])
+
+        with (
+            self.settings(ALMS_GRADEBOOK_LOADER="grading.alms.load_gradebook"),
+            patch("grading.views.import_string", return_value=lambda offering: items),
+        ):
+            preview = self.client.post(url, {
+                "action": "preview",
+                "item_410": str(self.assessment.pk),
+            })
+
+        self.assertContains(preview, "New")
+        self.assertContains(preview, "Changed")
+        self.assertContains(preview, "Unmatched")
+        self.assertEqual(
+            list(self.assessment.term_grades().values_list("score", flat=True)),
+            [D("20")],
+        )
+
+        response = self.client.post(url, {
+            "action": "confirm",
+            "preview_token": preview.context["preview_token"],
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            dict(self.assessment.term_grades().values_list("enrollment_id", "score")),
+            {self.enrollments[0].pk: D("35"), self.enrollments[1].pk: D("40")},
+        )
+
     def test_import_errors_explain_how_to_fix_the_file(self):
         Enrollment.objects.create(
             offering=self.offering,

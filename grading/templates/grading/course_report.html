@@ -9,6 +9,11 @@
   {% trans 'Hatched cells have no graded evidence yet; "1 grade" means a single assessment so far, too thin to show as a score or to count in the class average.' %}</p>
 
 {% if can_import and assessments %}
+
+<a class="action" href="{% url 'alms_grade_import' offering.pk %}">
+  {% trans "Import grades from ALMS" %}
+</a>
+
 <div class="actions">
   {% for a in assessments %}<a class="action" href="{% url 'grade_import' a.pk %}">{% blocktrans with name=a.name %}Import {{ name }} grades{% endblocktrans %}</a>{% endfor %}
 </div>
