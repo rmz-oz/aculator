@@ -1,60 +1,60 @@
 {% extends "base.html" %}
 {% load i18n %}
-
+{% block title %}{% trans "Import grades from ALMS" %}, {{ offering.course.code }}{% endblock %}
 {% block content %}
+<p class="eyebrow"><a href="{% url 'course_report' offering.pk %}">{{ offering.course.code }} {{ offering.course.name }}</a>, {{ offering.term }}</p>
 <h1>{% trans "Import grades from ALMS" %}</h1>
-<p>{{ offering.course.code }} — {{ offering.term }}</p>
+<p class="lede">{% trans "Match each ALMS grade item to an assessment and preview the changes. Nothing is saved until you confirm." %}</p>
 
 {% if errors %}
-<div role="alert">
-  <ul>
-    {% for error in errors %}
-    <li>{{ error }}</li>
-    {% endfor %}
-  </ul>
-</div>
+<section class="problems" role="alert" aria-labelledby="problems-title">
+  <h2 id="problems-title">{% trans "Nothing was saved" %}</h2>
+  <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+</section>
 {% endif %}
 
 {% if saved_count %}
-<p role="status">
-  {% blocktrans count count=saved_count %}Saved {{ count }} grade.{% plural %}Saved {{ count }} grades.{% endblocktrans %}
-</p>
+<p class="notice done" role="status">{% blocktrans count counter=saved_count %}{{ counter }} grade saved{% plural %}{{ counter }} grades saved{% endblocktrans %}.
+  <a href="{% url 'course_report' offering.pk %}">{% trans "Open the class report" %}</a>.</p>
 {% endif %}
 
-{% if items %}
+{% if already_saved %}
+<p class="notice done" role="status">{% trans "These grades were already saved, most likely by a first click. Nothing changed." %}
+  <a href="{% url 'course_report' offering.pk %}">{% trans "Open the class report" %}</a>.</p>
+{% endif %}
+
+{% if preview_token %}
+<h2>{% trans "Preview" %}</h2>
+<p class="notice">{% blocktrans count counter=save_count %}{{ counter }} grade will be saved{% plural %}{{ counter }} grades will be saved{% endblocktrans %}{% if counts.changed %}, {% blocktrans count counter=counts.changed %}{{ counter }} of them replacing an existing grade{% plural %}{{ counter }} of them replacing an existing grade{% endblocktrans %}{% endif %}.</p>
 <form method="post">
   {% csrf_token %}
-  {% for item in items %}
-  <div class="field">
-    <label for="item_{{ item.id }}">{{ item.name }} ({{ item.max_score }})</label>
-    <select id="item_{{ item.id }}" name="item_{{ item.id }}">
-      <option value="">{% trans "Leave unmatched" %}</option>
-      {% for assessment in assessments %}
-      {% with assessment_id=assessment.pk|stringformat:"s" %}
-      <option value="{{ assessment_id }}"{% if item.selected_assessment == assessment_id %} selected{% endif %}>
-        {{ assessment.name }} ({{ assessment.max_score }})
-      </option>
-      {% endwith %}
-      {% endfor %}
-    </select>
-  </div>
-  {% endfor %}
-  <button class="action" type="submit" name="action" value="preview">
-    {% trans "Preview changes" %}
-  </button>
+  <input type="hidden" name="preview_token" value="{{ preview_token }}">
+  <div class="actions"><button class="action large" type="submit" name="action" value="confirm">{% trans "Confirm and save" %}</button></div>
 </form>
+{% elif previewed and not errors %}
+<p class="notice">{% trans "ALMS has no new or changed grades for the matched items." %}</p>
+{% endif %}
+
+{% if previewed %}
+{% if counts.unchanged or counts.skipped or unmatched_items %}
+<ul class="muted">
+  {% if counts.unchanged %}<li>{% blocktrans count counter=counts.unchanged %}{{ counter }} grade is the same in ALMS{% plural %}{{ counter }} grades are the same in ALMS{% endblocktrans %}</li>{% endif %}
+  {% if counts.skipped %}<li>{% blocktrans count counter=counts.skipped %}{{ counter }} student has no grade in ALMS and keeps their grade here{% plural %}{{ counter }} students have no grade in ALMS and keep their grade here{% endblocktrans %}</li>{% endif %}
+  {% if unmatched_items %}<li>{% trans "Left unmatched:" %} {{ unmatched_items|join:", " }}</li>{% endif %}
+</ul>
 {% endif %}
 
 {% if rows %}
+<div class="table-wrap" data-label="alms-preview-caption">
 <table>
-  <caption>{% trans "Grade import preview" %}</caption>
+  <caption id="alms-preview-caption">{% trans "Grades that change or need a look" %}</caption>
   <thead>
     <tr>
       <th scope="col">{% trans "ALMS item" %}</th>
       <th scope="col">{% trans "Assessment" %}</th>
       <th scope="col">{% trans "Student number" %}</th>
-      <th scope="col">{% trans "Current score" %}</th>
-      <th scope="col">{% trans "ALMS score" %}</th>
+      <th scope="col" class="num">{% trans "Current score" %}</th>
+      <th scope="col" class="num">{% trans "ALMS score" %}</th>
       <th scope="col">{% trans "Status" %}</th>
     </tr>
   </thead>
@@ -62,26 +62,37 @@
     {% for row in rows %}
     <tr>
       <td>{{ row.item }}</td>
-      <td>{{ row.assessment|default:"—" }}</td>
-      <td>{{ row.student_number }}</td>
-      <td>{{ row.old_score|default_if_none:"—" }}</td>
-      <td>{{ row.score|default_if_none:"—" }}</td>
-      <td>{{ row.state }}{% if row.reason %} — {{ row.reason }}{% endif %}</td>
+      <td>{{ row.assessment|default:"" }}</td>
+      <td class="num">{{ row.student_number }}</td>
+      <td class="num">{{ row.old_score|default_if_none:"" }}</td>
+      <td class="num">{{ row.score|default_if_none:"" }}</td>
+      <td>{{ row.state }}{% if row.reason %}: {{ row.reason }}{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
+</div>
+{% endif %}
 {% endif %}
 
-{% if preview_token %}
+{% if items %}
+<h2>{% if previewed %}{% trans "Change the matching" %}{% else %}{% trans "Match ALMS items" %}{% endif %}</h2>
 <form method="post">
   {% csrf_token %}
-  <input type="hidden" name="preview_token" value="{{ preview_token }}">
-  <button class="action" type="submit" name="action" value="confirm">
-    {% trans "Confirm import" %}
-  </button>
+  {% for item in items %}
+  <div class="field">
+    <label for="item_{{ item.id }}">{% blocktrans with name=item.name max_score=item.max_score|floatformat:"-2" %}{{ name }}, out of {{ max_score }}{% endblocktrans %}</label>
+    <select id="item_{{ item.id }}" name="item_{{ item.id }}">
+      <option value="">{% trans "Leave unmatched" %}</option>
+      {% for assessment in assessments %}
+      {% with assessment_id=assessment.pk|stringformat:"s" %}
+      <option value="{{ assessment_id }}"{% if item.selected_assessment == assessment_id %} selected{% endif %}>{% blocktrans with name=assessment.name max_score=assessment.max_score|floatformat:"-2" %}{{ name }}, out of {{ max_score }}{% endblocktrans %}</option>
+      {% endwith %}
+      {% endfor %}
+    </select>
+  </div>
+  {% endfor %}
+  <div class="actions"><button class="action" type="submit" name="action" value="preview">{% trans "Preview changes" %}</button></div>
 </form>
 {% endif %}
-
-<p><a href="{% url 'course_report' offering.pk %}">{% trans "Back to course report" %}</a></p>
 {% endblock %}

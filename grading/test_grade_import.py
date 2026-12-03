@@ -139,6 +139,61 @@ class GradeImportTests(TransactionTestCase):
             {self.enrollments[0].pk: D("35"), self.enrollments[1].pk: D("40")},
         )
 
+    def alms(self, items):
+        """Serve these ALMS items to the import page, as if ALMS were set up."""
+        return (
+            self.settings(ALMS_GRADEBOOK_LOADER="grading.alms.load_gradebook"),
+            patch("grading.views.import_string", return_value=lambda offering: items),
+        )
+
+    def test_report_shows_the_alms_button_only_when_alms_is_set_up(self):
+        report = reverse("course_report", args=[self.offering.pk])
+        with self.settings(ALMS_GRADEBOOK_LOADER=None):
+            self.assertNotContains(self.client.get(report), "Import grades from ALMS")
+        with self.settings(ALMS_GRADEBOOK_LOADER="grading.alms.load_gradebook"):
+            self.assertContains(self.client.get(report), "Import grades from ALMS")
+
+    def test_alms_preview_lists_only_rows_that_need_a_look(self):
+        Grade.objects.create(assessment=self.assessment, enrollment=self.enrollments[0], score=D("35"))
+        items = [
+            {"id": "410", "name": "ALMS Final", "max_score": "50", "grades": [
+                {"student_number": "20230001", "score": "35"},
+                {"student_number": "20230002", "score": "40"},
+                {"student_number": "20230003", "score": None},
+            ]},
+            {"id": "411", "name": "Attendance", "max_score": "10", "grades": [
+                {"student_number": f"2023000{i}", "score": "10"} for i in range(1, 4)
+            ]},
+        ]
+        url = reverse("alms_grade_import", args=[self.offering.pk])
+        loader, fake = self.alms(items)
+        with loader, fake:
+            preview = self.client.post(url, {"action": "preview", "item_410": str(self.assessment.pk)})
+
+        self.assertEqual([row["code"] for row in preview.context["rows"]], ["new"])
+        self.assertEqual(preview.context["save_count"], 1)
+        self.assertContains(preview, "1 grade is the same in ALMS")
+        self.assertContains(preview, "1 student has no grade in ALMS")
+        self.assertContains(preview, "Left unmatched: Attendance")
+
+    def test_alms_confirm_twice_says_already_saved(self):
+        items = [{"id": "410", "name": "ALMS Final", "max_score": "50", "grades": [
+            {"student_number": "20230001", "score": "35"},
+        ]}]
+        url = reverse("alms_grade_import", args=[self.offering.pk])
+        loader, fake = self.alms(items)
+        with loader, fake:
+            token = self.client.post(url, {"action": "preview", "item_410": str(self.assessment.pk)}).context[
+                "preview_token"
+            ]
+        confirm = {"action": "confirm", "preview_token": token}
+
+        self.assertContains(self.client.post(url, confirm), "1 grade saved")
+        second = self.client.post(url, confirm)
+        self.assertEqual(second.status_code, 200)
+        self.assertTrue(second.context["already_saved"])
+        self.assertEqual(GradeChange.objects.count(), 1)
+
     def test_import_errors_explain_how_to_fix_the_file(self):
         Enrollment.objects.create(
             offering=self.offering,

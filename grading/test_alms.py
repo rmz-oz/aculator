@@ -75,3 +75,20 @@ class ALMSLoaderTests(SimpleTestCase):
 
         with self.assertRaises(ALMSError):
             load_gradebook(SimpleNamespace(pk=12))
+
+    @patch("grading.alms.HTTPSConnection")
+    def test_item_without_a_name_gets_its_id(self, connect):
+        response = Mock(status=200)
+        response.read.return_value = json.dumps({"usergrades": [{
+            "courseid": 345, "userid": 1, "useridnumber": "20230001",
+            "gradeitems": [{"id": 410, "itemname": None, "itemtype": "manual", "grademin": 0, "grademax": 10,
+                            "graderaw": 5}],
+        }], "warnings": []}).encode()
+        connect.return_value.getresponse.return_value = response
+
+        self.assertEqual(load_gradebook(SimpleNamespace(pk=12))[0]["name"], "#410")
+
+    @override_settings(ALMS_BASE_URL="https://moodle.example.test:notaport")
+    def test_bad_url_is_an_alms_error(self):
+        with self.assertRaises(ALMSError):
+            load_gradebook(SimpleNamespace(pk=12))

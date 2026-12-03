@@ -33,7 +33,11 @@ def load_gradebook(offering) -> list[ALMSItem]:
 
 
 def _fetch_gradebook(course_id):
-    base = urlsplit(settings.ALMS_BASE_URL)
+    try:
+        base = urlsplit(settings.ALMS_BASE_URL)
+        base.port  # noqa: B018 - raises ValueError for a bad port
+    except ValueError as error:
+        raise ALMSError(_("The ALMS URL is invalid.")) from error
     local_http = (
         settings.DEBUG
         and base.scheme == "http"
@@ -51,7 +55,6 @@ def _fetch_gradebook(course_id):
         raise ALMSError(_(
             "ALMS requires a token and an HTTPS URL. Local HTTP is allowed in debug mode."
         ))
-
 
     body = urlencode({
         "wstoken": settings.ALMS_TOKEN,
@@ -144,7 +147,7 @@ def normalize_gradebook(payload, course_id) -> list[ALMSItem]:
                 item_id = str(grade["id"])
                 item = items.setdefault(item_id, {
                     "id": item_id,
-                    "name": grade["itemname"],
+                    "name": grade.get("itemname") or f"#{item_id}",
                     "max_score": str(maximum),
                     "grades": [],
                 })

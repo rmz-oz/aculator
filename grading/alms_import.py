@@ -2,6 +2,7 @@ from decimal import Decimal
 from typing import TypedDict
 
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from .grade_import import grades_fingerprint, validate_score
 from .models import Grade
@@ -26,23 +27,39 @@ def assessment_snapshot(assessment):
     }
 
 
+STATES = {
+    "new": gettext_lazy("New"),
+    "changed": gettext_lazy("Changed"),
+    "unchanged": gettext_lazy("Unchanged"),
+    "skipped": gettext_lazy("Skipped"),
+    "unmatched": gettext_lazy("Unmatched"),
+    "invalid": gettext_lazy("Invalid"),
+}
+
+
+def _state(row, code, reason=None):
+    row["code"] = code
+    row["state"] = STATES[code]
+    if reason:
+        row["reason"] = reason
+
+
 def build_preview(items, mappings, assessments, enrollments):
-    """Build display rows and pending writes from a normalized gradebook."""
+    """Build display rows and pending writes from a normalized gradebook.
+
+    Returns (rows, errors, batches, unmatched_items). An item the instructor
+    leaves unmatched is listed once by name, not once per student.
+    """
     rows = []
     errors = []
     batches = []
+    unmatched_items = []
     used_assessments = set()
 
     for item in items:
         assessment_id = mappings.get(item["id"], "")
         if not assessment_id:
-            for grade in item["grades"]:
-                rows.append({
-                    **grade,
-                    "item": item["name"],
-                    "state": _("Unmatched"),
-                    "reason": _("No assessment selected."),
-                })
+            unmatched_items.append(item["name"])
             continue
 
         assessment = assessments.get(assessment_id)
@@ -77,11 +94,11 @@ def build_preview(items, mappings, assessments, enrollments):
             enrollment = enrollments.get(number)
 
             if enrollment is None:
-                row.update(state=_("Unmatched"), reason=_("Student is not enrolled in this course."))
+                _state(row, "unmatched", _("Student is not enrolled in this course."))
             elif raw_score is None:
-                row.update(state=_("Skipped"), reason=_("No grade in ALMS."))
+                _state(row, "skipped", _("No grade in ALMS."))
             elif enrollment.pk in seen:
-                row.update(state=_("Invalid"), reason=_("Student appears more than once."))
+                _state(row, "invalid", _("Student appears more than once."))
                 errors.append(_("%(item)s, %(student)s: Student appears more than once.") % {
                     "item": item["name"], "student": number,
                 })
@@ -91,17 +108,17 @@ def build_preview(items, mappings, assessments, enrollments):
                 old = existing.get(enrollment.pk)
 
                 if error:
-                    row.update(state=_("Invalid"), reason=error)
+                    _state(row, "invalid", error)
                     errors.append(f"{item['name']}, {number}: {error}")
                 elif old is None:
-                    row["state"] = _("New")
+                    _state(row, "new")
                     scores.append([enrollment.pk, str(score)])
                 elif (old.status, old.score) != (Grade.Status.GRADED, score):
-                    row["state"] = _("Changed")
+                    _state(row, "changed")
                     row["old_score"] = _("Absent") if old.status == Grade.Status.ABSENT else old.score
                     scores.append([enrollment.pk, str(score)])
                 else:
-                    row["state"] = _("Unchanged")
+                    _state(row, "unchanged")
                     row["old_score"] = old.score
 
             rows.append(row)
@@ -113,4 +130,4 @@ def build_preview(items, mappings, assessments, enrollments):
                 "scores": scores,
             })
 
-    return rows, errors, batches
+    return rows, errors, batches, unmatched_items

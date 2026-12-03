@@ -1,6 +1,7 @@
 import hashlib
 import json
 import re
+from collections import Counter
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
@@ -190,6 +191,7 @@ def course_report(request, offering_id):
         "lo_class_avg": lo_class_avg,
         "po_class_avg": po_class_avg,
         "can_import": can_import,
+        "alms_import": can_import and bool(getattr(settings, "ALMS_GRADEBOOK_LOADER", None)),
         "assessments": assessments,
         # A makeup replaces the final (regulation art. 32/9): offered for a final without one.
         "makeup_for": [
@@ -672,6 +674,7 @@ def _save_scores(assessment, scores):
 
 ALMS_PREVIEW_SALT = "grading.alms_grade_import"
 
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def alms_grade_import(request, offering_id):
@@ -721,7 +724,7 @@ def alms_grade_import(request, offering_id):
             e.student.username: e
             for e in offering.enrollments.select_related("student")
         }
-        rows, errors, batches = build_preview(items, mappings, assessments, enrollments)
+        rows, errors, batches, unmatched_items = build_preview(items, mappings, assessments, enrollments)
         token = None
         if batches and not errors:
             token = signing.dumps({
@@ -731,14 +734,21 @@ def alms_grade_import(request, offering_id):
                 "batches": batches,
             }, salt=ALMS_PREVIEW_SALT, compress=True)
 
+    counts = Counter(row["code"] for row in rows)
     return _alms_page(
         request, offering,
-        items=items, rows=rows, errors=errors, preview_token=token,
+        items=items, errors=errors, preview_token=token,
+        previewed=True,
+        rows=[row for row in rows if row["code"] not in {"unchanged", "skipped"}],
+        unmatched_items=unmatched_items,
+        save_count=counts["new"] + counts["changed"],
+        counts=counts,
         selected=[
             (item_id, assessment_id)
             for item_id, assessment_id in mappings.items()
         ],
     )
+
 
 def _alms_page(request, offering, status=200, **context):
     selected = dict(context.pop("selected", ()))
@@ -758,6 +768,22 @@ def _alms_page(request, offering, status=200, **context):
         },
         status=status,
     )
+
+
+def _alms_already_saved(preview, assessments):
+    """Do the stored grades already hold every score of this preview?"""
+    for batch in preview["batches"]:
+        assessment = assessments.get(batch["assessment_id"])
+        if assessment is None:
+            return False
+        stored = {g.enrollment_id: (g.status, g.score) for g in assessment.term_grades()}
+        if any(
+            stored.get(enrollment_id) != (Grade.Status.GRADED, Decimal(score))
+            for enrollment_id, score in batch["scores"]
+        ):
+            return False
+    return True
+
 
 def _confirm_alms_import(request, offering):
     try:
@@ -795,6 +821,9 @@ def _confirm_alms_import(request, offering):
                 for batch in preview["batches"]
             )
             if stale:
+                if _alms_already_saved(preview, assessments):
+                    # Usually a double click: the first request saved this very preview (#103).
+                    return _alms_page(request, offering, already_saved=True)
                 return _alms_page(
                     request, offering,
                     errors=[_("Grades, enrollments, or assessments changed. Preview again.")],
