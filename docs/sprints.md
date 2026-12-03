@@ -172,3 +172,35 @@ Extra work, no points: decision notes on outcome weights ([#62](https://github.c
 
 - Goal: retakes and makeup exams count the way the university counts them, a course can be set up from its syllabus PDF, and the database moves before Dec 3.
 - 33 points, above the average of 28. #82 and #96 carried over from Sprint 4.
+
+### Review (2026-12-03)
+
+- 26 of 33 planned points done. Velocity so far: 20, 34, 29, 30, 26. Average 28.
+- Retakes count once and a makeup exam replaces the final, even when it is lower (#104, #105, decision 0011, regulation of 20 Sep 2026 art. 29/2, 32/9, 37).
+- LOs and LO-PO levels come from the university's Bologna catalogue instead of the syllabus PDF: no Fall 2026 CSE syllabus has an LO-PO table, the catalogue has one for every course in the same layout (#85, #86, #87, decision 0012). The instructor checks the preview and saves; nothing is written before.
+- A course can be set up without the admin: assessment weights per LO, a makeup for the final, and the PO page names the final a makeup replaced (#122, unplanned).
+- Turkish and English interface with a switch in the header (#49). Read-only API with OpenAPI docs (#48). Grade CSV errors say how to fix the file (#106).
+- Not done: #82, the Render database is recreated on Dec 4, one day after the old one is deleted; the site is down in between. #96 still has no optical reader export. #50 was not started. All three move to Sprint 6.
+
+`main` tagged `sprint-5` when this lands.
+
+## Sprint 6 (2026-12-03 to 2026-12-10): Grades from ALMS, alerts and a user test
+
+| # | Issue | Assignee | Points |
+|---|---|---|---|
+| [#84](https://github.com/rmz-oz/aculator/issues/84) | Match ALMS grade items to assessments with a preview | esinsarialtin | 5 |
+| [#83](https://github.com/rmz-oz/aculator/issues/83) | Read the gradebook from a local Moodle | esinsarialtin | 3 |
+| [#54](https://github.com/rmz-oz/aculator/issues/54) | Calculation engine as a package | esinsarialtin | 3 |
+| [#96](https://github.com/rmz-oz/aculator/issues/96) | Optical reader export through the CSV import | esinsarialtin | 2 |
+| [#55](https://github.com/rmz-oz/aculator/issues/55) | User test with five people | ranayilmazz | 3 |
+| [#51](https://github.com/rmz-oz/aculator/issues/51) | Elective suggestions | sarginyaren | 5 |
+| [#19](https://github.com/rmz-oz/aculator/issues/19) | Weak PO alerts and improvement log | sarginyaren | 5 |
+| [#50](https://github.com/rmz-oz/aculator/issues/50) | Load test | sarginyaren | 3 |
+| [#52](https://github.com/rmz-oz/aculator/issues/52) | Score change notice | rmz-oz | 3 |
+| [#53](https://github.com/rmz-oz/aculator/issues/53) | Command palette | rmz-oz | 2 |
+| [#82](https://github.com/rmz-oz/aculator/issues/82) | Render database is deleted on Dec 3 | rmz-oz | 2 |
+
+### Planning (2026-12-03)
+
+- Goal: an instructor takes grades from ALMS with a preview, students and the head see weak POs and changed scores, and five people try the app.
+- 36 points, above the average of 28: 29 new and 7 carried over (#82, #96, #50). #83, #84 and #54 were opened as pull requests on the first day.
