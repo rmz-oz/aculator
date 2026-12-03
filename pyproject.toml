@@ -1,3 +1,18 @@
 [tool.ruff]
 line-length = 120
 extend-exclude = ["**/migrations"]
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aculator-engine"
+version = "0.1.0"
+requires-python = ">=3.12"
+readme = "aculator_engine/README.md"
+
+[project.optional-dependencies]
+test = ["hypothesis==6.170.15"]
+
+[tool.setuptools.packages.find]
+include = ["aculator_engine", "aculator_engine.*"]
