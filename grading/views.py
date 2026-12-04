@@ -19,7 +19,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
-from . import bologna
+from . import bologna, palette
 from .access import (
     HEAD,
     STUDENT,
@@ -1183,3 +1183,9 @@ def assessment_weights(request, offering_id):
         "saved": saved,
         "fingerprint": _weights_fingerprint(offering),
     }, status=400 if errors else 200)
+
+
+@login_required
+def search(request):
+    """Results for the command palette (#53), only what the user may open."""
+    return JsonResponse({"results": palette.results(request.user, request.GET.get("q", "")[:100])})

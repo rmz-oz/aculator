@@ -1310,3 +1310,30 @@ msgstr "Yeni notlar program çıktısı puanlarınızı değiştirdi:"
 
 msgid "Your program outcome scores changed"
 msgstr "Program çıktısı puanlarınız değişti"
+
+msgid "Search"
+msgstr "Ara"
+
+msgid "Find one of your program outcomes"
+msgstr "Program çıktılarınızdan birini bulun"
+
+msgid "Find a course or a student"
+msgstr "Bir ders ya da öğrenci bulun"
+
+msgid "Nothing found."
+msgstr "Bir şey bulunamadı."
+
+msgid "Ctrl K opens this on any page. Up and down arrows to choose, Enter to open, Esc to close."
+msgstr "Her sayfada Ctrl K ile açılır. Seçmek için yukarı ve aşağı oklar, açmak için Enter, kapatmak için Esc."
+
+#, python-format
+msgid "%(count)s results"
+msgstr "%(count)s sonuç"
+
+#, python-format
+msgid "class report, %(term)s"
+msgstr "sınıf raporu, %(term)s"
+
+#, python-format
+msgid "profile, %(number)s"
+msgstr "profil, %(number)s"

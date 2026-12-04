@@ -173,6 +173,41 @@ class AccessibilityTests(StaticLiveServerTestCase):
         self.page.get_by_role("link", name="report", exact=False).first.click()
         self.check("course report, head")
 
+    def test_command_palette_with_the_keyboard_only(self):
+        # Ctrl+K on any page, type, arrows, Enter (#53); axe runs with it open.
+        self.sign_in_as("Head of department")
+        expect(self.page.get_by_role("heading", level=1)).to_have_text("Every course in the department")
+        offering = report_offerings(demo_user("head")).select_related("course").order_by("pk").first()
+        self.page.wait_for_load_state("load")
+        self.page.keyboard.press("Control+k")
+        expect(self.page.get_by_role("dialog")).to_be_visible()
+        expect(self.page.get_by_role("combobox")).to_be_focused()
+        self.page.keyboard.type(offering.course.code)
+        expect(self.page.get_by_role("option").first).to_be_visible()
+        self.check("command palette")
+        self.page.keyboard.press("Escape")
+        expect(self.page.get_by_role("dialog")).to_be_hidden()
+
+        self.page.keyboard.press("Control+k")
+        self.page.keyboard.type(offering.course.code)
+        expect(self.page.get_by_role("option").first).to_have_attribute("aria-selected", "true")
+        self.page.keyboard.press("Enter")
+        self.page.wait_for_url("**/report/")
+        expect(self.page.get_by_role("heading", level=1)).to_be_visible()
+
+    def test_command_palette_for_a_student(self):
+        self.sign_in_as("Student")
+        expect(self.page.get_by_role("heading", level=1)).to_be_visible()
+        self.page.wait_for_load_state("load")
+        self.page.keyboard.press("Control+k")
+        self.page.keyboard.type("PO")
+        expect(self.page.get_by_role("option").first).to_be_visible()
+        self.page.keyboard.press("ArrowDown")
+        self.page.keyboard.press("ArrowUp")
+        self.page.keyboard.press("Enter")
+        self.page.wait_for_url("**/outcomes/**")
+        expect(self.page.locator("#slope:visible, .slope-narrow:visible").first).to_be_visible()
+
 
 class NarrowAccessibilityTests(AccessibilityTests):
     """The same pages at 320px, the width WCAG 1.4.10 (reflow) is defined at:
