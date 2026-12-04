@@ -15,6 +15,7 @@ from grading.models import (
     LearningOutcome,
     LOPOWeight,
     POComponent,
+    Term,
 )
 
 logger = logging.getLogger(__name__)
@@ -36,9 +37,11 @@ TRACKED = {
     CourseOffering: {"id": "offerings"},
 }
 # A component belongs to a PO, not to an offering: recompute everything.
-# Rare, an admin edit. Course is not here: since 0008 the scores read the
-# offering's own ECTS, nothing of the course.
-EVERYTHING = (POComponent,)
+# So does a term moved in the admin: its year and season say which attempt
+# at a course counts (#104), for students in any term. Both rare. A new term
+# has no grades and changes nothing. Course is not here: since 0008 the
+# scores read the offering's own ECTS, nothing of the course.
+EVERYTHING = (POComponent, Term)
 
 
 class ScoreChanges:
@@ -133,6 +136,8 @@ def remember_loaded_values(sender, instance, **kwargs):
 
 
 def score_input_saved(sender, instance, using, created, **kwargs):
+    if sender is Term and created:
+        return
     old = None if created else getattr(instance, "_score_loaded", None)
     record(instance, using, old)
     if sender in TRACKED:
