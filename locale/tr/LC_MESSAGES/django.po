@@ -1379,6 +1379,7 @@ msgstr "%(code)s %(own)s, hedefin altında, nasıl hesaplandığı"
 #, python-format
 msgid "%(code)s %(own)s, below the department mean, how it was computed"
 msgstr "%(code)s %(own)s, bölüm ortalamasının altında, nasıl hesaplandığı"
+
 #, python-format
 msgid "New grades in %(courses)s moved your program outcome scores:"
 msgstr "%(courses)s dersine giren yeni notlar program çıktısı puanlarınızı değiştirdi:"
