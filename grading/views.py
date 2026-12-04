@@ -52,6 +52,7 @@ from .models import (
     ProgramOutcome,
     Term,
 )
+from .score_changes import seen_since_last_visit
 from .services import (
     DEPARTMENT_MIN_STUDENTS,
     attempt_order,
@@ -247,9 +248,16 @@ def student_profile(request, student_id):
             "ring": _ring(explanation) if explanation and not thin else None,
         })
 
+    # Only the student's own visit counts as seeing their scores (#52), and
+    # only scores shown as numbers: a thin one reads "1 grade".
+    moved = seen_since_last_visit(
+        student, {row["code"]: row["own"] for row in rows if not row["thin"]},
+    ) if own_profile else []
+
     return render(request, "grading/student_profile.html", {
         "student": student,
         "rows": rows,
+        "moved": moved,
         "retakes": _retakes(student, enrollments),
         "target": display(target, "1"),
         "own_profile": own_profile,

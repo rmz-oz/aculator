@@ -1,6 +1,8 @@
+from django.conf import settings
 from django.db import connections, transaction
 from django.db.models.signals import post_delete, post_init, post_save
 
+from grading import score_changes
 from grading.materialized_views import refresh_materialized_views, refresh_scores
 from grading.models import (
     Assessment,
@@ -75,8 +77,17 @@ def apply_changes(changes, using):
             if ids:
                 cursor.execute(f"SELECT DISTINCT offering_id FROM {table} WHERE id = ANY(%s)", [list(ids)])
                 offerings.update(row[0] for row in cursor.fetchall())
-    if offerings or changes.students:
-        refresh_scores(offerings, changes.students, using=using)
+    if not (offerings or changes.students):
+        return
+    # With SCORE_CHANGE_EMAIL on, the students' shown scores before and after
+    # the refresh say whom to email about which PO (#52).
+    email = settings.SCORE_CHANGE_EMAIL
+    if email:
+        students = score_changes.students_of(offerings, using) | set(changes.students)
+        before = score_changes.shown_scores(students, using)
+    refresh_scores(offerings, changes.students, using=using)
+    if email:
+        score_changes.email_changes(before, score_changes.shown_scores(students, using), using)
 
 
 def record(instance, using, old=None):
