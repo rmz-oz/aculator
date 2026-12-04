@@ -1346,3 +1346,12 @@ msgstr "Arama şu an çalışmıyor. Biraz sonra tekrar deneyin."
 
 msgid "You are signed out. Reload the page to sign in again."
 msgstr "Oturumunuz kapandı. Yeniden giriş yapmak için sayfayı yenileyin."
+
+#: grading/templates/grading/assessment_weights.html:25
+#, python-format
+msgid ""
+"%(codes)s are measured in the same proportions, so their scores are always "
+"equal. Give them different weights or assessments to tell them apart."
+msgstr ""
+"%(codes)s aynı oranlarla ölçülüyor, bu yüzden puanları hep eşit çıkar. "
+"Ayırt etmek için farklı ağırlıklar ya da değerlendirmeler verin."

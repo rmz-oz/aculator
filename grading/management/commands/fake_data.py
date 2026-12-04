@@ -164,11 +164,20 @@ class Command(BaseCommand):
         lo_weights = []
         lo_po_weights = []
 
+        used = {}  # offering id -> how its LOs are measured so far
         for lo in learning_outcomes:
             r = self.rng("lo", lo.offering_id, lo.code)
 
-            for assessment in r.sample(assessments[lo.offering_id], k=2):
-                weight = Decimal(r.choice(["0.3", "0.4", "0.5", "0.6", "0.7", "1.0"]))
+            # Two LOs measured by the same assessments in the same proportions
+            # always score the same, as if they were one LO: draw again.
+            while True:
+                pair = r.sample(assessments[lo.offering_id], k=2)
+                weights = [Decimal(w) for w in r.sample(["0.3", "0.4", "0.5", "0.6", "0.7", "1.0"], k=2)]
+                shape = frozenset((a.pk, w / sum(weights)) for a, w in zip(pair, weights))
+                if shape not in used.setdefault(lo.offering_id, set()):
+                    used[lo.offering_id].add(shape)
+                    break
+            for assessment, weight in zip(pair, weights):
                 lo_weights.append(
                     AssessmentLOWeight(
                         assessment=assessment,

@@ -22,6 +22,7 @@
 <p class="empty">{% trans "This course has no assessments yet. They are added in the admin." %}</p>
 {% else %}
 {% if unmeasured %}<p class="notice">{% blocktrans with codes=unmeasured|join:", " %}No assessment measures {{ codes }} yet, so those LOs have no score.{% endblocktrans %}</p>{% endif %}
+{% for codes in alike %}<p class="notice">{% blocktrans with codes=codes|join:", " %}{{ codes }} are measured in the same proportions, so their scores are always equal. Give them different weights or assessments to tell them apart.{% endblocktrans %}</p>{% endfor %}
 <form method="post" class="outcome-form">
   {% csrf_token %}
   <input type="hidden" name="fingerprint" value="{{ fingerprint }}">

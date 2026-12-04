@@ -1109,6 +1109,22 @@ def _weights_fingerprint(offering):
     return hashlib.sha256(repr(rows).encode()).hexdigest()
 
 
+def _measured_alike(los, stored):
+    """Groups of LO codes whose weights are in the same proportions.
+
+    Their scores are always equal, so they are not measured apart: 40 and 40
+    on the Final and the Project is the same as 100 and 100.
+    """
+    groups = {}
+    for lo in los:
+        weights = {a: w.weight for (a, lo_id), w in stored.items() if lo_id == lo.pk}
+        total = sum(weights.values())
+        if total:
+            key = tuple(sorted((a, (weight / total).quantize(Decimal("0.0001"))) for a, weight in weights.items()))
+            groups.setdefault(key, []).append(lo.code)
+    return [codes for codes in groups.values() if len(codes) > 1]
+
+
 @login_required
 def assessment_weights(request, offering_id):
     """Which assessment measures which LO, and how much: the grid behind every LO score.
@@ -1146,10 +1162,18 @@ def assessment_weights(request, offering_id):
                     errors.append(_("%(assessment)s, %(lo)s: enter a weight from 0 to 100.") % {"assessment": a.name, "lo": lo.code})
                     continue
                 values[(a.pk, lo.pk)] = (number / 100).quantize(Decimal("0.0001")) or None
-        if request.POST.get("fingerprint") != _weights_fingerprint(offering):
-            errors.append(_("The weights changed since this page was opened. Open it again."))
         if not errors:
             with transaction.atomic():
+                # Two co-instructors saving at once: the second waits here, then
+                # sees the first one's weights in the fingerprint.
+                CourseOffering.objects.select_for_update().get(pk=offering.pk)
+                if request.POST.get("fingerprint") != _weights_fingerprint(offering):
+                    errors.append(_("The weights changed since this page was opened. Open it again."))
+                    values = {}
+                stored = {
+                    (w.assessment_id, w.learning_outcome_id): w
+                    for w in AssessmentLOWeight.objects.filter(assessment__offering=offering)
+                }
                 for key, weight in values.items():
                     current = stored.get(key)
                     if weight is None and current is not None:
@@ -1159,7 +1183,7 @@ def assessment_weights(request, offering_id):
                     elif weight is not None and current.weight != weight:
                         current.weight = weight
                         current.save(update_fields=["weight"])
-            saved = True
+            saved = not errors
             stored = {
                 (w.assessment_id, w.learning_outcome_id): w
                 for w in AssessmentLOWeight.objects.filter(assessment__offering=offering)
@@ -1179,6 +1203,7 @@ def assessment_weights(request, offering_id):
         "los": los,
         "rows": rows,
         "unmeasured": unmeasured,
+        "alike": _measured_alike(los, stored),
         "errors": errors,
         "saved": saved,
         "fingerprint": _weights_fingerprint(offering),
