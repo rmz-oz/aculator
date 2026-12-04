@@ -1337,3 +1337,12 @@ msgstr "sınıf raporu, %(term)s"
 #, python-format
 msgid "profile, %(number)s"
 msgstr "profil, %(number)s"
+
+msgid "1 result"
+msgstr "1 sonuç"
+
+msgid "Search is not available right now. Try again in a moment."
+msgstr "Arama şu an çalışmıyor. Biraz sonra tekrar deneyin."
+
+msgid "You are signed out. Reload the page to sign in again."
+msgstr "Oturumunuz kapandı. Yeniden giriş yapmak için sayfayı yenileyin."

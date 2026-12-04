@@ -41,7 +41,10 @@
   <p class="palette-empty muted" hidden>{% trans "Nothing found." %}</p>
   <p id="palette-keys" class="muted">{% trans "Ctrl K opens this on any page. Up and down arrows to choose, Enter to open, Esc to close." %}</p>
   <p class="sr-only" role="status" aria-live="polite"></p>
+  <template id="palette-count-one">{% trans "1 result" %}</template>
   <template id="palette-count">{% blocktrans with count="COUNT" %}{{ count }} results{% endblocktrans %}</template>
+  <template id="palette-failed">{% trans "Search is not available right now. Try again in a moment." %}</template>
+  <template id="palette-signed-out">{% trans "You are signed out. Reload the page to sign in again." %}</template>
 </dialog>
 <script src="{% static 'grading/palette.js' %}"></script>
 {% endif %}

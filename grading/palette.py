@@ -6,9 +6,11 @@ the same link the pages themselves use, so the palette opens nothing the
 user could not reach by clicking.
 """
 
+import re
+
 from django.contrib.auth import get_user_model
 from django.db import connection
-from django.db.models import Q
+from django.db.models import Case, Q, Value, When
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -20,15 +22,15 @@ LIMIT = 8
 
 
 def _courses(user, query):
+    # Newest term first, as on the start page; ordered and cut in the database.
+    season = Case(*(When(term__season=name, then=Value(rank)) for name, rank in SEASON_ORDER.items()),
+                  default=Value(0))
     offerings = (
         report_offerings(user)
         .filter(Q(course__code__icontains=query) | Q(course__name__icontains=query))
         .select_related("course", "term")
+        .order_by("-term__year", season.desc(), "course__code")[:LIMIT]
     )
-    # Newest term first, as on the start page.
-    offerings = sorted(
-        offerings, key=lambda o: (-o.term.year, -SEASON_ORDER.get(o.term.season, 0), o.course.code),
-    )[:LIMIT]
     return [
         {
             "label": f"{o.course.code} {o.course.name}",
@@ -43,8 +45,8 @@ def _students(user, query):
     students = get_user_model().objects.filter(enrollments__isnull=False)
     if role_of(user) != HEAD:
         students = students.filter(enrollments__offering__instructors=user)
-    words = query.split()
-    for word in words:
+    # Three words are a full name; more only make the query longer.
+    for word in query.split()[:3]:
         students = students.filter(
             Q(username__icontains=word) | Q(first_name__icontains=word) | Q(last_name__icontains=word)
         )
@@ -60,8 +62,8 @@ def _students(user, query):
 
 
 def _own_outcomes(user, query):
-    # The Turkish pages call a PO "PÇ" (#49).
-    query = query.replace("PÇ", "PO").replace("pç", "po").replace("Pç", "PO")
+    # A Turkish speaker may type "PÇ" (program çıktısı) for a PO; the codes stay PO1, PO2.
+    query = re.sub("pç", "PO", query, flags=re.IGNORECASE)
     # Only POs with a score: po_detail has nothing to show for the others.
     with connection.cursor() as cursor:
         cursor.execute(
@@ -91,7 +93,11 @@ def results(user, query):
         courses, students = _courses(user, query), _students(user, query)
         # Both kinds when both match: courses get what students leave, at least half.
         take = max(LIMIT - len(students), LIMIT // 2)
-        return (courses[:take] + students)[:LIMIT]
+        found = (courses[:take] + students)[:LIMIT]
+        # Staff who are also students (a teaching assistant) find their own POs too.
+        if len(found) < LIMIT and user.groups.filter(name=STUDENT).exists():
+            found += _own_outcomes(user, query)[:LIMIT - len(found)]
+        return found
     if role == STUDENT:
         return _own_outcomes(user, query)
     return []

@@ -11,6 +11,7 @@ from django.urls import reverse
 from .access import HEAD, INSTRUCTOR, STUDENT
 from .materialized_views import refresh_materialized_views
 from .models import CourseOffering, Enrollment
+from .services import SEASON_ORDER
 
 
 class PaletteTests(TestCase):
@@ -74,6 +75,35 @@ class PaletteTests(TestCase):
     def test_at_most_eight_and_both_kinds(self):
         results = self.find(self.head, "f")
         self.assertLessEqual(len(results), 8)
+        urls = [r["url"] for r in results]
+        self.assertTrue(any("/report/" in u for u in urls), urls)
+        self.assertTrue(any("/profile/" in u for u in urls), urls)
+
+    def test_a_nul_byte_is_ignored(self):
+        self.client.force_login(self.head)
+        self.assertEqual(self.client.get(reverse("search"), {"q": "f\x00"}).status_code, 200)
+
+    def test_turkish_po_in_any_case(self):
+        for query in ("pç1", "Pç1", "pÇ1", "PÇ1"):
+            self.assertEqual(self.find(self.student, query), self.find(self.student, "PO1"), query)
+
+    def test_newest_term_first(self):
+        course = self.taught.course
+        expected = [
+            reverse("course_report", args=[o.pk])
+            for o in sorted(
+                CourseOffering.objects.filter(course=course).select_related("term"),
+                key=lambda o: (-o.term.year, -SEASON_ORDER[o.term.season]),
+            )
+        ][:8]
+        found = [u for u in self.urls(self.head, course.code) if "/report/" in u]
+        self.assertGreater(len(expected), 1)
+        self.assertEqual(found, expected[:len(found)])
+
+    def test_staff_who_are_students_find_their_own_pos(self):
+        self.student.groups.add(Group.objects.get(name=INSTRUCTOR))
+        urls = self.urls(self.student, "PO1")
+        self.assertIn(reverse("po_detail", args=[self.student.pk, "PO1"]), urls)
 
     def test_every_page_has_the_palette(self):
         self.client.force_login(self.teacher)

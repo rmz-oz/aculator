@@ -1188,4 +1188,6 @@ def assessment_weights(request, offering_id):
 @login_required
 def search(request):
     """Results for the command palette (#53), only what the user may open."""
-    return JsonResponse({"results": palette.results(request.user, request.GET.get("q", "")[:100])})
+    # PostgreSQL text cannot hold a NUL byte; nobody types one.
+    query = request.GET.get("q", "")[:100].replace("\x00", "")
+    return JsonResponse({"results": palette.results(request.user, query)})
