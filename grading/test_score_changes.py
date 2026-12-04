@@ -90,6 +90,7 @@ class NoticeTests(TestCase):
 
     @override_settings(SCORE_CHANGE_EMAIL=True, SITE_URL="https://aculator.example")
     def test_email_names_the_moved_po(self):
+        self.client.get(self.url)
         self.change_grade()
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
@@ -120,9 +121,12 @@ class NoticeTests(TestCase):
 
     def test_head_and_prefetch_do_not_use_the_notice_up(self):
         self.client.get(self.url)
+        before = SeenScores.objects.get(student=self.student).scores
         self.change_grade()
         self.client.head(self.url)
         self.client.get(self.url, headers={"Sec-Purpose": "prefetch"})
+        self.assertEqual(SeenScores.objects.get(student=self.student).scores, before)
+        self.assertNotIn("score_notice", self.client.session)
         self.assertTrue(self.client.get(self.url).context["moved"])
 
     def test_the_notice_ends_after_an_hour(self):
@@ -136,6 +140,7 @@ class NoticeTests(TestCase):
 
     @override_settings(SCORE_CHANGE_EMAIL=True)
     def test_email_in_english_and_turkish(self):
+        self.client.get(self.url)
         self.change_grade()
         body = mail.outbox[0].body
         self.assertIn(" down ", body)
@@ -149,6 +154,11 @@ class NoticeTests(TestCase):
         ).first().student
         other.email = "refused@example.com"
         other.save()
+        other.groups.add(Group.objects.get(name=STUDENT))
+        # Both have seen their profiles, so both get an email.
+        for user in (other, self.student):
+            self.client.force_login(user)
+            self.client.get(reverse("student_profile", args=[user.pk]))
         offering = self.grade.enrollment.offering
         sent_to = []
 
@@ -183,7 +193,32 @@ class NoticeTests(TestCase):
         self.assertEqual([m for m in mail.outbox if m.to == ["thin@example.com"]], [])
 
     @override_settings(SCORE_CHANGE_EMAIL=True)
+    def test_no_email_before_the_profile_was_ever_opened(self):
+        self.change_grade()
+        self.assertEqual(mail.outbox, [])
+
+    @override_settings(SCORE_CHANGE_EMAIL=True)
+    def test_a_po_seen_as_one_grade_is_not_emailed_when_it_gets_more(self):
+        # Seen as "1 grade", then the rest of the offering's grades arrive.
+        user = get_user_model().objects.create_user(username="thin2", email="thin2@example.com")
+        user.groups.add(Group.objects.get(name=STUDENT))
+        offering = self.grade.enrollment.offering
+        assessments = list(offering.assessments.order_by("pk"))
+        with self.captureOnCommitCallbacks(execute=True), transaction.atomic():
+            enrollment = Enrollment.objects.create(student=user, offering=offering)
+            Grade.objects.create(enrollment=enrollment, assessment=assessments[0], score=assessments[0].max_score / 2)
+        connection.run_on_commit.clear()
+        self.client.force_login(user)
+        self.client.get(reverse("student_profile", args=[user.pk]))
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True), transaction.atomic():
+            for assessment in assessments[1:]:
+                Grade.objects.create(enrollment=enrollment, assessment=assessment, score=assessment.max_score)
+        self.assertEqual([m for m in mail.outbox if m.to == ["thin2@example.com"]], [])
+
+    @override_settings(SCORE_CHANGE_EMAIL=True)
     def test_inactive_students_get_no_email(self):
+        self.client.get(self.url)
         self.student.is_active = False
         self.student.save()
         self.change_grade()

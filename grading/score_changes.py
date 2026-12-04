@@ -3,9 +3,10 @@
 The profile says it in one line, comparing with what the student saw there
 last time (SeenScores). With SCORE_CHANGE_EMAIL on, the students whose scores
 a grade change moved also get an email, comparing the score tables before and
-after the refresh (grading.signals). Only POs that had a score and moved are
-named: a first score is not a change, and it is often a single grade the
-profile does not show as a number yet (#42).
+after the refresh (grading.signals). Only POs the student has already seen
+as numbers on their profile are named: a first score is not a change, and a
+score of one grade shows as "1 grade", not a number (#42). A student who has
+never opened their profile gets no email.
 """
 
 import logging
@@ -20,9 +21,8 @@ from django.utils import translation
 from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 
-from .explain import explain_all
 from .models import SeenScores
-from .services import MIN_ASSESSMENTS_FOR_SCORE, display
+from .services import display
 
 logger = logging.getLogger(__name__)
 
@@ -107,15 +107,6 @@ def _line(change):
     return _("%(code)s down %(delta)s, from %(old)s to %(new)s") % values
 
 
-def shown_as_number(student, codes):
-    """The POs among `codes` the profile shows as a number, not as "1 grade" (#42)."""
-    explanations = explain_all(student)
-    return {
-        code for code in codes
-        if code in explanations and len(explanations[code].grades) >= MIN_ASSESSMENTS_FOR_SCORE
-    }
-
-
 def _message(user, changes):
     """Subject and body in every language of the site: the app does not know which one the student reads."""
     subjects, parts = [], []
@@ -143,11 +134,13 @@ def email_changes(before, after, using="default"):
     if not changed:
         return 0, 0
     users = get_user_model().objects.using(using).filter(pk__in=changed, is_active=True).exclude(email="")
+    # Only POs the student has seen as numbers on their profile: one shown as
+    # "1 grade" there had no number to move from (#42). One query for all.
+    seen = dict(SeenScores.objects.using(using).filter(student__in=changed).values_list("student", "scores"))
     sent = failed = 0
     with get_connection() as connection:
         for user in users:
-            numbers = shown_as_number(user, [change["code"] for change in changed[user.pk]])
-            changes = [change for change in changed[user.pk] if change["code"] in numbers]
+            changes = [change for change in changed[user.pk] if change["code"] in seen.get(user.pk, {})]
             if not changes:
                 continue
             subject, body = _message(user, changes)
