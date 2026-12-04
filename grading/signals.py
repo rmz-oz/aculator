@@ -19,6 +19,9 @@ from grading.models import (
 
 logger = logging.getLogger(__name__)
 
+# pg_advisory_xact_lock key for the score change email (#52).
+SCORE_EMAIL_LOCK = 52052
+
 # What each score input points at. An offering is recomputed when anything
 # in it changes; assessments and LOs are turned into their offerings after
 # the commit, in one query each. A changed foreign key counts with both its
@@ -83,20 +86,28 @@ def apply_changes(changes, using):
                 offerings.update(row[0] for row in cursor.fetchall())
     if not (offerings or changes.students):
         return
+    if not settings.SCORE_CHANGE_EMAIL:
+        refresh_scores(offerings, changes.students, using=using)
+        return
     # With SCORE_CHANGE_EMAIL on, the students' shown scores before and after
-    # the refresh say whom to email about which PO (#52).
-    email = settings.SCORE_CHANGE_EMAIL
-    if email:
-        students = score_changes.students_of(offerings, using) | set(changes.students)
+    # the refresh say whom to email about which PO (#52). One lock around the
+    # three steps: two commits at once would otherwise both read the old
+    # scores and send the same email twice.
+    students = score_changes.students_of(offerings, using) | set(changes.students)
+    with transaction.atomic(using=using), connections[using].cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [SCORE_EMAIL_LOCK])
         before = score_changes.shown_scores(students, using)
-    refresh_scores(offerings, changes.students, using=using)
-    if email:
-        # The scores are already refreshed: a failed email is logged as such
-        # and does not count as a failed refresh.
-        try:
-            score_changes.email_changes(before, score_changes.shown_scores(students, using), using)
-        except Exception:
-            logger.exception("score change email failed for %d students", len(students))
+        refresh_scores(offerings, changes.students, using=using)
+        after = score_changes.shown_scores(students, using)
+    # Sent after the lock is released; the scores are already refreshed, so a
+    # failed email is logged as such and not as a failed refresh.
+    try:
+        sent, failed = score_changes.email_changes(before, after, using)
+    except Exception:
+        logger.exception("score change email failed for %d students", len(students))
+    else:
+        if failed:
+            logger.error("score change email: %d sent, %d failed", sent, failed)
 
 
 def record(instance, using, old=None):

@@ -12,7 +12,7 @@
   A PO is met when each of its components reaches {{ target }}. The department figure is the mean of all students, shown once at least {{ min_students }} have a score, so no one else's score can be worked out.{% endblocktrans %}{% endif %}</p>
 
 {% if moved %}
-<p class="notice" role="status">{% trans "Since your last visit:" %} {% for change in moved %}{% if change.delta > 0 %}{% blocktrans with code=change.code delta=change.size|floatformat:1 old=change.old|floatformat:1 new=change.new|floatformat:1 %}{{ code }} up {{ delta }}, from {{ old }} to {{ new }}{% endblocktrans %}{% else %}{% blocktrans with code=change.code delta=change.size|floatformat:1 old=change.old|floatformat:1 new=change.new|floatformat:1 %}{{ code }} down {{ delta }}, from {{ old }} to {{ new }}{% endblocktrans %}{% endif %}{% if not forloop.last %}; {% else %}.{% endif %}{% endfor %}</p>
+<p class="notice" role="status">{% trans "Since your last visit:" %} {% for change in moved %}{% if change.up %}{% blocktrans with code=change.code delta=change.size|floatformat:1 old=change.old|floatformat:1 new=change.new|floatformat:1 %}{{ code }} up {{ delta }}, from {{ old }} to {{ new }}{% endblocktrans %}{% else %}{% blocktrans with code=change.code delta=change.size|floatformat:1 old=change.old|floatformat:1 new=change.new|floatformat:1 %}{{ code }} down {{ delta }}, from {{ old }} to {{ new }}{% endblocktrans %}{% endif %}{% if not forloop.last %}; {% else %}.{% endif %}{% endfor %}</p>
 {% endif %}
 
 {% if rows %}

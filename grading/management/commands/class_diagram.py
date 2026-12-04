@@ -123,7 +123,7 @@ def render(app_label="grading"):
             color = "#C8102E" if protect else "#41464E"
             lines.append(f'{model.__name__} -> {target}: "{label}" {{')
             lines.append(f'  source-arrowhead.label: "{"1" if field.one_to_one else "*"}"')
-            lines.append('  target-arrowhead.label: "1"')
+            lines.append(f'  target-arrowhead.label: "{"0..1" if field.null else "1"}"')
             lines.append(f'  style: {{stroke: "{color}"; stroke-width: 2; font-color: "{color}"}}')
             lines.append("}")
 

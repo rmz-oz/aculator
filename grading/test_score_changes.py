@@ -14,7 +14,7 @@ from django.urls import reverse
 
 from .access import INSTRUCTOR, STUDENT
 from .materialized_views import refresh_materialized_views
-from .models import Grade, SeenScores
+from .models import Enrollment, Grade, SeenScores
 from .score_changes import moved
 
 
@@ -66,10 +66,13 @@ class NoticeTests(TestCase):
         self.change_grade()
         response = self.client.get(self.url)
         self.assertTrue(response.context["moved"])
-        self.assertTrue(all(c["delta"] < 0 for c in response.context["moved"]))
+        self.assertTrue(all(not c["up"] for c in response.context["moved"]))
         self.assertContains(response, "Since your last visit:")
         self.assertContains(response, " down ")
-        self.assertNotContains(self.client.get(self.url), "Since your last visit")
+        # Seen: the next change is measured from the new scores.
+        seen = SeenScores.objects.get(student=self.student).scores
+        for change in response.context["moved"]:
+            self.assertEqual(seen[change["code"]], change["new"])
 
     def test_someone_else_looking_does_not_count(self):
         teacher = get_user_model().objects.create_user(username="teacher")
@@ -103,8 +106,85 @@ class NoticeTests(TestCase):
     @override_settings(SCORE_CHANGE_EMAIL=True)
     def test_a_failed_email_still_refreshes_the_scores(self):
         self.client.get(self.url)
-        failing = mock.patch("grading.score_changes.send_mass_mail", side_effect=OSError("no mail server"))
-        with failing, self.assertLogs("grading.signals", level="ERROR") as logs:
+        failing = mock.patch("grading.score_changes.EmailMessage.send", side_effect=OSError("no mail server"))
+        with failing, self.assertLogs("grading", level="ERROR") as logs:
             self.change_grade()
-        self.assertIn("score change email failed", logs.output[0])
+        self.assertIn("1 failed", logs.output[-1])
         self.assertTrue(self.client.get(self.url).context["moved"])
+
+    def test_a_reload_shows_the_notice_again(self):
+        self.client.get(self.url)
+        self.change_grade()
+        self.assertTrue(self.client.get(self.url).context["moved"])
+        self.assertContains(self.client.get(self.url), "Since your last visit:")
+
+    def test_head_and_prefetch_do_not_use_the_notice_up(self):
+        self.client.get(self.url)
+        self.change_grade()
+        self.client.head(self.url)
+        self.client.get(self.url, headers={"Sec-Purpose": "prefetch"})
+        self.assertTrue(self.client.get(self.url).context["moved"])
+
+    def test_the_notice_ends_after_an_hour(self):
+        self.client.get(self.url)
+        self.change_grade()
+        self.client.get(self.url)
+        session = self.client.session
+        session["score_notice"]["at"] -= 3601
+        session.save()
+        self.assertEqual(self.client.get(self.url).context["moved"], [])
+
+    @override_settings(SCORE_CHANGE_EMAIL=True)
+    def test_email_in_english_and_turkish(self):
+        self.change_grade()
+        body = mail.outbox[0].body
+        self.assertIn(" down ", body)
+        self.assertIn("düştü", body)
+        self.assertIn(" / ", mail.outbox[0].subject)
+
+    @override_settings(SCORE_CHANGE_EMAIL=True)
+    def test_one_refused_address_does_not_stop_the_others(self):
+        other = Enrollment.objects.filter(offering=self.grade.enrollment.offering).exclude(
+            student=self.student,
+        ).first().student
+        other.email = "refused@example.com"
+        other.save()
+        offering = self.grade.enrollment.offering
+        sent_to = []
+
+        def send(message, *args, **kwargs):
+            if message.to == ["refused@example.com"]:
+                raise OSError("550 mailbox unavailable")
+            sent_to.extend(message.to)
+            return 1
+
+        failing = mock.patch("grading.score_changes.EmailMessage.send", autospec=True, side_effect=send)
+        with failing, self.assertLogs("grading", level="ERROR"), \
+                self.captureOnCommitCallbacks(execute=True), transaction.atomic():
+            # Every grade of the offering to zero moves both students.
+            Grade.objects.filter(enrollment__offering=offering).update(score=0)
+            for grade in Grade.objects.filter(enrollment__offering=offering)[:1]:
+                grade.save()
+        self.assertIn("student@example.com", sent_to)
+
+    @override_settings(SCORE_CHANGE_EMAIL=True)
+    def test_a_po_shown_as_one_grade_is_not_emailed(self):
+        assessment = self.grade.assessment
+        user = get_user_model().objects.create_user(username="thin", email="thin@example.com")
+        user.groups.add(Group.objects.get(name=STUDENT))
+        with self.captureOnCommitCallbacks(execute=True), transaction.atomic():
+            enrollment = Enrollment.objects.create(student=user, offering=assessment.offering)
+            grade = Grade.objects.create(enrollment=enrollment, assessment=assessment, score=assessment.max_score / 2)
+        connection.run_on_commit.clear()
+        mail.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True), transaction.atomic():
+            grade.score = assessment.max_score
+            grade.save()
+        self.assertEqual([m for m in mail.outbox if m.to == ["thin@example.com"]], [])
+
+    @override_settings(SCORE_CHANGE_EMAIL=True)
+    def test_inactive_students_get_no_email(self):
+        self.student.is_active = False
+        self.student.save()
+        self.change_grade()
+        self.assertEqual(mail.outbox, [])

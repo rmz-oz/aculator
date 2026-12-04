@@ -8,19 +8,23 @@ named: a first score is not a change, and it is often a single grade the
 profile does not show as a number yet (#42).
 """
 
+import logging
 from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.mail import send_mass_mail
+from django.core.mail import EmailMessage, get_connection
 from django.db import connections
 from django.urls import reverse
 from django.utils import translation
 from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 
+from .explain import explain_all
 from .models import SeenScores
-from .services import display
+from .services import MIN_ASSESSMENTS_FOR_SCORE, display
+
+logger = logging.getLogger(__name__)
 
 
 def _po_order(code):
@@ -103,19 +107,54 @@ def _line(change):
     return _("%(code)s down %(delta)s, from %(old)s to %(new)s") % values
 
 
+def shown_as_number(student, codes):
+    """The POs among `codes` the profile shows as a number, not as "1 grade" (#42)."""
+    explanations = explain_all(student)
+    return {
+        code for code in codes
+        if code in explanations and len(explanations[code].grades) >= MIN_ASSESSMENTS_FOR_SCORE
+    }
+
+
+def _message(user, changes):
+    """Subject and body in every language of the site: the app does not know which one the student reads."""
+    subjects, parts = [], []
+    for language, _name in settings.LANGUAGES:
+        with translation.override(language):
+            subjects.append(_("Your program outcome scores changed"))
+            parts.append(
+                _("New grades moved your program outcome scores:") + "\n\n"
+                + "\n".join(_line(change) for change in changes)
+            )
+    body = "\n\n".join(parts)
+    if settings.SITE_URL:
+        body += "\n\n" + settings.SITE_URL.rstrip("/") + reverse("student_profile", args=[user.pk])
+    return " / ".join(dict.fromkeys(subjects)), body
+
+
 def email_changes(before, after, using="default"):
-    """Email each student whose shown PO scores moved between `before` and `after`."""
+    """Email each student whose shown PO scores moved between `before` and `after`.
+
+    Returns (sent, failed). Each message goes on its own, so one address the
+    mail server refuses does not stop the others.
+    """
     changed = {student: moved(before.get(student, {}), scores) for student, scores in after.items()}
     changed = {student: found for student, found in changed.items() if found}
     if not changed:
-        return 0
-    users = get_user_model().objects.using(using).filter(pk__in=changed).exclude(email="")
-    messages = []
-    with translation.override(settings.LANGUAGE_CODE):
+        return 0, 0
+    users = get_user_model().objects.using(using).filter(pk__in=changed, is_active=True).exclude(email="")
+    sent = failed = 0
+    with get_connection() as connection:
         for user in users:
-            lines = [_line(change) for change in changed[user.pk]]
-            body = _("New grades moved your program outcome scores:") + "\n\n" + "\n".join(lines)
-            if settings.SITE_URL:
-                body += "\n\n" + settings.SITE_URL.rstrip("/") + reverse("student_profile", args=[user.pk])
-            messages.append((_("Your program outcome scores changed"), body, None, [user.email]))
-    return send_mass_mail(messages, fail_silently=False)
+            numbers = shown_as_number(user, [change["code"] for change in changed[user.pk]])
+            changes = [change for change in changed[user.pk] if change["code"] in numbers]
+            if not changes:
+                continue
+            subject, body = _message(user, changes)
+            try:
+                EmailMessage(subject, body, None, [user.email], connection=connection).send()
+                sent += 1
+            except Exception:
+                failed += 1
+                logger.exception("score change email to user %s failed", user.pk)
+    return sent, failed
