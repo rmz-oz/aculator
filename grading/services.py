@@ -1,8 +1,12 @@
 from collections import defaultdict
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
 from django.db import connection
 from django.db.models import F
+
+import aculator_engine
+from aculator_engine import ONE, calculate_course, combine_components, evaluate_po_report
+from aculator_engine import po_display_scores as _po_display_scores
 
 from .models import (
     AssessmentLOWeight,
@@ -13,36 +17,8 @@ from .models import (
     ProgramOutcome,
 )
 
-ZERO = Decimal(0)
-ONE = Decimal(1)
-HUNDRED = Decimal(100)
-
-
-def weighted_mean(pairs):
-    """Return the weighted mean, or None when total weight is zero."""
-    numerator = ZERO
-    denominator = ZERO
-
-    for value, weight in pairs:
-        numerator += value * weight
-        denominator += weight
-
-    if denominator == ZERO:
-        return None
-
-    return numerator / denominator
-
-
-def display(value, places="0.1"):
-    """Round only for display; preserve None for unavailable scores."""
-    if value is None:
-        return None
-
-    return value.quantize(
-        Decimal(places),
-        rounding=ROUND_HALF_UP,
-    )
-
+display = aculator_engine.display
+weighted_mean = aculator_engine.weighted_mean
 
 SEASON_ORDER = {"spring": 1, "summer": 2, "fall": 3}
 
@@ -104,41 +80,33 @@ def replaced_grades(grades):
     return left_out
 
 
-def _means(groups):
-    """Return weighted group means, omitting groups without evidence."""
-    results = {}
-    for key, pairs in groups.items():
-        score = weighted_mean(pairs)
-        if score is not None:
-            results[key] = score
-    return results
-
-
 def _component_results(enrollments):
     """Return LO scores, component scores, and LO and PO evidence counts by enrollment."""
     offering_of = {e.pk: e.offering_id for e in enrollments}
     offerings = set(offering_of.values())
 
-    percentages = defaultdict(dict)
+    grades_by_enrollment = defaultdict(dict)
     # Grades are partitioned by term (#33). Naming the terms lets PostgreSQL
     # plan and read only their partitions; without it every partition is
     # planned (docs/partitioning.md). Costs one small query.
     terms = set(CourseOffering.objects.filter(pk__in=offerings).values_list("term_id", flat=True))
-    grades = Grade.objects.filter(
-        term_id__in=terms,
-        enrollment_id__in=offering_of,
-        assessment__offering_id=F("enrollment__offering_id"),
-    ).select_related("assessment")
+    grades = list(
+        Grade.objects.filter(
+            term_id__in=terms,
+            enrollment_id__in=offering_of,
+            assessment__offering_id=F("enrollment__offering_id"),
+        ).select_related("assessment")
+    )
 
     # Absent grades are stored as 0 and count. max_score > 0 is a database
-    # constraint, so the division is safe.
-    grades = list(grades)
+    # constraint, so the engine's division is safe.
     for grade in grades:
-        percentages[grade.enrollment_id][grade.assessment_id] = (
-            grade.score / grade.assessment.max_score * HUNDRED
+        grades_by_enrollment[grade.enrollment_id][grade.assessment_id] = (
+            grade.score,
+            grade.assessment.max_score,
         )
     for enrollment_id, assessment_id in replaced_grades(grades):
-        percentages[enrollment_id].pop(assessment_id, None)
+        grades_by_enrollment[enrollment_id].pop(assessment_id, None)
 
     lo_weights = defaultdict(list)
     rows = AssessmentLOWeight.objects.filter(
@@ -164,50 +132,18 @@ def _component_results(enrollments):
         "weight",
     )
     for offering_id, lo_id, po_code, component_code, level in rows:
-        key = (po_code, component_code)
         component_weights[offering_id].append(
-            (lo_id, key, Decimal(level)),
+            (lo_id, (po_code, component_code), level),
         )
 
-    results = {}
-    for enrollment_id, offering_id in offering_of.items():
-        own = percentages.get(enrollment_id, {})
-
-        per_lo = defaultdict(list)
-        lo_assessment_ids = defaultdict(set)
-
-        for assessment_id, lo_id, weight in lo_weights[offering_id]:
-            if assessment_id in own and weight > ZERO:
-                per_lo[lo_id].append((own[assessment_id], weight))
-                lo_assessment_ids[lo_id].add(assessment_id)
-
-        los = _means(per_lo)
-
-        per_component = defaultdict(list)
-        po_assessment_ids = defaultdict(set)
-
-        for lo_id, key, level in component_weights[offering_id]:
-            if lo_id in los:
-                per_component[key].append((los[lo_id], level))
-                po_code, _ = key
-                po_assessment_ids[po_code].update(lo_assessment_ids[lo_id])
-
-        results[enrollment_id] = (
-            los,
-            _means(per_component),
-            {lo_id: len(ids) for lo_id, ids in lo_assessment_ids.items()},
-            {po_code: len(ids) for po_code, ids in po_assessment_ids.items()},
+    return {
+        enrollment_id: calculate_course(
+            grades_by_enrollment.get(enrollment_id, {}),
+            lo_weights[offering_id],
+            component_weights[offering_id],
         )
-
-    return results
-
-
-def _po_display_scores(components):
-    """Return equal-weight component means for display only."""
-    groups = defaultdict(list)
-    for (po_code, _), score in components.items():
-        groups[po_code].append((score, ONE))
-    return _means(groups)
+        for enrollment_id, offering_id in offering_of.items()
+    }
 
 
 def scores_with_evidence_by_enrollment(enrollments):
@@ -263,15 +199,11 @@ def student_component_scores(student, enrollments=None):
     else:
         counting = counting_enrollment_ids(student)
 
-    groups = defaultdict(list)
-    for enrollment in enrollments:
-        if enrollment.pk not in counting:
-            continue
-        ects = Decimal(enrollment.offering.ects)
-        for key, score in results[enrollment.pk][1].items():
-            groups[key].append((score, ects))
-
-    return _means(groups)
+    return combine_components(
+        (results[enrollment.pk][1], Decimal(enrollment.offering.ects))
+        for enrollment in enrollments
+        if enrollment.pk in counting
+    )
 
 
 def student_po_scores(student, enrollments=None):
@@ -282,13 +214,10 @@ def student_po_scores(student, enrollments=None):
 def offering_component_scores(offering):
     """Return equal-weight student means per component."""
     results = _component_results(list(offering.enrollments.all()))
-
-    groups = defaultdict(list)
-    for _, components, _, _ in results.values():
-        for key, score in components.items():
-            groups[key].append((score, ONE))
-
-    return _means(groups)
+    return combine_components(
+        (components, ONE)
+        for _, components, _, _ in results.values()
+    )
 
 
 def offering_po_scores(offering):
@@ -302,47 +231,12 @@ def po_report(component_scores, threshold):
     Missing evidence has score=None and blocks PO attainment.
     A PO without defined components is not met.
     """
-    threshold = Decimal(str(threshold))
-    if not threshold.is_finite() or not ZERO <= threshold <= HUNDRED:
-        raise ValueError("Threshold must be between 0 and 100.")
-
-    report = {}
     outcomes = ProgramOutcome.objects.prefetch_related("components")
-
-    for po in outcomes:
-        components = {}
-        available = []
-
-        for component in po.components.all():
-            score = component_scores.get((po.code, component.code))
-            met = score is not None and score >= threshold
-
-            if score is None:
-                status = "no evidence"
-            elif met:
-                status = "met"
-            else:
-                status = "not met"
-
-            components[component.code] = {
-                "description": component.description,
-                "score": score,
-                "status": status,
-                "met": met,
-            }
-
-            if score is not None:
-                available.append((score, ONE))
-
-        report[po.code] = {
-            "score": weighted_mean(available),
-            "met": bool(components) and all(
-                item["met"] for item in components.values()
-            ),
-            "components": components,
-        }
-
-    return report
+    definitions = (
+        (po.code, [(component.code, component.description) for component in po.components.all()])
+        for po in outcomes
+    )
+    return evaluate_po_report(definitions, component_scores, threshold)
 
 
 def course_po_report(enrollment, threshold):

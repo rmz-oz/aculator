@@ -134,7 +134,7 @@ def explain_all(student, enrollments=None, only=None):
         if leaf in percent:
             lo_inputs[("lo", enrollment.pk, lo_id, lo_code)].append((leaf, weight))
 
-    # LO: weighted mean of its grades, the same skip-missing rule as services._means.
+    # LO: weighted mean of its grades, the same skip-missing rule as aculator_engine.grouped_means.
     lo_forms = {}
     for lo_key, parts in lo_inputs.items():
         form = _mix([({leaf: ONE}, w) for leaf, w in parts])
