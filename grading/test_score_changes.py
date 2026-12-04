@@ -108,6 +108,31 @@ class NoticeTests(TestCase):
         self.assertIn(f"{course.code} {course.name} dersine giren", message.body)
 
     @override_settings(SCORE_CHANGE_EMAIL=True)
+    def test_inside_a_request_the_email_waits_for_the_response(self):
+        from django.core.signals import request_finished
+        from django.http import HttpResponse
+        from django.test import RequestFactory
+
+        from .score_changes import SendAfterResponseMiddleware, _send_queued
+
+        self.client.get(self.url)
+
+        def view(request):
+            self.change_grade()
+            self.assertEqual(len(mail.outbox), 0)
+            return HttpResponse("saved")
+
+        response = SendAfterResponseMiddleware(view)(RequestFactory().post("/"))
+        self.assertEqual(response.content, b"saved")
+        self.assertEqual(len(mail.outbox), 0)
+        # What request_finished runs once the server has written the response.
+        uid = "grading.score_changes.send_queued"
+        self.assertTrue(request_finished.disconnect(dispatch_uid=uid))
+        request_finished.connect(_send_queued, dispatch_uid=uid)
+        _send_queued()
+        self.assertEqual(len(mail.outbox), 1)
+
+    @override_settings(SCORE_CHANGE_EMAIL=True)
     def test_no_email_when_nothing_moved(self):
         with self.captureOnCommitCallbacks(execute=True), transaction.atomic():
             Grade.objects.get(pk=self.grade.pk).save()

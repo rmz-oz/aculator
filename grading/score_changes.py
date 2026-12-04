@@ -9,12 +9,14 @@ score of one grade shows as "1 grade", not a number (#42). A student who has
 never opened their profile gets no email.
 """
 
+import contextvars
 import logging
 from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.mail import EmailMessage, get_connection
+from django.core.signals import request_finished
 from django.db import connections
 from django.urls import reverse
 from django.utils import translation
@@ -173,3 +175,50 @@ def email_changes(before, after, using="default", offerings=()):
                 failed += 1
                 logger.exception("score change email to user %s failed", user.pk)
     return sent, failed
+
+
+# Emails a request queued, sent once its response has gone out (audit,
+# December 4): a slow mail server no longer holds up the instructor's save.
+_queued = contextvars.ContextVar("queued_score_emails", default=None)
+
+
+def send(before, after, using="default", offerings=()):
+    """Email the changes, logging instead of raising: the scores are saved already."""
+    try:
+        sent, failed = email_changes(before, after, using, offerings)
+    except Exception:
+        logger.exception("score change email failed for %d students", len(after))
+        return
+    if failed:
+        logger.error("score change email: %d sent, %d failed", sent, failed)
+
+
+def send_after_response(before, after, using="default", offerings=()):
+    """Inside a request, queue the emails for after its response; anywhere else, send now."""
+    queue = _queued.get()
+    if queue is None:
+        send(before, after, using, offerings)
+    else:
+        queue.append((before, after, using, offerings))
+
+
+class SendAfterResponseMiddleware:
+    """Opens the queue for this request. Django sends request_finished after the
+    server has written the response, and that sends what the request queued."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        _queued.set([])
+        return self.get_response(request)
+
+
+def _send_queued(**kwargs):
+    queue = _queued.get()
+    _queued.set(None)
+    for job in queue or ():
+        send(*job)
+
+
+request_finished.connect(_send_queued, dispatch_uid="grading.score_changes.send_queued")
