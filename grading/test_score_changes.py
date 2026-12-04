@@ -37,9 +37,14 @@ class NoticeTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("fake_data", students=12, years=1, stdout=io.StringIO())
-        # A grade whose change moves a PO the profile shows as a number.
-        cls.grade = Grade.objects.filter(score__gt=0).order_by("pk").first()
-        cls.student = cls.grade.enrollment.student
+        # The student's course in the latest term: its grades always count,
+        # unlike an earlier attempt a retake replaced (#104). Chosen by name,
+        # not by pk: the order fake_data creates rows in is not fixed.
+        cls.student = get_user_model().objects.filter(enrollments__isnull=False).order_by("username").first()
+        cls.enrollment = Enrollment.objects.filter(student=cls.student).order_by(
+            "-offering__term__year", "-pk",
+        ).first()
+        cls.grade = Grade.objects.filter(enrollment=cls.enrollment, score__gt=0).order_by("assessment__name").first()
         cls.student.groups.add(Group.objects.get(name=STUDENT))
         cls.student.email = "student@example.com"
         cls.student.save()
@@ -51,10 +56,11 @@ class NoticeTests(TestCase):
         self.url = reverse("student_profile", args=[self.student.pk])
 
     def change_grade(self):
+        """Every grade of one course to zero: moves each PO that course feeds."""
         with self.captureOnCommitCallbacks(execute=True), transaction.atomic():
-            grade = Grade.objects.get(pk=self.grade.pk)
-            grade.score = Decimal(0)
-            grade.save()
+            for grade in Grade.objects.filter(enrollment=self.enrollment):
+                grade.score = Decimal(0)
+                grade.save()
 
     def test_first_visit_only_remembers(self):
         response = self.client.get(self.url)
