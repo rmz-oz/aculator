@@ -107,9 +107,11 @@ class NoticeTests(TestCase):
     @override_settings(SCORE_CHANGE_EMAIL=True)
     def test_a_failed_email_still_refreshes_the_scores(self):
         self.client.get(self.url)
+        self.assertTrue(SeenScores.objects.get(student=self.student).scores, "the profile stored no scores")
         failing = mock.patch("grading.score_changes.EmailMessage.send", side_effect=OSError("no mail server"))
-        with failing, self.assertLogs("grading", level="ERROR") as logs:
+        with failing as send, self.assertLogs("grading", level="ERROR") as logs:
             self.change_grade()
+        self.assertEqual(send.call_count, 1, "no email was tried")
         self.assertIn("1 failed", logs.output[-1])
         self.assertTrue(self.client.get(self.url).context["moved"])
 
