@@ -44,7 +44,10 @@ Two calculation modes were evaluated:
   request time instead of reading the precomputed results.
 
 A benchmark-specific server was used to switch between
-these modes without modifying the production views.
+these modes without modifying the production views. Two
+reads are swapped: the department PO means on the student
+profile, and the LO and PO scores of the class report. The
+student's own scores are read the same way in both modes.
 
 Before load testing, the equivalence of the calculated
 results was verified using a numerical tolerance of 1e-6.
@@ -162,6 +165,33 @@ two measured endpoints was:
 The precomputed approach handled approximately twice as many
 endpoint requests per second under the tested workload.
 
+### What the numbers measure
+
+The two swapped reads, timed alone on the same database
+(median of five calls, ten class reports):
+
+| Read | Precomputed | On-demand |
+|---|---:|---:|
+| Department PO means | 0.4 ms | 353 ms |
+| Class report scores | 7.9 ms | 9.5 ms |
+
+- Almost all of the difference comes from the department means.
+  A class report costs nearly the same in both modes.
+- All requests share one development server process. At 50 users
+  the on-demand profile requests queue behind each other, and the
+  class report requests wait in the same queue. The 28.88x for the
+  Course Report at 50 users is mostly that wait, not the cost of
+  the report.
+- Each user waits 1 to 3 seconds between requests, so throughput
+  is close to 50 / (2 s + mean response time): 24.6 predicted
+  against 24.36 measured precomputed, 12.2 against 12.13 on demand.
+  The precomputed server was limited by the wait time, not by its
+  capacity, which this test did not reach.
+- The clearest single figure is the cost of one profile with no
+  load: 268 ms on demand against 68 ms precomputed.
+- Each scenario ran once, so small differences, such as 0.88x for
+  the Course Report at one user, are within run-to-run noise.
+
 ## 7. Limitations
 
 - Each scenario was executed once.
@@ -205,7 +235,7 @@ Create an authorized test account with the head-of-department role. Set its cred
     export LOCUST_USERNAME="<test_username>"
     export LOCUST_PASSWORD="<test_password>"
 
-Verify that the student and course offering IDs in `locustfile.py` exist in the generated database.
+The default student and course offering IDs in `locustfile.py` are the ones this command creates on a fresh database. On another database, set `LOCUST_STUDENT_IDS` and `LOCUST_OFFERING_IDS` (comma separated).
 
 ### Start the benchmark server
 
@@ -254,7 +284,10 @@ concurrent workloads in the tested environment.
 
 The largest improvement was observed at 50 concurrent users,
 where Student Profile and Course Report achieved approximately
-77.27x and 28.88x speedups, respectively.
+77.27x and 28.88x speedups, respectively. The cause is the
+department means: precomputing them saves about 350 ms of work
+on every profile, and without it one server process saturates
+under load, which also slows the class report.
 
 The results support the use of precomputed score tables
 and materialized department-level results for improving
