@@ -138,3 +138,24 @@ class TrendTests(TestCase):
         ys = [m["y"] for m in trend["marks"]]
         self.assertTrue(min(ys) < trend["target_y"] < max(ys))
         self.assertIsNone(_trend(terms, [{"value": Decimal(80)}, {"value": None}, {"value": None}], Decimal(70)))
+
+
+class ReportDataTests(TestCase):
+    setUpTestData = classmethod(DepartmentOverviewTests.setUpTestData.__func__)
+
+    def test_report_data_writes_the_overview(self):
+        import io
+        import json
+        import tempfile
+
+        from django.core.management import call_command
+
+        POAction.objects.create(program_outcome=self.weak, text="Extra lab", score_then=Decimal("52.5"), updated_by=self.head)
+        with tempfile.TemporaryDirectory() as folder:
+            call_command("report_data", output=folder, stdout=io.StringIO())
+            with open(f"{folder}/po_overview.json") as file:
+                data = json.load(file)
+        self.assertEqual(data["target"], 70.0)
+        weak = next(o for o in data["outcomes"] if o["code"] == "PO1")
+        self.assertEqual((weak["mean"], weak["action"]["text"], weak["action"]["mean_then"]), (52.5, "Extra lab", 52.5))
+        self.assertEqual(weak["weakest"][0]["course"], "WEAK")

@@ -87,3 +87,23 @@ jobs:
         with:
           name: screenshots
           path: e2e-screenshots/
+
+  # Both final reports build from the repo on every push (#57); the PDFs are
+  # kept with the run for 30 days.
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: "0.14.2"
+      - name: Build the reports
+        working-directory: report
+        run: |
+          typst compile --root .. --font-path fonts cse311.typ cse311.pdf
+          typst compile --root .. --font-path fonts cse321.typ cse321.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: report/*.pdf
+          retention-days: 30
