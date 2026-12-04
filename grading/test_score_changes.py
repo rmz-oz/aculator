@@ -2,6 +2,7 @@
 
 import io
 from decimal import Decimal
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -98,3 +99,12 @@ class NoticeTests(TestCase):
         with self.captureOnCommitCallbacks(execute=True), transaction.atomic():
             Grade.objects.get(pk=self.grade.pk).save()
         self.assertEqual(mail.outbox, [])
+
+    @override_settings(SCORE_CHANGE_EMAIL=True)
+    def test_a_failed_email_still_refreshes_the_scores(self):
+        self.client.get(self.url)
+        failing = mock.patch("grading.score_changes.send_mass_mail", side_effect=OSError("no mail server"))
+        with failing, self.assertLogs("grading.signals", level="ERROR") as logs:
+            self.change_grade()
+        self.assertIn("score change email failed", logs.output[0])
+        self.assertTrue(self.client.get(self.url).context["moved"])

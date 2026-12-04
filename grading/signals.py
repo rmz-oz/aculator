@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.db import connections, transaction
 from django.db.models.signals import post_delete, post_init, post_save
@@ -14,6 +16,8 @@ from grading.models import (
     LOPOWeight,
     POComponent,
 )
+
+logger = logging.getLogger(__name__)
 
 # What each score input points at. An offering is recomputed when anything
 # in it changes; assessments and LOs are turned into their offerings after
@@ -87,7 +91,12 @@ def apply_changes(changes, using):
         before = score_changes.shown_scores(students, using)
     refresh_scores(offerings, changes.students, using=using)
     if email:
-        score_changes.email_changes(before, score_changes.shown_scores(students, using), using)
+        # The scores are already refreshed: a failed email is logged as such
+        # and does not count as a failed refresh.
+        try:
+            score_changes.email_changes(before, score_changes.shown_scores(students, using), using)
+        except Exception:
+            logger.exception("score change email failed for %d students", len(students))
 
 
 def record(instance, using, old=None):

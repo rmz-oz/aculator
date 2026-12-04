@@ -53,6 +53,9 @@ EMAIL_PORT = int(os.environ.get('EMAIL_PORT') or '25')
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '0') == '1'
+# Grades are saved before the email goes out; a mail server that does not
+# answer must not hold the instructor's request.
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT') or '10')
 
 # The Bologna course catalogue LOs and LO-PO levels are read from (#85, #86):
 # Acıbadem's Proliz OIBS, Computer Engineering (English).
