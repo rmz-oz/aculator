@@ -6,26 +6,8 @@
 <h1>{% if assessment %}{% blocktrans with name=assessment.name %}Import {{ name }} grades{% endblocktrans %}{% else %}{% trans "Import grades" %}{% endif %}</h1>
 {% if assessment %}<p class="lede">{% blocktrans with max_score=assessment.max_score|floatformat:"-2" %}Scores out of {{ max_score }}. Preview first to see what changes and to mark students who missed the assessment; nothing is saved until you confirm.{% endblocktrans %}</p>{% endif %}
 {% if assessment.replaces %}<p class="notice">{% blocktrans with name=assessment.replaces.name %}A grade here replaces the student's {{ name }} in every score, even when it is lower. Students without a grade here keep their {{ name }}; a student marked absent here keeps it too.{% endblocktrans %}</p>{% endif %}
-<section aria-labelledby="paste-grades-title">
-  <h2 id="paste-grades-title">{% trans "Paste grades from Excel" %}</h2>
-  <p id="paste-grades-help">
-    {% blocktrans %}For one column, check that Excel follows the student order shown here; the name and current grade help you check.
-    Click the first score cell and paste. For two columns, paste student
-    numbers and scores into the first student number cell. Leave a score
-    blank to keep that student's grade unchanged.{% endblocktrans %}
-  </p>
-
-  <form id="paste-grades" method="post">
-    {% csrf_token %}
-    <div id="grade-grid" tabindex="0" aria-describedby="paste-grades-help"></div>
-    <p id="paste-grades-status" aria-live="polite"></p>
-    <button class="action" type="submit" disabled>{% trans "Save pasted grades" %}</button>
-  </form>
-
-  {{ paste_rows|json_script:"grade-grid-data" }}
-  {{ paste_students|json_script:"grade-grid-students" }}
-  {{ grid_strings|json_script:"grade-grid-strings" }}
-</section>
+{% if errors or saved_count or absent_count or already_saved or preview_token %}
+{# After a POST the answer comes first: the paste grid below it is a screen or two long. #}
 {% if errors %}
 <section class="problems" role="alert" aria-labelledby="problems-title">
   <h2 id="problems-title">{% trans "Nothing was saved" %}</h2>
@@ -77,22 +59,11 @@
   <div class="actions"><button class="action large" type="submit">{% trans "Confirm and save" %}</button></div>
 </form>
 {% endif %}
-
-{% if assessment %}
-<h2>{% if preview_token %}{% trans "Different files" %}{% else %}{% trans "Files" %}{% endif %}</h2>
-<form method="post" enctype="multipart/form-data" id="upload">
-  {% csrf_token %}
-  <div class="drop" id="drop">
-    <input id="csv_file" name="csv_file" type="file" accept=".csv,text/csv" multiple required aria-label="{% trans "CSV files" %}" aria-describedby="csv-format">
-    <p class="prompt">{% blocktrans %}Drop CSV files here or <strong>choose files</strong>{% endblocktrans %}</p>
-    <p class="format" id="csv-format">{% blocktrans %}A header row <span class="num">student_number,score</span>, then one row per student. Semicolons and a decimal comma also work. A student may appear only once across all files.{% endblocktrans %}</p>
-    <ul class="chosen" id="chosen" aria-live="polite"></ul>
-  </div>
-  <div class="actions">
-    <button class="action large" type="submit" name="action" value="preview">{% trans "Preview" %}</button>
-    <button class="action quiet" type="submit" name="action" value="import">{% trans "Import without preview" %}</button>
-  </div>
-</form>
+{% include "grading/_import_files.html" %}
+{% include "grading/_import_paste.html" %}
+{% else %}
+{% include "grading/_import_paste.html" %}
+{% include "grading/_import_files.html" %}
 {% endif %}
 {% endblock %}
 

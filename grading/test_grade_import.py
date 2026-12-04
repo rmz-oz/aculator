@@ -234,8 +234,9 @@ class GradeImportTests(TransactionTestCase):
             (
                 "08_decimal_comma_in_comma_file.csv",
                 (demo_files / "08_decimal_comma_in_comma_file.csv").read_bytes(),
-                "Score 51,4 uses a decimal comma in a comma-separated CSV.",
-                "Use a decimal point (51.4)",
+                # The scores change when docs/demo_files is written again.
+                "uses a decimal comma in a comma-separated CSV.",
+                "Use a decimal point (",
             ),
             (
                 "scientific.csv",
@@ -390,6 +391,21 @@ class GradeImportTests(TransactionTestCase):
             with self.subTest(rows=rows):
                 self.assertContains(self.upload(csv_file(HEADER + rows)), message)
         self.assertFalse(Grade.objects.exists())
+
+    def test_the_answer_comes_before_the_paste_grid(self):
+        """A 70 row grid pushed the answer two screens down, so a click seemed to do nothing."""
+        page = self.client.get(self.url).content.decode()
+        self.assertLess(page.index('id="paste-grades-title"'), page.index('id="upload"'))
+        answers = {
+            "errors": (self.upload(csv_file(HEADER + b"20230001,500\n")), 'id="problems-title"'),
+            "preview": (self.upload(csv_file(HEADER + b"20230001,40\n"), action="preview"), 'name="preview_token"'),
+            "saved": (self.upload(csv_file(HEADER + b"20230001,40\n")), 'class="notice done"'),
+        }
+        for kind, (response, marker) in answers.items():
+            with self.subTest(kind):
+                page = response.content.decode()
+                self.assertLess(page.index(marker), page.index('id="paste-grades-title"'))
+                self.assertLess(page.index(marker), page.index('id="upload"'))
 
     def test_file_errors(self):
         cases = [
