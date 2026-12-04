@@ -140,7 +140,10 @@ def po_action(request):
     """The head writes, changes or clears the planned action for a PO below target."""
     if role_of(request.user) != HEAD:
         raise Http404
-    po = get_object_or_404(ProgramOutcome, pk=request.POST.get("program_outcome"))
+    pk = request.POST.get("program_outcome", "")
+    if not pk.isdigit():
+        raise Http404
+    po = get_object_or_404(ProgramOutcome, pk=pk)
     text = request.POST.get("text", "").strip()[:2000]
     if not text:
         POAction.objects.filter(program_outcome=po).delete()

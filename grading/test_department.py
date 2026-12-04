@@ -90,3 +90,37 @@ class DepartmentOverviewTests(TestCase):
         self.client.logout()
         self.assertEqual(self.client.post(reverse("po_action")).status_code, 302)
         self.assertEqual(self.client.get(reverse("po_action")).status_code, 302)
+
+    def test_a_bad_po_id_is_not_found(self):
+        self.client.force_login(self.head)
+        self.assertEqual(self.client.post(reverse("po_action"), {"program_outcome": "abc", "text": "x"}).status_code, 404)
+
+    def test_a_recovered_po_keeps_its_note(self):
+        strong = ProgramOutcome.objects.get(code="PO2")
+        POAction.objects.create(program_outcome=strong, text="Kept going", score_then=None, updated_by=None)
+        self.client.force_login(self.head)
+        page = self.client.get(reverse("home"))
+        self.assertContains(page, 'id="action-PO2"')
+        self.assertContains(page, "Kept going")
+        self.assertContains(page, "1 PO below 70")
+        self.assertNotContains(page, "None")
+
+    def test_term_cell_counts_each_course_once(self):
+        from .department import overview
+
+        # A third course on PO1 with one big class: its mean must not outweigh WEAK's.
+        users = get_user_model().objects
+        term = Term.objects.get()
+        component = POComponent.objects.get(program_outcome=self.weak)
+        course = Course.objects.create(code="BIG", name="Big", ects=5)
+        offering = CourseOffering.objects.create(course=course, term=term)
+        lo = LearningOutcome.objects.create(offering=offering, code="LO1")
+        LOPOWeight.objects.create(learning_outcome=lo, component=component, weight=1)
+        final = Assessment.objects.create(offering=offering, name="Final", max_score=Decimal(100))
+        AssessmentLOWeight.objects.create(assessment=final, learning_outcome=lo, weight=Decimal(1))
+        for i in range(30):
+            enrollment = Enrollment.objects.create(offering=offering, student=users.create_user(f"big{i}"))
+            Grade.objects.create(enrollment=enrollment, assessment=final, score=Decimal(90))
+        refresh_materialized_views()
+        row = next(row for row in overview()["rows"] if row["po"].code == "PO1")
+        self.assertEqual(row["cells"][0]["value"], Decimal("71.3"))  # (52.5 + 90) / 2, not weighted by students

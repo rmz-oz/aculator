@@ -1434,13 +1434,15 @@ msgstr "henüz planlanan iyileştirme yok"
 
 #, python-format
 msgid ""
-"Department mean of every student, then each term's class reports averaged. "
-"Red is below %(target)s; a term with fewer than five scored students shows no "
-"number."
+"Department mean of every student, counting each course once by its latest "
+"attempt. Then each term: the class reports' means, averaged, every course "
+"counting once. Red is below %(target)s; a term with fewer than five scored "
+"students shows no number."
 msgstr ""
-"Önce bütün öğrencilerin bölüm ortalaması, sonra her dönemin sınıf raporlarının "
-"ortalaması. Kırmızı %(target)s altıdır; beşten az puanlı öğrencisi olan dönemde "
-"sayı gösterilmez."
+"Bütün öğrencilerin bölüm ortalaması; her ders, son denemesiyle bir kez sayılır. "
+"Sonra her dönem: sınıf raporlarının ortalamaları, her ders bir kez sayılarak. "
+"Kırmızı %(target)s altıdır; beşten az puanlı öğrencisi olan dönemde sayı "
+"gösterilmez."
 
 #, python-format
 msgid "%(counter)s PO below %(target)s"
@@ -1456,5 +1458,13 @@ msgid "For example: a second project milestone in CSE301, checked again next ter
 msgstr "Örneğin: CSE301'e ikinci bir proje teslimi, gelecek dönem yeniden bakılır"
 
 #, python-format
-msgid "Written by %(who)s on %(when)s, when the mean was %(then)s."
-msgstr "%(when)s tarihinde %(who)s yazdı; o gün ortalama %(then)s idi."
+msgid "Written by %(who)s on %(when)s."
+msgstr "%(when)s tarihinde %(who)s yazdı."
+
+#, python-format
+msgid "Written on %(when)s."
+msgstr "%(when)s tarihinde yazıldı."
+
+#, python-format
+msgid "The mean was %(then)s then."
+msgstr "O gün ortalama %(then)s idi."

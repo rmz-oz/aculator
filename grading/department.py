@@ -28,11 +28,17 @@ def overview():
     """Rows for every PO, the terms shown, and the POs below target with their weakest courses."""
     target = Decimal(settings.PO_TARGET)
     with connection.cursor() as cursor:
-        # A course's PO mean per term: what the class reports show, averaged.
+        # Each class report's PO mean, then those means averaged per term: every
+        # course counts once, however many students it has. A repeated course
+        # counts in the term it was taken, as its class report shows it.
         cursor.execute(
             """
-            SELECT c.program_outcome_id, o.term_id, avg(c.score), count(DISTINCT c.student_id)
-            FROM course_po_scores c JOIN grading_courseoffering o ON o.id = c.offering_id
+            SELECT program_outcome_id, term_id, avg(mean), sum(students)
+            FROM (
+                SELECT c.program_outcome_id, o.term_id, avg(c.score) AS mean, count(*) AS students
+                FROM course_po_scores c JOIN grading_courseoffering o ON o.id = c.offering_id
+                GROUP BY 1, 2, c.offering_id
+            ) per_class
             GROUP BY 1, 2
             """
         )
@@ -61,11 +67,15 @@ def overview():
             "action": actions.get(po.pk),
         })
 
-    below = [row for row in rows if row["below"]]
+    # Below target, or with an action already written: a PO that recovered
+    # keeps its note, so the head sees whether the action helped.
+    below = [row for row in rows if row["below"] or row["action"]]
     if below and terms:
-        latest = terms[-1]
-        _weakest_courses(below, latest)
-    return {"rows": rows, "terms": terms, "below": below, "target": settings.PO_TARGET}
+        _weakest_courses(below, terms[-1])
+    return {
+        "rows": rows, "terms": terms, "below": below, "target": settings.PO_TARGET,
+        "below_count": sum(row["below"] for row in rows),
+    }
 
 
 def _weakest_courses(rows, term):
