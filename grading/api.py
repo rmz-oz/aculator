@@ -111,18 +111,27 @@ class GradeList(ListAPIView):
     serializer_class = GradeSerializer
 
     def get_queryset(self):
+        return visible_grades(self.request.user).select_related("enrollment", "assessment").order_by("term_id", "pk")
+
+    def list(self, request, *args, **kwargs):
+        # Whether a grade counts is worked out for this page's rows only: as an
+        # annotation PostgreSQL computed it for every row OFFSET skips too, and
+        # the last page of 9,600 grades took 350 ms instead of 17 (audit, December 4).
+        page = self.paginate_queryset(self.get_queryset())
         replaced = Grade.objects.filter(
             enrollment_id=OuterRef("enrollment_id"),
             assessment__replaces_id=OuterRef("assessment_id"),
             status=Grade.Status.GRADED,
         )
         absent_makeup = Q(assessment__replaces__isnull=False, status=Grade.Status.ABSENT)
-        return (
-            visible_grades(self.request.user)
-            .select_related("enrollment", "assessment")
+        counts = dict(
+            Grade.objects.filter(pk__in=[grade.pk for grade in page], term_id__in={grade.term_id for grade in page})
             .annotate(counts=ExpressionWrapper(~Q(Exists(replaced)) & ~absent_makeup, output_field=BooleanField()))
-            .order_by("term_id", "pk")
+            .values_list("pk", "counts")
         )
+        for grade in page:
+            grade.counts = counts[grade.pk]
+        return self.get_paginated_response(self.get_serializer(page, many=True).data)
 
 
 class OutcomeScoreList(ListAPIView):
