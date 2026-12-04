@@ -407,6 +407,19 @@ class GradeImportTests(TransactionTestCase):
                 self.assertLess(page.index(marker), page.index('id="paste-grades-title"'))
                 self.assertLess(page.index(marker), page.index('id="upload"'))
 
+    def test_a_forged_preview_saves_nothing(self):
+        """Only someone with SECRET_KEY can sign a preview; even then a score must pass the checks again."""
+        from django.core import signing
+
+        from .views import PREVIEW_SALT
+
+        preview = signing.loads(self.preview(csv_file(HEADER + b"20230001,40\n")), salt=PREVIEW_SALT)
+        for scores in ([[preview["scores"][0][0], "500"]], [[10**9, "40"]]):
+            with self.subTest(scores=scores):
+                forged = signing.dumps({**preview, "scores": scores}, salt=PREVIEW_SALT)
+                self.assertContains(self.confirm(forged), "The preview is invalid")
+        self.assertFalse(Grade.objects.exists())
+
     def test_file_errors(self):
         cases = [
             (b"", "empty.csv: File is empty."),

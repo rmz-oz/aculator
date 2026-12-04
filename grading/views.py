@@ -41,6 +41,7 @@ from .grade_import import (
     parse_grade_files,
     serializable_transaction,
     validate_pasted_grades,
+    validate_score,
 )
 from .models import (
     Assessment,
@@ -682,10 +683,19 @@ def _confirm_preview(request, assessment):
         error = _("Only students suggested in the preview can be marked absent.")
     else:
         error = None
+    if error is None:
+        # The token is signed, so this only fails if SECRET_KEY leaked; check anyway.
+        enrolled = set(preview["enrollment_ids"])
+        scores = []
+        for enrollment_id, raw in preview["scores"]:
+            score, problem = validate_score(raw, assessment.max_score)
+            if problem or enrollment_id not in enrolled:
+                error = _("The preview is invalid or has expired. Preview the files again.")
+                break
+            scores.append((enrollment_id, score))
     if error:
         return _import_page(request, assessment, errors=[error])
 
-    scores = [(enrollment_id, Decimal(score)) for enrollment_id, score in preview["scores"]]
     _save_scores(assessment, scores)
     absent = sorted(set(request.POST.getlist("absent_students")))
     for number in absent:
