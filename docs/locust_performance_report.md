@@ -292,3 +292,37 @@ under load, which also slows the class report.
 The results support the use of precomputed score tables
 and materialized department-level results for improving
 the responsiveness of Aculator's reporting endpoints.
+
+## 10. Repeated runs, one endpoint at a time (December 4)
+
+The first runs mixed both endpoints and ran each scenario once. To
+separate the two effects, every scenario was repeated three times
+with one endpoint per run, a 10 second warm-up that is not recorded,
+and 40 seconds measured. The two modes took turns on the same port.
+Machine: Apple M2, 16 GB, so the times are not comparable with the
+M4 numbers above; compare the two modes with each other.
+
+Median of the three runs (all three runs in `locust_results/repeated/summary.csv`,
+script in `locust_results/repeated/run.sh`):
+
+| Endpoint | Users | Precomputed mean | On-demand mean | Precomputed req/s | On-demand req/s |
+|---|---:|---:|---:|---:|---:|
+| Student Profile | 1 | 87 ms | 487 ms | 0.49 | 0.37 |
+| Student Profile | 10 | 70 ms | 1887 ms | 4.57 | 2.38 |
+| Student Profile | 50 | 113 ms | 14870 ms | 22.07 | 0.89 |
+| Course Report | 1 | 59 ms | 58 ms | 0.54 | 0.52 |
+| Course Report | 10 | 60 ms | 56 ms | 4.76 | 4.82 |
+| Course Report | 50 | 68 ms | 104 ms | 23.28 | 21.89 |
+
+12,237 requests, no failures.
+
+- Student Profile: precomputing the department means is what keeps it
+  usable. On demand, 50 users bring one server process to 0.89
+  requests per second with a 15 second mean; precomputed, the users'
+  own wait time is the limit.
+- Course Report: alone, the two modes are the same within the
+  spread of the runs. Its 28.88x in section 4 came from sharing the
+  server with on-demand profile requests.
+- The spread between runs is large under load (precomputed profile
+  at 50 users: 65, 567 and 113 ms), so single runs should not be
+  compared closely.

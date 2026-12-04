@@ -2,7 +2,7 @@
 import os
 import random
 
-from locust import HttpUser, between, task
+from locust import HttpUser, between, tag, task
 from locust.exception import StopUser
 
 
@@ -59,6 +59,7 @@ class AculatorUser(HttpUser):
         if not logged_in:
             raise StopUser()
 
+    @tag("profile")
     @task
     def student_profile(self):
         student_id = random.choice(STUDENT_IDS)
@@ -72,6 +73,7 @@ class AculatorUser(HttpUser):
             if response.status_code != 200:
                 response.failure("Student profile unavailable")
 
+    @tag("report")
     @task
     def course_report(self):
         offering_id = random.choice(OFFERING_IDS)
