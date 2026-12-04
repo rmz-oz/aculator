@@ -1,6 +1,7 @@
 import hashlib
 import json
 import re
+from collections import Counter
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
@@ -12,9 +13,10 @@ from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Prefet
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import number_format
+from django.utils.module_loading import import_string
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from . import bologna
 from .access import (
@@ -26,6 +28,8 @@ from .access import (
     role_of,
     visible_enrollments,
 )
+from .alms import ALMSError
+from .alms_import import assessment_snapshot, build_preview
 from .bologna import CatalogueError
 from .demo import demo_user
 from .explain import explain_all, explain_po
@@ -187,6 +191,7 @@ def course_report(request, offering_id):
         "lo_class_avg": lo_class_avg,
         "po_class_avg": po_class_avg,
         "can_import": can_import,
+        "alms_import": can_import and bool(getattr(settings, "ALMS_GRADEBOOK_LOADER", None)),
         "assessments": assessments,
         # A makeup replaces the final (regulation art. 32/9): offered for a final without one.
         "makeup_for": [
@@ -665,6 +670,186 @@ def _save_scores(assessment, scores):
                 "status": Grade.Status.GRADED,
             },
         )
+
+
+ALMS_PREVIEW_SALT = "grading.alms_grade_import"
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def alms_grade_import(request, offering_id):
+    offering = get_object_or_404(
+        grade_entry_offerings(request.user).select_related("course", "term"),
+        pk=offering_id,
+    )
+    action = request.POST.get("action")
+
+    if request.method == "POST" and action == "confirm":
+        return _confirm_alms_import(request, offering)
+
+    loader_path = getattr(settings, "ALMS_GRADEBOOK_LOADER", None)
+    if not loader_path:
+        return _alms_page(
+            request, offering,
+            errors=[_("ALMS gradebook access has not been configured.")],
+            status=503,
+        )
+
+    # Load remote data outside the database transaction.
+
+    try:
+        items = import_string(loader_path)(offering)
+    except ALMSError as error:
+        return _alms_page(request, offering, errors=[str(error)], status=502)
+
+    if not items:
+        return _alms_page(
+            request, offering,
+            errors=[_("ALMS returned no supported grade items for this course.")],
+        )
+
+    if request.method == "GET":
+        return _alms_page(request, offering, items=items)
+
+    if action != "preview":
+        return _alms_page(request, offering, items=items, status=400)
+
+    item_ids = {item["id"] for item in items}
+    mappings = {item_id: request.POST.get(f"item_{item_id}", "") for item_id in item_ids}
+
+    # Use one consistent snapshot for the displayed values and the fingerprints.
+    with serializable_transaction():
+        assessments = {str(a.pk): a for a in offering.assessments.all()}
+        enrollments = {
+            e.student.username: e
+            for e in offering.enrollments.select_related("student")
+        }
+        rows, errors, batches, unmatched_items = build_preview(items, mappings, assessments, enrollments)
+        token = None
+        if batches and not errors:
+            token = signing.dumps({
+                "user_id": request.user.pk,
+                "offering_id": offering.pk,
+                "enrollment_ids": sorted(e.pk for e in enrollments.values()),
+                "batches": batches,
+            }, salt=ALMS_PREVIEW_SALT, compress=True)
+
+    counts = Counter(row["code"] for row in rows)
+    return _alms_page(
+        request, offering,
+        items=items, errors=errors, preview_token=token,
+        previewed=True,
+        rows=[row for row in rows if row["code"] not in {"unchanged", "skipped"}],
+        unmatched_items=unmatched_items,
+        save_count=counts["new"] + counts["changed"],
+        counts=counts,
+        selected=[
+            (item_id, assessment_id)
+            for item_id, assessment_id in mappings.items()
+        ],
+    )
+
+
+def _alms_page(request, offering, status=200, **context):
+    selected = dict(context.pop("selected", ()))
+    items = context.pop("items", ())
+    return render(
+        request,
+        "grading/alms_grade_import.html",
+        {
+            "offering": offering,
+            "assessments": offering.assessments.order_by("name", "pk"),
+            "items": [
+                {**item, "selected_assessment": selected.get(item["id"], "")}
+                for item in items
+            ],
+            "nav": "home",
+            **context,
+        },
+        status=status,
+    )
+
+
+def _alms_already_saved(preview, assessments):
+    """Do the stored grades already hold every score of this preview?"""
+    for batch in preview["batches"]:
+        assessment = assessments.get(batch["assessment_id"])
+        if assessment is None:
+            return False
+        stored = {g.enrollment_id: (g.status, g.score) for g in assessment.term_grades()}
+        if any(
+            stored.get(enrollment_id) != (Grade.Status.GRADED, Decimal(score))
+            for enrollment_id, score in batch["scores"]
+        ):
+            return False
+    return True
+
+
+def _confirm_alms_import(request, offering):
+    try:
+        preview = signing.loads(
+            request.POST.get("preview_token", ""),
+            salt=ALMS_PREVIEW_SALT,
+            max_age=PREVIEW_MAX_AGE,
+        )
+    except signing.BadSignature:
+        preview = None
+
+    if (
+            preview is None
+            or preview["user_id"] != request.user.pk
+            or preview["offering_id"] != offering.pk
+    ):
+        return _alms_page(
+            request, offering,
+            errors=[_("The preview is invalid or has expired. Preview again.")],
+            status=400,
+        )
+
+    try:
+        with serializable_transaction():
+            # Recheck permission in the transaction that writes the grades.
+            offering = get_object_or_404(grade_entry_offerings(request.user), pk=offering.pk)
+            enrollments = sorted(offering.enrollments.values_list("pk", flat=True))
+            assessments = offering.assessments.in_bulk(
+                [batch["assessment_id"] for batch in preview["batches"]]
+            )
+
+            stale = enrollments != preview["enrollment_ids"] or any(
+                batch["assessment_id"] not in assessments
+                or assessment_snapshot(assessments[batch["assessment_id"]]) != batch["snapshot"]
+                for batch in preview["batches"]
+            )
+            if stale:
+                if _alms_already_saved(preview, assessments):
+                    # Usually a double click: the first request saved this very preview (#103).
+                    return _alms_page(request, offering, already_saved=True)
+                return _alms_page(
+                    request, offering,
+                    errors=[_("Grades, enrollments, or assessments changed. Preview again.")],
+                    status=409,
+                )
+
+            saved_count = 0
+            with grade_change_actor(request.user, using=offering._state.db):
+                for batch in preview["batches"]:
+                    assessment = assessments[batch["assessment_id"]]
+                    scores = [
+                        (enrollment_id, Decimal(score))
+                        for enrollment_id, score in batch["scores"]
+                    ]
+                    _save_scores(assessment, scores)
+                    saved_count += len(scores)
+    except OperationalError as error:
+        if not is_serialization_failure(error):
+            raise
+        return _alms_page(
+            request, offering,
+            errors=[_("Grades changed while saving. Nothing was saved. Preview again.")],
+            status=409,
+        )
+
+    return _alms_page(request, offering, saved_count=saved_count)
 
 
 @require_POST
