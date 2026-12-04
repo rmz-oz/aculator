@@ -34,8 +34,9 @@ class OnDemandTests(TestCase):
         first = Enrollment.objects.select_related("offering__term").order_by("pk").first()
         offering = first.offering
 
-        # Absent from one assessment.
-        Grade.objects.filter(enrollment=first).order_by("pk").update(status=Grade.Status.ABSENT, score=0)
+        # Absent from one assessment of several.
+        absent = Grade.objects.filter(enrollment=first).order_by("pk").first()
+        Grade.objects.filter(pk=absent.pk).update(status=Grade.Status.ABSENT, score=0)
 
         # A makeup replacing the offering's last assessment, taken by one student.
         final = offering.assessments.order_by("-pk").first()
