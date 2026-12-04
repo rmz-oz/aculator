@@ -515,37 +515,52 @@ class GradeImportTests(TransactionTestCase):
             self.upload(csv_file(HEADER + b"20230001,40\n"))
         self.assertEqual(seen, ["serializable"])
 
-    def test_serialization_failure_saves_nothing_and_asks_to_retry(self):
-        # A second connection reads grade 1 and adds an enrollment while the
-        # import has read the enrollments and is about to write grade 1. That
-        # is a read/write cycle, so PostgreSQL aborts the import.
+    def conflict(self, times):
+        """A second connection that clashes with the import the first `times` attempts.
+
+        It reads grade 1 and adds an enrollment while the import has read the
+        enrollments and is about to write grade 1. That is a read/write cycle,
+        so PostgreSQL aborts the import.
+        """
         settings = connection.settings_dict
         other = psycopg.connect(
             dbname=settings["NAME"], user=settings["USER"], password=settings["PASSWORD"],
             host=settings["HOST"], port=settings["PORT"],
         )
         self.addCleanup(other.close)
-        late_student = self.make_user("20230009", STUDENT)
+        late_students = [self.make_user(f"2023009{i}", STUDENT) for i in range(times)]
+        save_scores = views._save_scores
 
         def commit_other_then_save(*args):
-            with other.cursor() as cursor:
-                cursor.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
-                cursor.execute(
-                    "SELECT score FROM grading_grade WHERE assessment_id = %s", [self.assessment.pk]
-                )
-                cursor.execute(
-                    "INSERT INTO grading_enrollment (offering_id, student_id) VALUES (%s, %s)",
-                    [self.offering.pk, late_student.pk],
-                )
-            other.commit()
+            if late_students:
+                with other.cursor() as cursor:
+                    cursor.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+                    cursor.execute(
+                        "SELECT score FROM grading_grade WHERE assessment_id = %s", [self.assessment.pk]
+                    )
+                    cursor.execute(
+                        "INSERT INTO grading_enrollment (offering_id, student_id) VALUES (%s, %s)",
+                        [self.offering.pk, late_students.pop().pk],
+                    )
+                other.commit()
             return save_scores(*args)
 
-        save_scores = views._save_scores
-        with patch("grading.views._save_scores", commit_other_then_save):
+        return patch("grading.views._save_scores", commit_other_then_save)
+
+    def test_serialization_failure_saves_nothing_and_asks_to_retry(self):
+        with self.conflict(views.IMPORT_ATTEMPTS):
             response = self.upload(csv_file(HEADER + b"20230001,40\n"))
 
         self.assertContains(response, "Choose the files again.", status_code=409)
         self.assertFalse(Grade.objects.exists())
+
+    def test_one_serialization_failure_is_retried(self):
+        """Two courses importing in the same term clash on shared index pages; the second try saves."""
+        with self.conflict(1):
+            response = self.upload(csv_file(HEADER + b"20230001,40\n"))
+
+        self.assertContains(response, "1 grade saved")
+        self.assertEqual(self.grade(0).score, D(40))
 
     def test_double_click_that_already_saved_says_so(self):
         # The first click saved these grades; the second fails to serialize (#103).

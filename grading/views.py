@@ -1,5 +1,6 @@
 import hashlib
 import json
+import random
 import re
 import time
 from collections import Counter
@@ -456,6 +457,7 @@ def _lo_name(lo, multi_course):
 
 
 PREVIEW_SALT = "grade-import-preview"
+IMPORT_ATTEMPTS = 3
 PREVIEW_MAX_AGE = 15 * 60
 
 
@@ -474,18 +476,28 @@ def grade_import(request, assessment_id):
 
     is_grid_request = request.content_type == "application/json"
 
-    try:
-        with serializable_transaction():
-            assessment = _gradable_assessment(request, assessment_id)
-            with grade_change_actor(request.user, using=assessment._state.db):
-                if is_grid_request:
-                    return _save_pasted_grades(request, assessment)
-                if request.POST.get("action") == "confirm":
-                    return _confirm_preview(request, assessment)
-                return _upload(request, assessment)
-    except OperationalError as error:
-        if not is_serialization_failure(error):
-            raise
+    # SERIALIZABLE also refuses a transaction that only shares index pages
+    # with another one, such as two courses importing in the same term. The
+    # whole request runs again from the start, so a retry is safe; a real
+    # clash with the same grades still ends in the message below.
+    for attempt in range(IMPORT_ATTEMPTS):
+        for uploaded in request.FILES.getlist("csv_file"):
+            uploaded.seek(0)
+        try:
+            with serializable_transaction():
+                assessment = _gradable_assessment(request, assessment_id)
+                with grade_change_actor(request.user, using=assessment._state.db):
+                    if is_grid_request:
+                        return _save_pasted_grades(request, assessment)
+                    if request.POST.get("action") == "confirm":
+                        return _confirm_preview(request, assessment)
+                    return _upload(request, assessment)
+        except OperationalError as error:
+            if not is_serialization_failure(error):
+                raise
+        if request.POST.get("action") == "import" and _already_saved(request, _gradable_assessment(request, assessment_id)):
+            break
+        time.sleep(random.uniform(0.05, 0.2) * (attempt + 1))
 
     if is_grid_request:
         return JsonResponse(
