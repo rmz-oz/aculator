@@ -460,7 +460,11 @@ input[type="password"]:focus { outline: 2px solid var(--blue); outline-offset: 0
 @media (max-width: 760px) {
   .masthead { padding: 20px 20px 0; gap: 20px; flex-wrap: wrap; }
   .who { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 12px 20px; }
-  .who .demo { width: 100%; column-gap: 12px; }
+  /* Roles on one row, language beside the name: three short rows, not four (audit, December 4).
+     The group's aria-label still names the role switch for a screen reader. */
+  .who .demo { column-gap: 12px; flex-wrap: nowrap; }
+  .who .demo:first-child { width: 100%; }
+  .who .demo:first-child > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   main { padding: 48px 20px 80px; }
   h2 { margin-top: 64px; }
   .course, .signin, .split { grid-template-columns: 1fr; gap: 24px; }
