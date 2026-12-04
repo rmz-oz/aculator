@@ -8,7 +8,10 @@
   {% else %}{% trans "Import an assessment's grades from CSV, then read the class report. Scores update as soon as grades are saved." %}{% endif %}
 </p>
 
+{% if department %}{% include "grading/_department.html" %}{% endif %}
+
 {% if terms %}
+{% if department %}<h2 class="section">{% trans "Courses" %}</h2>{% endif %}
 {% for group in terms %}
 {% if forloop.first %}
 <h2 class="term">{{ group.term }}</h2>

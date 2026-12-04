@@ -566,3 +566,13 @@ button.sort { all: unset; cursor: pointer; }
 button.sort:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 th[aria-sort="ascending"] button.sort::after { content: " \2191"; }
 th[aria-sort="descending"] button.sort::after { content: " \2193"; }
+
+/* The head's PO overview on the start page. */
+h2.section { margin: 64px 0 12px; font-size: 26px; letter-spacing: -0.02em; }
+h3.section { margin: 56px 0 8px; font-size: 21px; }
+.po-action { margin: 16px 0 0; max-width: var(--measure); }
+.po-action summary { cursor: pointer; font-size: 18px; }
+.po-action[open] { margin-bottom: 32px; }
+.po-action label { display: block; margin: 16px 0 6px; color: var(--muted); font-size: 15px; }
+.po-action textarea { width: 100%; font: inherit; resize: vertical; }
+.po-action .notice { margin: 8px 0 0; }

@@ -168,3 +168,9 @@ class LOPOWeightAdmin(admin.ModelAdmin):
         "component__program_outcome",
     )
 
+
+
+@admin.register(m.POAction)
+class POActionAdmin(admin.ModelAdmin):
+    list_display = ("program_outcome", "text", "score_then", "updated_by", "updated_at")
+    readonly_fields = ("updated_at",)
