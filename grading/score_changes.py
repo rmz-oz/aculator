@@ -21,7 +21,7 @@ from django.utils import translation
 from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 
-from .models import SeenScores
+from .models import Enrollment, SeenScores
 from .services import display
 
 logger = logging.getLogger(__name__)
@@ -107,23 +107,44 @@ def _line(change):
     return _("%(code)s down %(delta)s, from %(old)s to %(new)s") % values
 
 
-def _message(user, changes):
-    """Subject and body in every language of the site: the app does not know which one the student reads."""
+def courses_of(students, offerings, using="default"):
+    """{student_id: "CSE301 Algorithms, ..."}: the changed courses each student takes."""
+    if not offerings:
+        return {}
+    found = {}
+    rows = (
+        Enrollment.objects.using(using)
+        .filter(student__in=students, offering__in=offerings)
+        .order_by("offering__course__code")
+        .values_list("student_id", "offering__course__code", "offering__course__name")
+    )
+    for student, code, name in rows:
+        found.setdefault(student, []).append(f"{code} {name}")
+    return {student: ", ".join(names) for student, names in found.items()}
+
+
+def _message(user, changes, courses=""):
+    """Subject and body in every language of the site: the app does not know which one the student reads.
+
+    `courses` names where the grades came from, so the student knows which
+    course to look at (audit, December 4).
+    """
     subjects, parts = [], []
     for language, _name in settings.LANGUAGES:
         with translation.override(language):
             subjects.append(_("Your program outcome scores changed"))
-            parts.append(
-                _("New grades moved your program outcome scores:") + "\n\n"
-                + "\n".join(_line(change) for change in changes)
-            )
+            if courses:
+                lead = _("New grades in %(courses)s moved your program outcome scores:") % {"courses": courses}
+            else:
+                lead = _("New grades moved your program outcome scores:")
+            parts.append(lead + "\n\n" + "\n".join(_line(change) for change in changes))
     body = "\n\n".join(parts)
     if settings.SITE_URL:
         body += "\n\n" + settings.SITE_URL.rstrip("/") + reverse("student_profile", args=[user.pk])
     return " / ".join(dict.fromkeys(subjects)), body
 
 
-def email_changes(before, after, using="default"):
+def email_changes(before, after, using="default", offerings=()):
     """Email each student whose shown PO scores moved between `before` and `after`.
 
     Returns (sent, failed). Each message goes on its own, so one address the
@@ -137,13 +158,14 @@ def email_changes(before, after, using="default"):
     # Only POs the student has seen as numbers on their profile: one shown as
     # "1 grade" there had no number to move from (#42). One query for all.
     seen = dict(SeenScores.objects.using(using).filter(student__in=changed).values_list("student", "scores"))
+    courses = courses_of(changed, offerings, using)
     sent = failed = 0
     with get_connection() as connection:
         for user in users:
             changes = [change for change in changed[user.pk] if change["code"] in seen.get(user.pk, {})]
             if not changes:
                 continue
-            subject, body = _message(user, changes)
+            subject, body = _message(user, changes, courses.get(user.pk, ""))
             try:
                 EmailMessage(subject, body, None, [user.email], connection=connection).send()
                 sent += 1

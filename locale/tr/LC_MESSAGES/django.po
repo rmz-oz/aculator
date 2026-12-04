@@ -1379,3 +1379,24 @@ msgstr "%(code)s %(own)s, hedefin altında, nasıl hesaplandığı"
 #, python-format
 msgid "%(code)s %(own)s, below the department mean, how it was computed"
 msgstr "%(code)s %(own)s, bölüm ortalamasının altında, nasıl hesaplandığı"
+#, python-format
+msgid "New grades in %(courses)s moved your program outcome scores:"
+msgstr "%(courses)s dersine giren yeni notlar program çıktısı puanlarınızı değiştirdi:"
+
+msgid "This term is closed. Open it for editing on this page first."
+msgstr "Bu dönem kapandı. Önce bu sayfada düzenlemeye açın."
+
+#, python-format
+msgid "%(term)s is closed"
+msgstr "%(term)s kapandı"
+
+msgid ""
+"Its grades are final and the students have seen them. A change here moves "
+"their program outcome scores and, if score emails are on, tells them so."
+msgstr ""
+"Notları kesinleşti ve öğrenciler gördü. Buradaki bir değişiklik program "
+"çıktısı puanlarını değiştirir; puan e-postaları açıksa öğrencilere de bildirilir."
+
+#, python-format
+msgid "Edit %(term)s anyway"
+msgstr "%(term)s dönemini yine de düzenle"

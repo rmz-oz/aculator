@@ -105,7 +105,7 @@ def apply_changes(changes, using):
     # Sent after the lock is released; the scores are already refreshed, so a
     # failed email is logged as such and not as a failed refresh.
     try:
-        sent, failed = score_changes.email_changes(before, after, using)
+        sent, failed = score_changes.email_changes(before, after, using, offerings)
     except Exception:
         logger.exception("score change email failed for %d students", len(students))
     else:

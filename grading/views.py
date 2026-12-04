@@ -477,6 +477,17 @@ def grade_import(request, assessment_id):
         return _import_page(request, _gradable_assessment(request, assessment_id))
 
     is_grid_request = request.content_type == "application/json"
+    if request.POST.get("action") == "open_closed_term":
+        assessment = _gradable_assessment(request, assessment_id)
+        opened = set(request.session.get(CLOSED_TERM_SESSION_KEY, []))
+        opened.add(assessment.offering_id)
+        request.session[CLOSED_TERM_SESSION_KEY] = sorted(opened)
+        return redirect("grade_import", assessment_id=assessment.pk)
+    if _closed_and_not_opened(request, _gradable_assessment(request, assessment_id)):
+        message = _("This term is closed. Open it for editing on this page first.")
+        if is_grid_request:
+            return JsonResponse({"message": message}, status=409)
+        return _import_page(request, _gradable_assessment(request, assessment_id), errors=[message], status=409)
 
     # SERIALIZABLE also refuses a transaction that only shares index pages
     # with another one, such as two courses importing in the same term. The
@@ -531,6 +542,35 @@ def _already_saved(request, assessment):
     return all(stored.get(e.pk) == (Grade.Status.GRADED, score) for e, score in parsed.rows)
 
 
+CLOSED_TERM_SESSION_KEY = "opened_closed_terms"
+
+
+def is_closed_term(offering):
+    """A term older than the newest one with courses: its grades are final (audit, December 4).
+
+    The model has no "closed" flag; the newest term with offerings is the one
+    being taught, so everything before it has ended.
+    """
+    newest = (
+        Term.objects.filter(offerings__isnull=False)
+        .annotate(season_order=Case(
+            When(season=Term.Season.FALL, then=Value(3)),
+            When(season=Term.Season.SUMMER, then=Value(2)),
+            default=Value(1),
+            output_field=IntegerField(),
+        ))
+        .order_by("-year", "-season_order")
+        .first()
+    )
+    return newest is not None and offering.term_id != newest.pk
+
+
+def _closed_and_not_opened(request, assessment):
+    """Closed term the instructor has not opened in this session: every save is refused."""
+    opened = request.session.get(CLOSED_TERM_SESSION_KEY, [])
+    return assessment.offering_id not in opened and is_closed_term(assessment.offering)
+
+
 def _gradable_assessment(request, assessment_id):
     return get_object_or_404(
         Assessment.objects.select_related("offering__course", "offering__term"),
@@ -567,6 +607,7 @@ def _import_page(request, assessment, status=200, **context):
             "paste_rows": paste_rows,
             "paste_students": paste_students,
             "grid_strings": _grid_strings(),
+            "closed_term": _closed_and_not_opened(request, assessment),
             **context,
         },
         status=status,

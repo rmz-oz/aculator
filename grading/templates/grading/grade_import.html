@@ -6,7 +6,17 @@
 <h1>{% if assessment %}{% blocktrans with name=assessment.name %}Import {{ name }} grades{% endblocktrans %}{% else %}{% trans "Import grades" %}{% endif %}</h1>
 {% if assessment %}<p class="lede">{% blocktrans with max_score=assessment.max_score|floatformat:"-2" %}Scores out of {{ max_score }}. Preview first to see what changes and to mark students who missed the assessment; nothing is saved until you confirm.{% endblocktrans %}</p>{% endif %}
 {% if assessment.replaces %}<p class="notice">{% blocktrans with name=assessment.replaces.name %}A grade here replaces the student's {{ name }} in every score, even when it is lower. Students without a grade here keep their {{ name }}; a student marked absent here keeps it too.{% endblocktrans %}</p>{% endif %}
-{% if errors or saved_count or absent_count or already_saved or preview_token %}
+{% if closed_term %}
+<section class="closed-term" aria-labelledby="closed-term-title">
+  <h2 id="closed-term-title">{% blocktrans with term=assessment.offering.term %}{{ term }} is closed{% endblocktrans %}</h2>
+  <p>{% trans "Its grades are final and the students have seen them. A change here moves their program outcome scores and, if score emails are on, tells them so." %}</p>
+  {% if errors %}<p class="problems" role="alert">{{ errors.0 }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <button class="action large" type="submit" name="action" value="open_closed_term">{% blocktrans with term=assessment.offering.term %}Edit {{ term }} anyway{% endblocktrans %}</button>
+  </form>
+</section>
+{% elif errors or saved_count or absent_count or already_saved or preview_token %}
 {# After a POST the answer comes first: the paste grid below it is a screen or two long. #}
 {% if errors %}
 <section class="problems" role="alert" aria-labelledby="problems-title">

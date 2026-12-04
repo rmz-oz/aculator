@@ -103,6 +103,9 @@ class NoticeTests(TestCase):
         self.assertEqual(message.to, ["student@example.com"])
         self.assertIn(" down ", message.body)
         self.assertIn(f"https://aculator.example{self.url}", message.body)
+        course = self.grade.enrollment.offering.course
+        self.assertIn(f"New grades in {course.code} {course.name} moved", message.body)
+        self.assertIn(f"{course.code} {course.name} dersine giren", message.body)
 
     @override_settings(SCORE_CHANGE_EMAIL=True)
     def test_no_email_when_nothing_moved(self):
