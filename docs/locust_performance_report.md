@@ -1,4 +1,4 @@
-# Locust Performance Benchmark — Issue #33
+# Locust Performance Benchmark (#50)
 
 ## 1. Objective
 
@@ -48,6 +48,8 @@ these modes without modifying the production views.
 
 Before load testing, the equivalence of the calculated
 results was verified using a numerical tolerance of 1e-6.
+`grading/test_benchmark.py` repeats this check in CI, so the
+on-demand mode cannot drift from what the app computes.
 
 ### Load Testing Configuration
 
@@ -62,7 +64,7 @@ Each simulated user authenticated before accessing the endpoints.
 The same database, student IDs, course offering IDs,
 and Locust workload configuration were used in both modes.
 
-The wait time between requests was 1–3 seconds.
+The wait time between requests was 1 to 3 seconds.
 
 ## 4. Results
 
@@ -189,7 +191,7 @@ The benchmark implementation and raw results are available in:
 
 ### Install dependencies
 
-    python -m pip install -r requirements-dev.txt
+    python -m pip install -r requirements-bench.txt
 
 ### Prepare the dataset
 
