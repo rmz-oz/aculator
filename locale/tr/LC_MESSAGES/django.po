@@ -1146,3 +1146,151 @@ msgstr "%(assessment)s, %(lo)s: 0 ile 100 arasında bir ağırlık girin."
 
 msgid "The weights changed since this page was opened. Open it again."
 msgstr "Bu sayfa açıldıktan sonra ağırlıklar değişti. Sayfayı yeniden açın."
+
+msgid "The ALMS course mapping is invalid."
+msgstr "ALMS ders eşlemesi geçersiz."
+
+msgid "This course offering has no ALMS course configured."
+msgstr "Bu ders için ALMS'de bir ders tanımlanmamış."
+
+msgid "The ALMS URL is invalid."
+msgstr "ALMS adresi geçersiz."
+
+msgid "ALMS requires a token and an HTTPS URL. Local HTTP is allowed in debug mode."
+msgstr "ALMS için bir anahtar ve HTTPS adresi gerekir. Yerel HTTP yalnız hata ayıklama modunda çalışır."
+
+msgid "ALMS did not return a gradebook. Check the service settings."
+msgstr "ALMS not defterini göndermedi. Servis ayarlarını kontrol edin."
+
+msgid "Could not connect to ALMS. Try again."
+msgstr "ALMS'ye bağlanılamadı. Tekrar deneyin."
+
+msgid "The ALMS gradebook response is too large."
+msgstr "ALMS'den gelen not defteri çok büyük."
+
+msgid "ALMS returned an unreadable gradebook."
+msgstr "ALMS'den gelen not defteri okunamadı."
+
+msgid "ALMS returned an unexpected gradebook."
+msgstr "ALMS beklenmeyen biçimde bir not defteri gönderdi."
+
+msgid "ALMS rejected the gradebook request. Check the token and course access."
+msgstr "ALMS not defteri isteğini reddetti. Anahtarı ve ders erişimini kontrol edin."
+
+msgid "ALMS returned warnings for this gradebook. Check the course and service access."
+msgstr "ALMS bu not defteri için uyarı verdi. Ders ve servis erişimini kontrol edin."
+
+msgid "ALMS returned grades for a different course."
+msgstr "ALMS başka bir dersin notlarını gönderdi."
+
+msgid "Multiple ALMS users share the same student number."
+msgstr "ALMS'de birden fazla kullanıcı aynı öğrenci numarasını taşıyor."
+
+msgid "ALMS reports grades that still need recalculation."
+msgstr "ALMS'deki bazı notların yeniden hesaplanması gerekiyor."
+
+msgid "ALMS returned an invalid grade range."
+msgstr "ALMS geçersiz bir not aralığı gönderdi."
+
+msgid "An ALMS grade item has inconsistent maximum scores."
+msgstr "Bir ALMS not öğesinin en yüksek puanı öğrenciden öğrenciye farklı."
+
+msgid "Select an assessment in this course."
+msgstr "Bu dersten bir değerlendirme seçin."
+
+msgid "Each assessment can be matched to only one ALMS item."
+msgstr "Her değerlendirme yalnız bir ALMS öğesiyle eşleşebilir."
+
+msgid "%(item)s and %(assessment)s have different maximum scores."
+msgstr "%(item)s ile %(assessment)s farklı puan üzerinden."
+
+msgid "No grade in ALMS."
+msgstr "ALMS'de notu yok."
+
+msgid "%(item)s, %(student)s: Student appears more than once."
+msgstr "%(item)s, %(student)s: Öğrenci birden fazla kez geçiyor."
+
+msgid "Import grades from ALMS"
+msgstr "Notları ALMS'den al"
+
+msgid "Match each ALMS grade item to an assessment and preview the changes. Nothing is saved until you confirm."
+msgstr "Her ALMS not öğesini bir değerlendirmeyle eşleştirin ve değişiklikleri önizleyin. Siz onaylayana kadar hiçbir şey kaydedilmez."
+
+msgid "ALMS has no new or changed grades for the matched items."
+msgstr "Eşleştirilen öğelerde ALMS'de yeni ya da değişen not yok."
+
+msgid "Left unmatched:"
+msgstr "Eşleştirilmeyen:"
+
+msgid "Grades that change or need a look"
+msgstr "Değişen ya da bakılması gereken notlar"
+
+msgid "ALMS item"
+msgstr "ALMS öğesi"
+
+msgid "Current score"
+msgstr "Şimdiki puan"
+
+msgid "ALMS score"
+msgstr "ALMS puanı"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Change the matching"
+msgstr "Eşleştirmeyi değiştir"
+
+msgid "Match ALMS items"
+msgstr "ALMS öğelerini eşleştir"
+
+msgid "%(name)s, out of %(max_score)s"
+msgstr "%(name)s, %(max_score)s üzerinden"
+
+msgid "Leave unmatched"
+msgstr "Eşleştirmeden bırak"
+
+msgid "Preview changes"
+msgstr "Değişiklikleri önizle"
+
+msgid "ALMS gradebook access has not been configured."
+msgstr "ALMS not defteri erişimi ayarlanmamış."
+
+msgid "ALMS returned no supported grade items for this course."
+msgstr "ALMS bu ders için alınabilecek bir not öğesi göndermedi."
+
+msgid "The preview is invalid or has expired. Preview again."
+msgstr "Önizleme geçersiz ya da süresi dolmuş. Tekrar önizleyin."
+
+msgid "Grades, enrollments, or assessments changed. Preview again."
+msgstr "Notlar, kayıtlar ya da değerlendirmeler değişti. Tekrar önizleyin."
+
+msgid "Grades changed while saving. Nothing was saved. Preview again."
+msgstr "Kaydederken notlar değişti. Hiçbir şey kaydedilmedi. Tekrar önizleyin."
+
+msgid "New"
+msgstr "Yeni"
+
+msgid "Changed"
+msgstr "Değişiyor"
+
+msgid "Unchanged"
+msgstr "Aynı"
+
+msgid "Skipped"
+msgstr "Atlandı"
+
+msgid "Unmatched"
+msgstr "Eşleşmedi"
+
+msgid "Invalid"
+msgstr "Geçersiz"
+
+msgid "%(counter)s grade is the same in ALMS"
+msgid_plural "%(counter)s grades are the same in ALMS"
+msgstr[0] "%(counter)s not ALMS'de de aynı"
+msgstr[1] "%(counter)s not ALMS'de de aynı"
+
+msgid "%(counter)s student has no grade in ALMS and keeps their grade here"
+msgid_plural "%(counter)s students have no grade in ALMS and keep their grade here"
+msgstr[0] "%(counter)s öğrencinin ALMS'de notu yok, buradaki notu kalıyor"
+msgstr[1] "%(counter)s öğrencinin ALMS'de notu yok, buradaki notu kalıyor"

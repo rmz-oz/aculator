@@ -47,6 +47,14 @@ PO_TARGET = os.environ.get('PO_TARGET', '70')
 BOLOGNA_URL = os.environ.get("BOLOGNA_URL", "https://obs.acibadem.edu.tr/oibs/bologna/")
 BOLOGNA_PROGRAM = os.environ.get("BOLOGNA_PROGRAM", "6166")
 
+ALMS_BASE_URL = os.environ.get("ALMS_BASE_URL", "")
+ALMS_TOKEN = os.environ.get("ALMS_TOKEN", "")
+ALMS_COURSE_MAP = os.environ.get("ALMS_COURSE_MAP", "{}")
+
+ALMS_GRADEBOOK_LOADER = (
+    "grading.alms.load_gradebook" if ALMS_BASE_URL and ALMS_TOKEN else None
+)
+
 # The demo deployment only (#46): one click to become a student, an instructor
 # or the head, as accounts that have no password. Never set it with real data.
 DEMO = os.environ.get('DEMO', '0') == '1'

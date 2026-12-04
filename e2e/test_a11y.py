@@ -11,13 +11,14 @@ import os
 from io import StringIO
 from pathlib import Path
 from unittest import skipUnless
+from unittest.mock import patch
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.management import call_command
 from django.test import override_settings, tag
 from django.urls import reverse
 
-from grading.access import report_offerings
+from grading.access import grade_entry_offerings, report_offerings
 from grading.demo import demo_user
 
 from .test_flows import sync_playwright
@@ -115,6 +116,32 @@ class AccessibilityTests(StaticLiveServerTestCase):
         self.page.go_back()
         self.page.get_by_role("link", name="Import grades for", exact=False).first.click()
         self.check("grade import")
+
+    def test_alms_import_preview(self):
+        offering = grade_entry_offerings(demo_user("instructor")).filter(
+            assessments__isnull=False, enrollments__isnull=False,
+        ).distinct().first()
+        assessment = offering.assessments.order_by("pk").first()
+        students = list(offering.enrollments.values_list("student__username", flat=True))
+        items = [{
+            "id": "410",
+            "name": "Midterm Exam",
+            "max_score": str(assessment.max_score),
+            "grades": [{"student_number": number, "score": "1"} for number in students] + [
+                {"student_number": "20999999", "score": "1"},
+            ],
+        }]
+        self.sign_in_as("Instructor")
+        with (
+            override_settings(ALMS_GRADEBOOK_LOADER="grading.alms.load_gradebook"),
+            patch("grading.views.import_string", return_value=lambda offering: items),
+        ):
+            self.page.goto(self.live_server_url + reverse("alms_grade_import", args=[offering.pk]))
+            self.check("ALMS import")
+            self.page.get_by_label("Midterm Exam", exact=False).select_option(str(assessment.pk))
+            self.page.get_by_role("button", name="Preview changes").click()
+            expect(self.page.get_by_role("button", name="Confirm and save")).to_be_visible()
+            self.check("ALMS import preview")
 
     def test_profile_and_po_detail_opened_from_the_report(self):
         # The report links each student to their profile; the head and the

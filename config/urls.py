@@ -105,5 +105,10 @@ urlpatterns = [
         SpectacularSwaggerView.as_view(url_name="api-schema"),
         name="api-docs",
     ),
+    path(
+        "offerings/<int:offering_id>/import/alms/",
+        grading_views.alms_grade_import,
+        name="alms_grade_import",
+    ),
 
 ]

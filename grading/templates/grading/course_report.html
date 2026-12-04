@@ -10,6 +10,7 @@
 
 {% if can_import and assessments %}
 <div class="actions">
+  {% if alms_import %}<a class="action" href="{% url 'alms_grade_import' offering.pk %}">{% trans "Import grades from ALMS" %}</a>{% endif %}
   {% for a in assessments %}<a class="action" href="{% url 'grade_import' a.pk %}">{% blocktrans with name=a.name %}Import {{ name }} grades{% endblocktrans %}</a>{% endfor %}
 </div>
 {% for a in makeup_for %}
