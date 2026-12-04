@@ -570,6 +570,13 @@ th[aria-sort="descending"] button.sort::after { content: " \2193"; }
 /* The head's PO overview on the start page. */
 h2.section { margin: 64px 0 12px; font-size: 26px; letter-spacing: -0.02em; }
 h3.section { margin: 56px 0 8px; font-size: 21px; }
+td.trend { padding-top: 4px; padding-bottom: 4px; }
+td.trend svg { display: block; margin-left: auto; overflow: visible; }
+td.trend polyline { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+td.trend line.target { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+td.trend circle { fill: var(--blue); stroke: #FFFFFF; stroke-width: 2; }
+.table-wrap tbody tr:nth-child(odd) td.trend circle { stroke: var(--wash); }
+td.trend circle.below { fill: var(--red); }
 .po-action { margin: 16px 0 0; max-width: var(--measure); }
 .po-action summary { cursor: pointer; font-size: 18px; }
 .po-action[open] { margin-bottom: 32px; }

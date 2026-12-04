@@ -59,6 +59,7 @@ def overview():
             shown = display(value) if students >= DEPARTMENT_MIN_STUDENTS else None
             cells.append({"value": shown, "below": shown is not None and shown < target})
         rows.append({
+            "trend": _trend(terms, cells, target),
             "po": po,
             "mean": mean,
             "below": mean is not None and mean < target,
@@ -75,6 +76,38 @@ def overview():
     return {
         "rows": rows, "terms": terms, "below": below, "target": settings.PO_TARGET,
         "below_count": sum(row["below"] for row in rows),
+    }
+
+
+TREND_WIDTH, TREND_HEIGHT, TREND_PAD = 120, 32, 6
+
+
+def _trend(terms, cells, target):
+    """An inline line chart of one PO across the shown terms, or None under two points.
+
+    The y range always holds the target, so the dashed target line is in view
+    and a dip below it reads as one.
+    """
+    points = [(i, term, cell["value"]) for i, (term, cell) in enumerate(zip(terms, cells)) if cell["value"] is not None]
+    if len(points) < 2:
+        return None
+    values = [value for _i, _term, value in points] + [target]
+    low, high = float(min(values)) - 2, float(max(values)) + 2
+    step = (TREND_WIDTH - 2 * TREND_PAD) / max(len(terms) - 1, 1)
+
+    def y(value):
+        return round(TREND_HEIGHT - TREND_PAD - (float(value) - low) / (high - low) * (TREND_HEIGHT - 2 * TREND_PAD), 1)
+
+    marks = [
+        {"x": round(TREND_PAD + i * step, 1), "y": y(value), "below": value < target, "term": term, "value": value}
+        for i, term, value in points
+    ]
+    return {
+        "width": TREND_WIDTH, "height": TREND_HEIGHT,
+        "line": " ".join(f"{m['x']},{m['y']}" for m in marks),
+        "marks": marks,
+        "target_y": y(target),
+        "first": marks[0], "last": marks[-1],
     }
 
 

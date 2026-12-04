@@ -10,6 +10,7 @@
       <th scope="col">{% trans "PO" %}</th>
       <th scope="col">{% trans "Department" %}</th>
       {% for term in department.terms %}<th scope="col">{{ term }}</th>{% endfor %}
+      <th scope="col">{% trans "Trend" %}</th>
       <th scope="col">{% trans "Planned action" %}</th>
     </tr>
   </thead>
@@ -19,6 +20,11 @@
       <th scope="row" title="{{ row.po.description }}">{{ row.po.code }}</th>
       <td class="{% if row.below %}below{% else %}po{% endif %}">{% if row.mean is not None %}{{ row.mean }}{% if row.below %}<span class="sr-only">, {% blocktrans with target=department.target %}below {{ target }}{% endblocktrans %}</span>{% endif %}{% else %}<span class="muted">{% trans "no course measures it" %}</span>{% endif %}</td>
       {% for cell in row.cells %}<td{% if cell.below %} class="below"{% endif %}>{% if cell.value is not None %}{{ cell.value }}{% else %}<span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>{% endfor %}
+      <td class="trend">{% if row.trend %}{% with t=row.trend %}<svg role="img" width="{{ t.width }}" height="{{ t.height }}" viewBox="0 0 {{ t.width }} {{ t.height }}" aria-label="{% blocktrans with code=row.po.code first=t.first.value first_term=t.first.term last=t.last.value last_term=t.last.term %}{{ code }} from {{ first }} in {{ first_term }} to {{ last }} in {{ last_term }}{% endblocktrans %}">
+        <line class="target" x1="0" x2="{{ t.width }}" y1="{{ t.target_y|unlocalize }}" y2="{{ t.target_y|unlocalize }}"></line>
+        <polyline points="{{ t.line }}"></polyline>
+        {% for m in t.marks %}<circle class="{% if m.below %}below{% endif %}" cx="{{ m.x|unlocalize }}" cy="{{ m.y|unlocalize }}" r="4"><title>{{ m.term }}: {{ m.value }}</title></circle>{% endfor %}
+      </svg>{% endwith %}{% endif %}</td>
       <td>{% if row.action %}<a href="#action-{{ row.po.code }}">{% trans "yes" %}</a>{% elif row.below %}<a href="#action-{{ row.po.code }}" class="below">{% trans "none yet" %}</a>{% endif %}</td>
     </tr>
     {% endfor %}
