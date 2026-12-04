@@ -34,17 +34,24 @@ jobs:
           path: backup/
           retention-days: 30
           if-no-files-found: error
-      # A refresh that fails after a commit is only logged (#102). Rebuild the
-      # live score tables every night; the run fails, and GitHub emails, if
-      # they were stale. They are right again either way.
+  # A refresh that fails after a commit is only logged (#102). Rebuild the
+  # live score tables every night; the run fails, and GitHub emails, if they
+  # were stale. They are right again either way. A job of its own, so a stale
+  # night still runs the restore test.
+  score-tables:
+    needs: backup
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.RENDER_DATABASE_URL }}
+      SECRET_KEY: backup-job-signs-nothing
+      DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Score tables match a rebuild
-        env:
-          SECRET_KEY: backup-job-signs-nothing
-          DEBUG: "0"
         run: python manage.py refresh_materialized_views --check
 
   restore-test:

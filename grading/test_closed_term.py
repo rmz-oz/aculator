@@ -78,3 +78,30 @@ class ClosedTermTests(TransactionTestCase):
         self.client.force_login(other)
         url = reverse("grade_import", args=[self.assessments[2025].pk])
         self.assertEqual(self.client.post(url, {"action": "open_closed_term"}).status_code, 404)
+
+    def test_every_other_write_asks_too(self):
+        old = self.assessments[2025]
+        offering = old.offering
+        writes = [
+            (reverse("assessment_weights", args=[offering.pk]), {}),
+            (reverse("syllabus_import", args=[offering.pk]), {"action": "save"}),
+            (reverse("add_makeup", args=[old.pk]), {}),
+            (reverse("alms_grade_import", args=[offering.pk]), {"action": "confirm"}),
+        ]
+        for url, data in writes:
+            with self.subTest(url=url):
+                response = self.client.post(url, data)
+                self.assertEqual(response.status_code, 409)
+                self.assertContains(response, "Edit 2025 Fall anyway", status_code=409)
+        self.assertFalse(Assessment.objects.filter(replaces=old).exists())
+        open_url = reverse("open_closed_term", args=[offering.pk])
+        back = reverse("add_makeup", args=[old.pk])
+        self.assertRedirects(self.client.post(open_url, {"next": back}), back, fetch_redirect_response=False)
+        self.assertEqual(self.client.post(back).status_code, 302)
+        self.assertTrue(Assessment.objects.filter(replaces=old).exists())
+
+    def test_open_goes_back_only_to_this_site(self):
+        url = reverse("open_closed_term", args=[self.assessments[2025].offering.pk])
+        self.assertRedirects(
+            self.client.post(url, {"next": "https://evil.example/"}), reverse("home"), fetch_redirect_response=False,
+        )

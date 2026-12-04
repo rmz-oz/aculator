@@ -15,6 +15,7 @@ from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Prefet
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import number_format
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.module_loading import import_string
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
@@ -479,11 +480,9 @@ def grade_import(request, assessment_id):
     is_grid_request = request.content_type == "application/json"
     if request.POST.get("action") == "open_closed_term":
         assessment = _gradable_assessment(request, assessment_id)
-        opened = set(request.session.get(CLOSED_TERM_SESSION_KEY, []))
-        opened.add(assessment.offering_id)
-        request.session[CLOSED_TERM_SESSION_KEY] = sorted(opened)
+        _open_term(request, assessment.offering)
         return redirect("grade_import", assessment_id=assessment.pk)
-    if _closed_and_not_opened(request, _gradable_assessment(request, assessment_id)):
+    if _closed_and_not_opened(request, _gradable_assessment(request, assessment_id).offering):
         message = _("This term is closed. Open it for editing on this page first.")
         if is_grid_request:
             return JsonResponse({"message": message}, status=409)
@@ -565,10 +564,38 @@ def is_closed_term(offering):
     return newest is not None and offering.term_id != newest.pk
 
 
-def _closed_and_not_opened(request, assessment):
+def _closed_and_not_opened(request, offering):
     """Closed term the instructor has not opened in this session: every save is refused."""
     opened = request.session.get(CLOSED_TERM_SESSION_KEY, [])
-    return assessment.offering_id not in opened and is_closed_term(assessment.offering)
+    return offering.pk not in opened and is_closed_term(offering)
+
+
+def _open_term(request, offering):
+    opened = set(request.session.get(CLOSED_TERM_SESSION_KEY, []))
+    opened.add(offering.pk)
+    request.session[CLOSED_TERM_SESSION_KEY] = sorted(opened)
+
+
+def _closed_term_refusal(request, offering):
+    """The page every write to a closed term gets until the instructor opens it, or None."""
+    if not _closed_and_not_opened(request, offering):
+        return None
+    return render(
+        request, "grading/closed_term.html",
+        {"offering": offering, "next": request.get_full_path(), "nav": "home"}, status=409,
+    )
+
+
+@login_required
+@require_POST
+def open_closed_term(request, offering_id):
+    """Open a closed term's offering for editing in this session, then go back."""
+    offering = get_object_or_404(grade_entry_offerings(request.user), pk=offering_id)
+    _open_term(request, offering)
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect("home")
+    return redirect(next_url)
 
 
 def _gradable_assessment(request, assessment_id):
@@ -607,7 +634,7 @@ def _import_page(request, assessment, status=200, **context):
             "paste_rows": paste_rows,
             "paste_students": paste_students,
             "grid_strings": _grid_strings(),
-            "closed_term": _closed_and_not_opened(request, assessment),
+            "closed_term": _closed_and_not_opened(request, assessment.offering),
             **context,
         },
         status=status,
@@ -792,7 +819,7 @@ def alms_grade_import(request, offering_id):
     action = request.POST.get("action")
 
     if request.method == "POST" and action == "confirm":
-        return _confirm_alms_import(request, offering)
+        return _closed_term_refusal(request, offering) or _confirm_alms_import(request, offering)
 
     loader_path = getattr(settings, "ALMS_GRADEBOOK_LOADER", None)
     if not loader_path:
@@ -1022,7 +1049,7 @@ def syllabus_import(request, offering_id):
 
     action = request.POST.get("action")
     if action == "save":
-        return _save_syllabus(request, offering, pos)
+        return _closed_term_refusal(request, offering) or _save_syllabus(request, offering, pos)
     try:
         if action == "upload":
             uploaded = request.FILES.get("page")
@@ -1149,6 +1176,9 @@ def add_makeup(request, assessment_id):
     The weights can be changed afterwards. Only the offering's instructors.
     """
     replaced = _gradable_assessment(request, assessment_id)
+    refusal = _closed_term_refusal(request, replaced.offering)
+    if refusal:
+        return refusal
     existing = Assessment.objects.filter(replaces=replaced).first()
     if existing is None:
         if replaced.replaces_id is not None:
@@ -1218,6 +1248,8 @@ def assessment_weights(request, offering_id):
         for w in AssessmentLOWeight.objects.filter(assessment__offering=offering)
     }
     errors, saved = [], None
+    if request.method == "POST" and (refusal := _closed_term_refusal(request, offering)):
+        return refusal
     if request.method == "POST":
         values = {}
         for a in assessments:

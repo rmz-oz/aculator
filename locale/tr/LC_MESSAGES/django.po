@@ -1401,3 +1401,9 @@ msgstr ""
 #, python-format
 msgid "Edit %(term)s anyway"
 msgstr "%(term)s dönemini yine de düzenle"
+
+msgid "Nothing was saved."
+msgstr "Hiçbir şey kaydedilmedi."
+
+msgid "Then go back and save again."
+msgstr "Sonra geri dönüp yeniden kaydedin."

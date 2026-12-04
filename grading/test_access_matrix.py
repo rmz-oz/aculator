@@ -42,6 +42,7 @@ ALLOWED = {
     "add_makeup": ("post", {"teacher"}),
     "student_profile": ("get", {"student", "teacher", "head"}),
     "po_detail": ("get", {"student", "teacher", "head"}),
+    "open_closed_term": ("post", {"teacher"}),
 }
 
 
@@ -84,6 +85,7 @@ class AccessMatrixTests(TestCase):
             "add_makeup": reverse("add_makeup", args=[final.pk]),
             "student_profile": reverse("student_profile", args=[student.pk]),
             "po_detail": reverse("po_detail", args=[student.pk, "PO1"]),
+            "open_closed_term": reverse("open_closed_term", args=[offering.pk]),
         }
 
     def test_each_role_opens_only_its_own(self):
