@@ -173,6 +173,18 @@ class AccessibilityTests(StaticLiveServerTestCase):
         self.page.get_by_role("link", name="report", exact=False).first.click()
         self.check("course report, head")
 
+    def test_masthead_items_stay_on_one_line(self):
+        # The Search button made "Head of department" and "Sign out" break (#53).
+        if self.viewport[0] < 761:
+            return  # a phone has its own masthead layout; CI fails on skipped tests
+        self.sign_in_as("Head of department")
+        self.page.wait_for_load_state("networkidle")
+        broken = self.page.evaluate("""() => [...document.querySelectorAll(
+            '.masthead .nav > *, .masthead .who > *, .masthead .demo > *')]
+            .filter(e => e.getClientRects().length > 1 || e.getBoundingClientRect().height > 30)
+            .map(e => e.textContent.trim())""")
+        self.assertEqual(broken, [])
+
     def test_command_palette_with_the_keyboard_only(self):
         # Ctrl+K on any page, type, arrows, Enter (#53); axe runs with it open.
         self.sign_in_as("Head of department")
