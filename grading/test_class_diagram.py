@@ -1,4 +1,4 @@
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
 from grading.management.commands.class_diagram import DEFAULT_OUTPUT, render
 
@@ -21,3 +21,16 @@ class ClassDiagramTests(SimpleTestCase):
             for field in model._meta.get_fields():
                 if field.concrete and (field.many_to_one or field.many_to_many):
                     self.assertIn(f'{model.__name__} -> {field.related_model.__name__}: "{field.name}', diagram)
+
+
+class ERDiagramTests(TestCase):
+    def test_committed_er_diagram_matches_the_tables(self):
+        """Fails when a migration changes the tables and docs/er.d2 was not regenerated."""
+        from grading.management.commands.er_diagram import DEFAULT_OUTPUT as ER_OUTPUT
+        from grading.management.commands.er_diagram import render as render_er
+
+        self.assertEqual(
+            ER_OUTPUT.read_text(encoding="utf-8"),
+            render_er(),
+            "Run `python manage.py er_diagram` on a migrated database and re-render docs/er.png.",
+        )
