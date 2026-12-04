@@ -468,6 +468,7 @@ class StudentProfileViewTests(TestCase):
         response = self.client.get(reverse("student_profile", args=[self.can.pk]))
 
         self.assertContains(response, "score below-target")
+        self.assertContains(response, "below target, how it was computed")
         # PO1 has one component, so it is named PO1, not PO1.a.
         self.assertContains(response, "PO1 below 70")
         self.assertNotContains(response, "PO1.a")
@@ -484,6 +485,7 @@ class StudentProfileViewTests(TestCase):
         response = self.client.get(reverse("student_profile", args=[self.can.pk]))
 
         self.assertContains(response, "score below-mean")
+        self.assertContains(response, "below the department mean, how it was computed")
         self.assertNotContains(response, "below-target")
 
     def test_profile_links_each_score_to_its_explanation(self):

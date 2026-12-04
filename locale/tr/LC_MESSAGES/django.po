@@ -1369,3 +1369,13 @@ msgstr "Bir sütuna göre sıralamak için başlığına tıklayın."
 #, python-format
 msgid "below %(target)s"
 msgstr "%(target)s altında"
+
+#: grading/templates/grading/student_profile.html:27
+#, python-format
+msgid "%(code)s %(own)s, below target, how it was computed"
+msgstr "%(code)s %(own)s, hedefin altında, nasıl hesaplandığı"
+
+#: grading/templates/grading/student_profile.html:27
+#, python-format
+msgid "%(code)s %(own)s, below the department mean, how it was computed"
+msgstr "%(code)s %(own)s, bölüm ortalamasının altında, nasıl hesaplandığı"

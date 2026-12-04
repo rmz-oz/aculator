@@ -24,7 +24,7 @@
       {% if row.thin %}
         <a class="score thin" href="{% url 'po_detail' student.pk row.code %}{% if from_report %}?from={{ from_report.pk }}{% endif %}" aria-label="{% blocktrans with code=row.code %}{{ code }}, one graded assessment so far, see it{% endblocktrans %}">{% trans "1 grade" %}</a>
       {% elif row.own is not None %}
-        <a class="score {% if row.below_target %}below-target{% elif row.below_average %}below-mean{% endif %}" href="{% url 'po_detail' student.pk row.code %}{% if from_report %}?from={{ from_report.pk }}{% endif %}" aria-label="{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, how it was computed{% endblocktrans %}">{{ row.own }}</a>
+        <a class="score {% if row.below_target %}below-target{% elif row.below_average %}below-mean{% endif %}" href="{% url 'po_detail' student.pk row.code %}{% if from_report %}?from={{ from_report.pk }}{% endif %}" aria-label="{% if row.below_target %}{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, below target, how it was computed{% endblocktrans %}{% elif row.below_average %}{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, below the department mean, how it was computed{% endblocktrans %}{% else %}{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, how it was computed{% endblocktrans %}{% endif %}">{{ row.own }}</a>
         {% if row.ring %}{% with "ring-"|add:row.code as ring_id %}<div class="ring" data-ring="{{ ring_id }}" aria-hidden="true"></div>{{ row.ring|json_script:ring_id }}{% endwith %}{% endif %}
       {% else %}
         <p class="score"><span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span></p>
