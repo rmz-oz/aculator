@@ -468,7 +468,14 @@ class StudentProfileViewTests(TestCase):
         response = self.client.get(reverse("student_profile", args=[self.can.pk]))
 
         self.assertContains(response, "score below-target")
-        self.assertContains(response, "PO1.a below 70")
+        # PO1 has one component, so it is named PO1, not PO1.a.
+        self.assertContains(response, "PO1 below 70")
+        self.assertNotContains(response, "PO1.a")
+
+    def test_a_po_with_several_components_names_the_one_below(self):
+        POComponent.objects.create(program_outcome=self.po1, code="b")
+        self.client.force_login(self.can)
+        self.assertContains(self.client.get(reverse("student_profile", args=[self.can.pk])), "PO1.a below 70")
 
     @override_settings(PO_TARGET="40")
     def test_below_the_mean_but_on_target_is_black_not_red(self):

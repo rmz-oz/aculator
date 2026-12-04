@@ -264,8 +264,10 @@ def student_profile(request, student_id):
         shown = display(own.get(code))
         mean = display(department.get(code))
         parts = report.get(code, {}).get("components", {})
-        below = sorted(f"{code}.{c}" for c, item in parts.items() if item["status"] == "not met")
-        missing = sorted(f"{code}.{c}" for c, item in parts.items() if item["status"] == "no evidence")
+        # "PO1.a below 70" only when PO1 has more parts than a; alone it is PO1.
+        names = {c: code if len(parts) == 1 else f"{code}.{c}" for c in parts}
+        below = sorted(names[c] for c, item in parts.items() if item["status"] == "not met")
+        missing = sorted(names[c] for c, item in parts.items() if item["status"] == "no evidence")
         explanation = explanations.get(code)
         evidence = len(explanation.grades) if explanation else 0
         thin = shown is not None and evidence < MIN_ASSESSMENTS_FOR_SCORE

@@ -20,6 +20,7 @@ from django.contrib.auth.models import Group
 from django.db import transaction
 
 from .access import INSTRUCTOR, STUDENT
+from .management.commands.fake_data import LO_TEXTS
 from .materialized_views import refresh_materialized_views
 from .models import (
     Assessment,
@@ -242,7 +243,9 @@ class _Scenarios:
         ]
         components = list(POComponent.objects.exclude(program_outcome__code=UNMEASURED_PO))
         for i in range(1, 4):
-            lo = LearningOutcome.objects.create(offering=offering, code=f"LO{i}", description=f"Learning outcome {i}")
+            texts = LO_TEXTS.get(offering.course.code, ())
+            description = texts[i - 1] if i <= len(texts) else f"Learning outcome {i}"
+            lo = LearningOutcome.objects.create(offering=offering, code=f"LO{i}", description=description)
             for assessment in r.sample(assessments, k=2):
                 AssessmentLOWeight.objects.create(
                     assessment=assessment, learning_outcome=lo, weight=D(r.choice(["0.4", "0.5", "0.6", "1.0"]))
