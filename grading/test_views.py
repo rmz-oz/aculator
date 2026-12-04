@@ -98,9 +98,9 @@ class CourseReportViewTests(TestCase):
             response,
             f"""
             <tr>
-                <th scope="row"><a href="{profile}">Elif Demir</a></th>
-                <td>85.0</td>
-                <td class="po">85.0</td>
+                <th scope="row" data-sort="1"><a href="{profile}">Elif Demir</a></th>
+                <td data-sort="85.0">85.0</td>
+                <td class="po" data-sort="85.0">85.0</td>
             </tr>
             """,
             html=True,
@@ -118,7 +118,7 @@ class CourseReportViewTests(TestCase):
             response,
             f"""
             <tr>
-                <th scope="row"><a href="{profile(self.graded)}">Elif Demir</a></th>
+                <th scope="row" data-sort="1"><a href="{profile(self.graded)}">Elif Demir</a></th>
                 <td><span class="thin" title="Only 1 graded assessment so far">1 grade</span></td>
                 <td class="po"><span class="thin" title="Only 1 graded assessment so far">1 grade</span></td>
             </tr>
@@ -129,7 +129,7 @@ class CourseReportViewTests(TestCase):
             response,
             f"""
             <tr>
-                <th scope="row"><a href="{profile(self.ungraded)}">can</a></th>
+                <th scope="row" data-sort="0"><a href="{profile(self.ungraded)}">can</a></th>
                 <td><span class="missing" title="No graded evidence"><span class="sr-only">no evidence</span></span></td>
                 <td class="po"><span class="missing" title="No graded evidence"><span class="sr-only">no evidence</span></span></td>
             </tr>
@@ -178,6 +178,26 @@ class CourseReportViewTests(TestCase):
         with self.assertNumQueries(13):
             self.client.get(reverse("course_report", args=[self.offering.pk]))
 
+    def test_report_marks_scores_below_target_and_orders_names_by_number(self):
+        """An instructor finds the student in trouble: red below 70, and Student2 before Student10."""
+        final = Assessment.objects.create(offering=self.offering, name="Final", max_score=D("100"))
+        AssessmentLOWeight.objects.create(assessment=final, learning_outcome=self.lo1, weight=D("1"))
+        users = get_user_model().objects
+        for first, score in (("Student10", "40"), ("Student2", "95")):
+            enrollment = Enrollment.objects.create(
+                offering=self.offering, student=users.create_user(username=first.lower(), first_name=first, last_name="Demo"),
+            )
+            Grade.objects.create(enrollment=enrollment, assessment=self.midterm, score=D(score))
+            Grade.objects.create(enrollment=enrollment, assessment=final, score=D(score))
+        refresh_materialized_views()
+        page = self.client.get(reverse("course_report", args=[self.offering.pk])).content.decode()
+        self.assertLess(page.index("Student2 Demo"), page.index("Student10 Demo"))
+        self.assertInHTML(
+            '<td data-sort="40.0" class="below">40.0<span class="sr-only">, below 70</span></td>', page,
+        )
+        self.assertInHTML('<td data-sort="95.0">95.0</td>', page)
+        self.assertIn("Red is below 70.", page)
+
     def test_student_names_open_their_profile_for_whoever_reads_the_report(self):
         # The profile is open to the head and the course's instructors, so the
         # report links each name to it. Every link must open, ungraded students too.
@@ -192,7 +212,7 @@ class CourseReportViewTests(TestCase):
             with self.subTest(user=user):
                 self.client.force_login(user)
                 report = self.client.get(reverse("course_report", args=[self.offering.pk]))
-                links = set(re.findall(r'<th scope="row"><a href="([^"]+)"', report.content.decode()))
+                links = set(re.findall(r'<th scope="row"[^>]*><a href="([^"]+)"', report.content.decode()))
                 links = {html.unescape(link) for link in links}
                 self.assertEqual(links, expected)
                 for url in links:

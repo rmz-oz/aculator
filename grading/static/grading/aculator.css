@@ -555,3 +555,10 @@ dialog.palette::backdrop { background: rgba(13, 17, 23, 0.35); }
 .palette .label { font-weight: 700; }
 .palette .detail { color: var(--muted); }
 .palette p { margin: 12px 0 0; font-size: 14px; }
+
+/* Class report: a heading is a button that sorts by its column. Plain text,
+   no box; the arrow says which way. */
+button.sort { all: unset; cursor: pointer; }
+button.sort:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+th[aria-sort="ascending"] button.sort::after { content: " \2191"; }
+th[aria-sort="descending"] button.sort::after { content: " \2193"; }

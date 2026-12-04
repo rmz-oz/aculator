@@ -1355,3 +1355,17 @@ msgid ""
 msgstr ""
 "%(codes)s aynı oranlarla ölçülüyor, bu yüzden puanları hep eşit çıkar. "
 "Ayırt etmek için farklı ağırlıklar ya da değerlendirmeler verin."
+
+#: grading/templates/grading/course_report.html:10
+#, python-format
+msgid "Red is below %(target)s."
+msgstr "Kırmızı, %(target)s altı demek."
+
+#: grading/templates/grading/course_report.html:10
+msgid "Click a column heading to sort by it."
+msgstr "Bir sütuna göre sıralamak için başlığına tıklayın."
+
+#: grading/templates/grading/course_report.html:45
+#, python-format
+msgid "below %(target)s"
+msgstr "%(target)s altında"

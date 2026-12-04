@@ -71,12 +71,18 @@ from .services import (
 ONE = Decimal(1)
 
 
-def _score_cell(score, evidence_count):
+def _score_cell(score, evidence_count, target=None):
     if score is None or evidence_count == 0:
         return {"state": "empty"}
     if evidence_count < MIN_ASSESSMENTS_FOR_SCORE:
         return {"state": "low_evidence", "count": evidence_count}
-    return {"state": "score", "value": display(score)}
+    value = display(score)
+    return {"state": "score", "value": value, "sort": value, "below": target is not None and value < target}
+
+
+def _natural(text):
+    """Student2 before Student10: numbers inside a name sort by value."""
+    return [(0, int(part), "") if part.isdigit() else (1, 0, part.casefold()) for part in re.split(r"(\d+)", text)]
 
 
 def _po_sort_key(code):
@@ -132,10 +138,10 @@ def course_report(request, offering_id):
         pk=offering_id,
     )
     los = list(offering.learning_outcomes.all())
-    enrollments = list(
-        offering.enrollments.select_related("student").order_by(
-            "student__last_name", "student__first_name", "student__username",
-        )
+    target = Decimal(settings.PO_TARGET)
+    enrollments = sorted(
+        offering.enrollments.select_related("student"),
+        key=lambda e: (_natural(e.student.last_name), _natural(e.student.first_name), _natural(e.student.username)),
     )
 
     # Read precomputed LO/PO scores from materialized views.
@@ -158,7 +164,7 @@ def course_report(request, offering_id):
                 values.append(score)
         rows.append({
             "student": enrollment.student,
-            "lo_cells": [_score_cell(lo_scores.get(lo.pk), lo_counts.get(lo.pk, 0)) for lo in los],
+            "lo_cells": [_score_cell(lo_scores.get(lo.pk), lo_counts.get(lo.pk, 0), target) for lo in los],
             "po_scores": po_scores,
             "po_counts": po_counts,
         })
@@ -166,7 +172,7 @@ def course_report(request, offering_id):
     po_codes = sorted(po_values, key=_po_sort_key)
     for row in rows:
         row["po_cells"] = [
-            _score_cell(row["po_scores"].get(code), row["po_counts"].get(code, 0)) for code in po_codes
+            _score_cell(row["po_scores"].get(code), row["po_counts"].get(code, 0), target) for code in po_codes
         ]
 
     lo_class_avg = [
@@ -190,6 +196,7 @@ def course_report(request, offering_id):
         "rows": rows,
         "lo_class_avg": lo_class_avg,
         "po_class_avg": po_class_avg,
+        "target": settings.PO_TARGET,
         "can_import": can_import,
         "alms_import": can_import and bool(getattr(settings, "ALMS_GRADEBOOK_LOADER", None)),
         "assessments": assessments,

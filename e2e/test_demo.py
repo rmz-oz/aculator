@@ -66,5 +66,39 @@ class DemoSwitcherFlowTests(StaticLiveServerTestCase):
         page.get_by_role("button", name="Sign out").click()
         expect(page.get_by_role("group", name="Demo, sign in as")).to_be_visible()
 
+    def test_class_report_sorts_by_a_column(self):
+        """Lowest first, so the students who need help come up; a second click turns it round."""
+        from django.db.models import Count
+
+        from grading.models import CourseOffering
+
+        offering = (
+            CourseOffering.objects.filter(course__code__in=("CSE203", "CSE301"))
+            .annotate(students=Count("enrollments")).order_by("-students", "pk").first()
+        )
+        page = self.page
+        page.goto(self.live_server_url + reverse("login"))
+        page.get_by_role("group", name="Demo, sign in as").get_by_role("button", name="Instructor").click()
+        expect(page.get_by_role("heading", level=1)).to_have_text("Your courses")
+        page.goto(self.live_server_url + reverse("course_report", args=[offering.pk]))
+        heading = page.locator("thead th.po").first
+
+        def column():
+            index = heading.evaluate("th => th.cellIndex")
+            values = page.locator("tbody tr").evaluate_all(
+                f"rows => rows.map(row => row.cells[{index}].dataset.sort)"
+            )
+            scores = [float(v) for v in values if v is not None]
+            self.assertGreaterEqual(len(scores), 2)
+            self.assertEqual(values[: len(scores)], [v for v in values if v is not None], "unscored rows go last")
+            return scores
+
+        heading.get_by_role("button").click()
+        expect(heading).to_have_attribute("aria-sort", "ascending")
+        self.assertEqual(column(), sorted(column()))
+        heading.get_by_role("button").click()
+        expect(heading).to_have_attribute("aria-sort", "descending")
+        self.assertEqual(column(), sorted(column(), reverse=True))
+
     def shot(self, name):
         self.page.screenshot(path=SHOTS / f"{name}.png", full_page=True)
