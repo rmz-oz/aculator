@@ -95,10 +95,11 @@
         headers: { Accept: "application/json" },
       });
       if (ticket !== asked) return;
-      // An expired session is redirected to the sign in page, which is HTML.
+      // An expired session is redirected to the sign in page. A server or
+      // proxy error is HTML too, but says nothing about the session.
+      if (response.redirected) { fail(signedOutText); return; }
       const json = (response.headers.get("Content-Type") || "").includes("application/json");
-      if (response.redirected || !json) { fail(signedOutText); return; }
-      if (!response.ok) { fail(failedText); return; }
+      if (!response.ok || !json) { fail(failedText); return; }
       found = (await response.json()).results;
     } catch {
       if (ticket === asked) fail(failedText);

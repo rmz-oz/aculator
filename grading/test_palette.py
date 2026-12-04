@@ -10,8 +10,7 @@ from django.urls import reverse
 
 from .access import HEAD, INSTRUCTOR, STUDENT
 from .materialized_views import refresh_materialized_views
-from .models import CourseOffering, Enrollment
-from .services import SEASON_ORDER
+from .models import Course, CourseOffering, Enrollment, Term
 
 
 class PaletteTests(TestCase):
@@ -88,17 +87,16 @@ class PaletteTests(TestCase):
             self.assertEqual(self.find(self.student, query), self.find(self.student, "PO1"), query)
 
     def test_newest_term_first(self):
-        course = self.taught.course
-        expected = [
-            reverse("course_report", args=[o.pk])
-            for o in sorted(
-                CourseOffering.objects.filter(course=course).select_related("term"),
-                key=lambda o: (-o.term.year, -SEASON_ORDER[o.term.season]),
-            )
-        ][:8]
-        found = [u for u in self.urls(self.head, course.code) if "/report/" in u]
-        self.assertGreater(len(expected), 1)
-        self.assertEqual(found, expected[:len(found)])
+        # Three terms of one year and one of the year before: year, then season.
+        course = Course.objects.create(code="ORD101", name="Ordering", ects=5)
+        for year, season in ((2030, "spring"), (2030, "fall"), (2029, "fall"), (2030, "summer")):
+            term, _ = Term.objects.get_or_create(year=year, season=season)
+            CourseOffering.objects.create(course=course, term=term, ects=5)
+        found = [r["detail"] for r in self.find(self.head, "ORD101")]
+        self.assertEqual(found, [
+            f"class report, {Term.objects.get(year=y, season=s)}"
+            for y, s in ((2030, "fall"), (2030, "summer"), (2030, "spring"), (2029, "fall"))
+        ])
 
     def test_staff_who_are_students_find_their_own_pos(self):
         self.student.groups.add(Group.objects.get(name=INSTRUCTOR))

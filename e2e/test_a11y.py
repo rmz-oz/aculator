@@ -235,6 +235,12 @@ class AccessibilityTests(StaticLiveServerTestCase):
         self.page.keyboard.type(offering.course.code)
         expect(self.page.get_by_text("You are signed out.", exact=False)).to_be_visible()
 
+    def test_command_palette_says_when_the_server_fails(self):
+        offering = self.open_palette_as_head()
+        self.page.route("**/search/**", lambda route: route.fulfill(status=502, body="<html>Bad gateway</html>"))
+        self.page.keyboard.type(offering.course.code)
+        expect(self.page.get_by_text("Search is not available right now.", exact=False)).to_be_visible()
+
     def test_command_palette_stays_open_on_its_own_padding(self):
         self.open_palette_as_head()
         box = self.page.get_by_role("dialog").bounding_box()
