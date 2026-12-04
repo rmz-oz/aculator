@@ -47,6 +47,7 @@ urlpatterns = [
     path("demo/<slug:role>/", grading_views.demo_switch, name="demo_switch"),
     path("search/", grading_views.search, name="search"),
     path("offerings/<int:offering_id>/open-term/", grading_views.open_closed_term, name="open_closed_term"),
+    path("department/actions/", grading_views.po_action, name="po_action"),
     path(
         "offerings/<int:offering_id>/report/",
         grading_views.course_report,

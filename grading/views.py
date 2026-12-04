@@ -14,6 +14,7 @@ from django.db import OperationalError, transaction
 from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Prefetch, Value, When
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.formats import number_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.module_loading import import_string
@@ -35,6 +36,7 @@ from .alms import ALMSError
 from .alms_import import assessment_snapshot, build_preview
 from .bologna import CatalogueError
 from .demo import demo_user
+from .department import overview as department_overview
 from .explain import explain_all, explain_po
 from .grade_history import grade_change_actor
 from .grade_import import (
@@ -53,6 +55,7 @@ from .models import (
     Grade,
     LearningOutcome,
     LOPOWeight,
+    POAction,
     ProgramOutcome,
     Term,
 )
@@ -124,7 +127,33 @@ def home(request):
         if not terms or terms[-1]["term"] != o.term:
             terms.append({"term": o.term, "courses": []})
         terms[-1]["courses"].append({"offering": o, "can_import": o.pk in writable})
-    return render(request, "grading/home.html", {"nav": "home", "terms": terms})
+    context = {"nav": "home", "terms": terms}
+    if role == HEAD:
+        context["department"] = department_overview()
+        context["action_saved"] = request.GET.get("saved")
+    return render(request, "grading/home.html", context)
+
+
+@login_required
+@require_POST
+def po_action(request):
+    """The head writes, changes or clears the planned action for a PO below target."""
+    if role_of(request.user) != HEAD:
+        raise Http404
+    pk = request.POST.get("program_outcome", "")
+    if not pk.isdigit():
+        raise Http404
+    po = get_object_or_404(ProgramOutcome, pk=pk)
+    text = request.POST.get("text", "").strip()[:2000]
+    if not text:
+        POAction.objects.filter(program_outcome=po).delete()
+    else:
+        score = department_po_scores().get(po.code)
+        POAction.objects.update_or_create(
+            program_outcome=po,
+            defaults={"text": text, "updated_by": request.user, "score_then": display(score)},
+        )
+    return redirect(f"{reverse('home')}?saved={po.code}#action-{po.code}")
 
 
 @login_required

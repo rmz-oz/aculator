@@ -176,6 +176,19 @@ SeenScores: {
   }
 }
 
+POAction: {
+  shape: class
+  "text": "text"
+  "score_then": "Decimal(5,1)"
+  "updated_at": "DateTimeField"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
 User: {
   shape: class
   "username": "str (django.contrib.auth)"
@@ -265,6 +278,16 @@ LOPOWeight -> POComponent: "component" {
 SeenScores -> User: "student" {
   source-arrowhead.label: "1"
   target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+POAction -> ProgramOutcome: "program_outcome" {
+  source-arrowhead.label: "1"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+POAction -> User: "updated_by" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "0..1"
   style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
 }
 CourseOffering -> User: "instructors" {

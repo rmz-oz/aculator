@@ -1407,3 +1407,64 @@ msgstr "Hiçbir şey kaydedilmedi."
 
 msgid "Then go back and save again."
 msgstr "Sonra geri dönüp yeniden kaydedin."
+#: grading/templates/grading/_department.html
+msgid "Planned action"
+msgstr "Planlanan iyileştirme"
+
+msgid "yes"
+msgstr "var"
+
+msgid "none yet"
+msgstr "henüz yok"
+
+msgid "Saved."
+msgstr "Kaydedildi."
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "no course measures it"
+msgstr "ölçen ders yok"
+
+msgid "action planned"
+msgstr "iyileştirme planlandı"
+
+msgid "no planned action yet"
+msgstr "henüz planlanan iyileştirme yok"
+
+#, python-format
+msgid ""
+"Department mean of every student, counting each course once by its latest "
+"attempt. Then each term: the class reports' means, averaged, every course "
+"counting once. Red is below %(target)s; a term with fewer than five scored "
+"students shows no number."
+msgstr ""
+"Bütün öğrencilerin bölüm ortalaması; her ders, son denemesiyle bir kez sayılır. "
+"Sonra her dönem: sınıf raporlarının ortalamaları, her ders bir kez sayılarak. "
+"Kırmızı %(target)s altıdır; beşten az puanlı öğrencisi olan dönemde sayı "
+"gösterilmez."
+
+#, python-format
+msgid "%(counter)s PO below %(target)s"
+msgid_plural "%(counter)s POs below %(target)s"
+msgstr[0] "%(target)s altında %(counter)s PÇ"
+msgstr[1] "%(target)s altında %(counter)s PÇ"
+
+#, python-format
+msgid "Lowest in %(term)s:"
+msgstr "%(term)s döneminde en düşük:"
+
+msgid "For example: a second project milestone in CSE301, checked again next term"
+msgstr "Örneğin: CSE301'e ikinci bir proje teslimi, gelecek dönem yeniden bakılır"
+
+#, python-format
+msgid "Written by %(who)s on %(when)s."
+msgstr "%(when)s tarihinde %(who)s yazdı."
+
+#, python-format
+msgid "Written on %(when)s."
+msgstr "%(when)s tarihinde yazıldı."
+
+#, python-format
+msgid "The mean was %(then)s then."
+msgstr "O gün ortalama %(then)s idi."

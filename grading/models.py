@@ -463,3 +463,21 @@ class SeenScores(models.Model):
 
     def __str__(self):
         return f"{self.student}: {self.scores}"
+
+
+class POAction(models.Model):
+    """What the department plans for a PO below target: MÜDEK's closing the loop.
+
+    One current note per PO, written by the head on the department overview.
+    The score that prompted it is kept with it, so next term shows whether
+    the action helped.
+    """
+
+    program_outcome = models.OneToOneField(ProgramOutcome, on_delete=models.CASCADE, related_name="action")
+    text = models.TextField()
+    score_then = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.program_outcome.code}: {self.text[:40]}"

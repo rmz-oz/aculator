@@ -1,0 +1,51 @@
+{% load i18n l10n %}
+{# The head's overview: every PO across terms, then the ones below target with the courses that feed them and the planned action (MÜDEK closing the loop). #}
+<section aria-labelledby="po-overview-title">
+<h2 id="po-overview-title" class="section">{% trans "Program outcomes" %}</h2>
+<p class="muted">{% blocktrans with target=department.target %}Department mean of every student, counting each course once by its latest attempt. Then each term: the class reports' means, averaged, every course counting once. Red is below {{ target }}; a term with fewer than five scored students shows no number.{% endblocktrans %}</p>
+<div class="table-wrap" tabindex="0" aria-labelledby="po-overview-title">
+<table>
+  <thead>
+    <tr>
+      <th scope="col">{% trans "PO" %}</th>
+      <th scope="col">{% trans "Department" %}</th>
+      {% for term in department.terms %}<th scope="col">{{ term }}</th>{% endfor %}
+      <th scope="col">{% trans "Planned action" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in department.rows %}
+    <tr>
+      <th scope="row" title="{{ row.po.description }}">{{ row.po.code }}</th>
+      <td class="{% if row.below %}below{% else %}po{% endif %}">{% if row.mean is not None %}{{ row.mean }}{% if row.below %}<span class="sr-only">, {% blocktrans with target=department.target %}below {{ target }}{% endblocktrans %}</span>{% endif %}{% else %}<span class="muted">{% trans "no course measures it" %}</span>{% endif %}</td>
+      {% for cell in row.cells %}<td{% if cell.below %} class="below"{% endif %}>{% if cell.value is not None %}{{ cell.value }}{% else %}<span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>{% endfor %}
+      <td>{% if row.action %}<a href="#action-{{ row.po.code }}">{% trans "yes" %}</a>{% elif row.below %}<a href="#action-{{ row.po.code }}" class="below">{% trans "none yet" %}</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if department.below %}
+<h3 class="section">{% blocktrans count counter=department.below_count with target=department.target %}{{ counter }} PO below {{ target }}{% plural %}{{ counter }} POs below {{ target }}{% endblocktrans %}</h3>
+{% for row in department.below %}
+<details class="po-action" id="action-{{ row.po.code }}"{% if action_saved == row.po.code %} open{% endif %}>
+  <summary><strong>{{ row.po.code }}</strong> <span{% if row.below %} class="below"{% endif %}>{{ row.mean|default_if_none:"" }}</span>{% if row.action %}<span class="muted">, {% trans "action planned" %}</span>{% else %}<span class="muted">, {% trans "no planned action yet" %}</span>{% endif %}</summary>
+  {% if row.po.description %}<p class="muted">{{ row.po.description }}</p>{% endif %}
+  {% if row.courses %}
+  <p>{% blocktrans with term=row.term %}Lowest in {{ term }}:{% endblocktrans %}
+    {% for c in row.courses %}<a href="{% url 'course_report' c.offering.pk %}">{{ c.offering.course.code }}</a> {{ c.mean }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  <form method="post" action="{% url 'po_action' %}">
+    {% csrf_token %}
+    <input type="hidden" name="program_outcome" value="{{ row.po.pk|unlocalize }}">
+    <label for="action-text-{{ row.po.code }}">{% trans "Planned action" %}</label>
+    <textarea id="action-text-{{ row.po.code }}" name="text" rows="2" maxlength="2000" placeholder="{% trans "For example: a second project milestone in CSE301, checked again next term" %}">{{ row.action.text|default:"" }}</textarea>
+    {% if row.action %}<p class="muted">{% if row.action.updated_by %}{% blocktrans with who=row.action.updated_by.get_full_name|default:row.action.updated_by.username when=row.action.updated_at|date:"j F Y" %}Written by {{ who }} on {{ when }}.{% endblocktrans %}{% else %}{% blocktrans with when=row.action.updated_at|date:"j F Y" %}Written on {{ when }}.{% endblocktrans %}{% endif %}{% if row.action.score_then is not None %} {% blocktrans with then=row.action.score_then %}The mean was {{ then }} then.{% endblocktrans %}{% endif %}</p>{% endif %}
+    {% if action_saved == row.po.code %}<p class="notice done" role="status">{% trans "Saved." %}</p>{% endif %}
+    <button class="action" type="submit">{% trans "Save" %}</button>
+  </form>
+</details>
+{% endfor %}
+{% endif %}
+</section>
