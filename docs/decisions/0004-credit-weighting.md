@@ -13,4 +13,4 @@ retain their stored ECTS. Only the head of department can edit an existing
 offering's ECTS. Kaplan Berkaya et al. (2025) also use credit weighting in a
 MÜDEK accredited program with our 11 POs.
 
-Status: proposed, team to confirm. Discussion #21.
+Status: accepted, built and in use. Discussion #21.

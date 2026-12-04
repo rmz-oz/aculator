@@ -14,4 +14,4 @@ The database, its backups and what happens when something fails are in [decision
 
 At the end of each sprint we tag `main` as `sprint-N`, so the report can point at what each sprint delivered.
 
-Status: proposed, team to confirm. Issue #29.
+Status: accepted, built and in use. Issue #29.

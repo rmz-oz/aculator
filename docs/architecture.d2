@@ -67,58 +67,52 @@ browser: "Browser" {
   d: "students, instructors,\nhead of department" {class: desc}
 }
 
-delivery: "Delivery" {
+delivery: "GitHub Actions" {
   class: group
-  actions: "GitHub Actions" {
+  ci: "CI, every push" {
     class: box
-    d: "lint, tests,\nmigration check" {class: desc}
+    d: "ruff, migration check,\nunit and browser tests,\ndemo files check" {class: desc}
   }
   ghcr: "GHCR" {
     class: box
     d: "one Docker image\nper commit" {class: desc}
   }
-  actions -> ghcr: "image" {class: flow}
+  backup: "Backup, every night" {
+    class: box
+    d: "encrypted dump, 30 days\nrestore test\nscore tables vs rebuild" {class: desc}
+  }
+  ci -> ghcr: "image" {class: flow}
 }
 
-render: "Render, Frankfurt" {
+render: "Render, Frankfurt, free plan" {
   class: group
   app: "Django 5.2 on gunicorn" {
     class: box
-    d: "accounts and roles\ncourses, LOs, grade entry\nLO and PO calculation\nreports, PDF, read only API" {class: desc}
-  }
-  worker: "Worker + Redis queue" {
-    class: box
-    d: "bulk import, view refresh,\nemail, page cache" {class: desc}
-  }
-  disk: "File storage" {
-    class: box
-    d: "CSV, syllabus PDF,\nreport PDF" {class: desc}
+    d: "accounts and roles\ngrade entry: CSV, paste, ALMS\nLO and PO calculation\nclass report, profile, read only API\nCtrl+K search" {class: desc}
   }
   pg: "PostgreSQL 16" {
     class: box
     shape: cylinder
-    d: "3NF tables: grades, weights\nviews: student LO, course PO,\nPO profile" {class: desc}
+    d: "3NF tables, grades partitioned by term\nscore tables kept per offering\nby refresh_scores() after each commit\ndepartment means: materialized view" {class: desc}
   }
 
-  app -> worker: "jobs" {class: flow}
-  app -> pg: "grades in" {class: data}
-  worker -> pg: "refresh views" {class: data}
-  app -> disk: "uploads" {class: flow}
+  app <-> pg: "grades in (SERIALIZABLE), scores out" {class: data}
 }
 
 outside: "Outside services" {
   class: group
   alms: "ALMS" {
     class: box
-    d: "Moodle web services" {class: desc}
+    d: "Moodle web services,\ngradebook preview" {class: desc}
   }
   smtp: "University mail" {
     class: box
-    d: "SMTP" {class: desc}
+    d: "SMTP, score change email\n(off unless set)" {class: desc}
   }
 }
 
 browser <-> render.app: "HTTPS, HTML" {class: flow}
 delivery.ghcr -> render.app: "deploy hook" {class: flow}
-render.worker -> outside.alms: "grades" {class: flow}
-render.worker -> outside.smtp: "mail" {class: flow}
+delivery.backup -> render.pg: "pg_dump, rebuild check" {class: data}
+render.app -> outside.alms: "read grades" {class: flow}
+render.app -> outside.smtp: "mail" {class: flow}

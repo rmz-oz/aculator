@@ -26,4 +26,4 @@ PO on the profile, and a detail page per PO with a slopegraph (Observable Plot) 
 width is the weight, plus the same numbers as a table (#41). The contributions come from `grading/explain.py` and add
 up to the score exactly. The libraries are vendored in `grading/static/vendor/` with the version in the file name.
 
-Status: proposed, team to confirm.
+Status: accepted, built and in use.
