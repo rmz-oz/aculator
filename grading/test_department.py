@@ -124,3 +124,38 @@ class DepartmentOverviewTests(TestCase):
         refresh_materialized_views()
         row = next(row for row in overview()["rows"] if row["po"].code == "PO1")
         self.assertEqual(row["cells"][0]["value"], Decimal("71.3"))  # (52.5 + 90) / 2, not weighted by students
+
+
+class TrendTests(TestCase):
+    def test_line_needs_two_terms_and_keeps_the_target_in_view(self):
+        from .department import _trend
+
+        terms = ["2025 Fall", "2026 Spring", "2026 Fall"]
+        cells = [{"value": Decimal("80.0")}, {"value": None}, {"value": Decimal("60.0")}]
+        trend = _trend(terms, cells, Decimal(70))
+        self.assertEqual([m["below"] for m in trend["marks"]], [False, True])
+        self.assertEqual(trend["marks"][1]["x"], 114.0)  # the gap keeps its place on the time axis
+        ys = [m["y"] for m in trend["marks"]]
+        self.assertTrue(min(ys) < trend["target_y"] < max(ys))
+        self.assertIsNone(_trend(terms, [{"value": Decimal(80)}, {"value": None}, {"value": None}], Decimal(70)))
+
+
+class ReportDataTests(TestCase):
+    setUpTestData = classmethod(DepartmentOverviewTests.setUpTestData.__func__)
+
+    def test_report_data_writes_the_overview(self):
+        import io
+        import json
+        import tempfile
+
+        from django.core.management import call_command
+
+        POAction.objects.create(program_outcome=self.weak, text="Extra lab", score_then=Decimal("52.5"), updated_by=self.head)
+        with tempfile.TemporaryDirectory() as folder:
+            call_command("report_data", output=folder, stdout=io.StringIO())
+            with open(f"{folder}/po_overview.json") as file:
+                data = json.load(file)
+        self.assertEqual(data["target"], 70.0)
+        weak = next(o for o in data["outcomes"] if o["code"] == "PO1")
+        self.assertEqual((weak["mean"], weak["action"]["text"], weak["action"]["mean_then"]), (52.5, "Extra lab", 52.5))
+        self.assertEqual(weak["weakest"][0]["course"], "WEAK")

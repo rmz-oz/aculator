@@ -102,15 +102,10 @@ def apply_changes(changes, using):
         before = score_changes.shown_scores(students, using)
         refresh_scores(offerings, changes.students, using=using)
         after = score_changes.shown_scores(students, using)
-    # Sent after the lock is released; the scores are already refreshed, so a
-    # failed email is logged as such and not as a failed refresh.
-    try:
-        sent, failed = score_changes.email_changes(before, after, using, offerings)
-    except Exception:
-        logger.exception("score change email failed for %d students", len(students))
-    else:
-        if failed:
-            logger.error("score change email: %d sent, %d failed", sent, failed)
+    # Sent after the lock is released and, inside a request, after its
+    # response: the scores are already refreshed, so a failed email is logged
+    # as such and not as a failed refresh.
+    score_changes.send_after_response(before, after, using, offerings)
 
 
 def record(instance, using, old=None):

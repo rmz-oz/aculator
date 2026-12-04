@@ -6,6 +6,7 @@
 #   scripts/render_db.sh open        allow connections from outside Render (password and TLS)
 #   scripts/render_db.sh recreate    back up, delete, create, restore, point the app at it
 #   scripts/render_db.sh recreate FILE   the same from a backup file, e.g. after a failed run
+#   scripts/render_db.sh demo        back up, empty the tables, redeploy: start.sh loads today's demo data
 #
 # Needs: a Render API key in RENDER_API_KEY or ~/.render_api_key, docker,
 # jq, gpg, and gh signed in to the repository (for the backup secret and artifacts).
@@ -121,9 +122,49 @@ recreate() {
   status
 }
 
+# Today's demo data on the live demo database: the tables are emptied (the
+# migration history stays) and the redeploy's start.sh runs demo_data on the
+# empty database, on Render's side. A backup is taken first. Asks for the
+# database name unless CONFIRM holds it, as `!` gives the script no terminal.
+demo() {
+  id=$(db_json | jq -r .id)
+  url=$(external_url "$id")
+  service=$(service_id)
+  dir="backups/$(date -u +%Y%m%d-%H%M)-before-demo"
+  sh scripts/backup.sh "$url" "$dir"
+  echo "backup: $(ls "$dir"/*.dump*)"
+  answer=${CONFIRM:-}
+  if [ -z "$answer" ]; then
+    printf 'Empty %s (%s) and load the demo data? Type the name to go on: ' "$DB_NAME" "$id"
+    read -r answer
+  fi
+  [ "$answer" = "$DB_NAME" ] || { echo "stopped, nothing changed"; exit 1; }
+  pg psql "$url" -v ON_ERROR_STOP=1 -q -c "DO \$\$ DECLARE t text; BEGIN
+    SELECT string_agg(format('%I', c.relname), ', ') INTO t
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND NOT c.relispartition AND c.relname <> 'django_migrations';
+    EXECUTE 'TRUNCATE ' || t || ' RESTART IDENTITY CASCADE';
+  END \$\$;"
+  echo "emptied"
+  deploy=$(api POST "/services/$service/deploys" '{}' | jq -r .id)
+  echo "deploying $deploy"
+  while :; do
+    state=$(api GET "/services/$service/deploys/$deploy" | jq -r .status)
+    case "$state" in
+      live) break ;;
+      *failed|canceled|deactivated) echo "deploy $state, restore with: scripts/restore.sh $(ls "$dir"/*.dump*) URL" >&2; exit 1 ;;
+    esac
+    sleep 10
+  done
+  pg psql "$url" -At -c "SELECT 'courses ' || count(*) || ', CSE491 ' || count(*) FILTER (WHERE code = 'CSE491') FROM grading_course"
+  url=$(api GET "/services/$service" | jq -r .serviceDetails.url)
+  curl -fsS "$url/healthz/"; echo
+}
+
 case "${1:-}" in
   status) status ;;
   open) open_external ;;
   recreate) recreate "${2:-}" ;;
-  *) sed -n '2,11p' "$0"; exit 1 ;;
+  demo) demo ;;
+  *) sed -n '2,12p' "$0"; exit 1 ;;
 esac

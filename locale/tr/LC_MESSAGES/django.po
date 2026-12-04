@@ -1468,3 +1468,10 @@ msgstr "%(when)s tarihinde yazıldı."
 #, python-format
 msgid "The mean was %(then)s then."
 msgstr "O gün ortalama %(then)s idi."
+
+msgid "Trend"
+msgstr "Eğilim"
+
+#, python-format
+msgid "%(code)s from %(first)s in %(first_term)s to %(last)s in %(last_term)s"
+msgstr "%(code)s, %(first_term)s döneminde %(first)s, %(last_term)s döneminde %(last)s"

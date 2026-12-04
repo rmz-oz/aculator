@@ -1,0 +1,235 @@
+{
+ "target": 70.0,
+ "terms": [
+  "2025 Summer",
+  "2025 Fall",
+  "2026 Spring",
+  "2026 Fall"
+ ],
+ "outcomes": [
+  {
+   "code": "PO1",
+   "description": "Program outcome 1",
+   "mean": 67.3,
+   "terms": [
+    null,
+    68.0,
+    68.4,
+    70.4
+   ],
+   "action": null,
+   "weakest": [
+    {
+     "course": "CSE201",
+     "mean": 70.4
+    }
+   ]
+  },
+  {
+   "code": "PO2",
+   "description": "Program outcome 2",
+   "mean": 68.9,
+   "terms": [
+    65.8,
+    68.9,
+    68.3,
+    68.9
+   ],
+   "action": null,
+   "weakest": [
+    {
+     "course": "CSE202",
+     "mean": 68.0
+    },
+    {
+     "course": "CSE302",
+     "mean": 68.9
+    },
+    {
+     "course": "CSE303",
+     "mean": 69.9
+    }
+   ]
+  },
+  {
+   "code": "PO3",
+   "description": "Program outcome 3",
+   "mean": 68.4,
+   "terms": [
+    65.8,
+    64.6,
+    68.7,
+    68.7
+   ],
+   "action": null,
+   "weakest": [
+    {
+     "course": "CSE102",
+     "mean": 68.4
+    },
+    {
+     "course": "CSE302",
+     "mean": 68.9
+    }
+   ]
+  },
+  {
+   "code": "PO4",
+   "description": "Program outcome 4",
+   "mean": 68.5,
+   "terms": [
+    null,
+    66.4,
+    70.3,
+    68.4
+   ],
+   "action": null,
+   "weakest": [
+    {
+     "course": "CSE301",
+     "mean": 67.8
+    },
+    {
+     "course": "CSE102",
+     "mean": 68.4
+    },
+    {
+     "course": "CSE302",
+     "mean": 68.9
+    }
+   ]
+  },
+  {
+   "code": "PO5",
+   "description": "Program outcome 5",
+   "mean": 67.6,
+   "terms": [
+    66.5,
+    64.1,
+    68.5,
+    67.6
+   ],
+   "action": null,
+   "weakest": [
+    {
+     "course": "CSE203",
+     "mean": 65.8
+    },
+    {
+     "course": "CSE202",
+     "mean": 68.0
+    },
+    {
+     "course": "CSE302",
+     "mean": 68.9
+    }
+   ]
+  },
+  {
+   "code": "PO6",
+   "description": "Program outcome 6",
+   "mean": 69.2,
+   "terms": [
+    66.5,
+    70.7,
+    68.7,
+    68.9
+   ],
+   "action": null,
+   "weakest": [
+    {
+     "course": "CSE302",
+     "mean": 68.9
+    }
+   ]
+  },
+  {
+   "code": "PO7",
+   "description": "Program outcome 7",
+   "mean": 67.7,
+   "terms": [
+    null,
+    67.5,
+    69.2,
+    68.2
+   ],
+   "action": null,
+   "weakest": [
+    {
+     "course": "CSE202",
+     "mean": 68.0
+    },
+    {
+     "course": "CSE102",
+     "mean": 68.4
+    }
+   ]
+  },
+  {
+   "code": "PO8",
+   "description": "Program outcome 8",
+   "mean": 69.6,
+   "terms": [
+    66.5,
+    70.4,
+    69.0,
+    null
+   ],
+   "action": null,
+   "weakest": []
+  },
+  {
+   "code": "PO9",
+   "description": "Program outcome 9",
+   "mean": 67.7,
+   "terms": [
+    null,
+    66.9,
+    69.4,
+    67.8
+   ],
+   "action": null,
+   "weakest": [
+    {
+     "course": "CSE301",
+     "mean": 67.8
+    }
+   ]
+  },
+  {
+   "code": "PO10",
+   "description": "Program outcome 10",
+   "mean": 69.1,
+   "terms": [
+    null,
+    69.8,
+    68.3,
+    68.1
+   ],
+   "action": null,
+   "weakest": [
+    {
+     "course": "CSE301",
+     "mean": 67.8
+    },
+    {
+     "course": "CSE102",
+     "mean": 68.4
+    }
+   ]
+  },
+  {
+   "code": "PO11",
+   "description": "Program outcome 11",
+   "mean": null,
+   "terms": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "action": null,
+   "weakest": []
+  }
+ ]
+}
