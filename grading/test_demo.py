@@ -1,13 +1,14 @@
 from io import StringIO
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from . import access
 from .demo import DEMO_HEAD, DEMO_INSTRUCTOR, DEMO_STUDENT, ensure_demo_accounts
-from .models import CourseOffering, Grade
+from .models import CourseOffering, Enrollment, Grade
 
 
 def quiet(*args, **kwargs):
@@ -100,6 +101,21 @@ class DemoSwitchTests(TestCase):
     def test_needs_csrf(self):
         client = self.client_class(enforce_csrf_checks=True)
         self.assertEqual(client.post(reverse("demo_switch", args=["head"])).status_code, 403)
+
+
+    @override_settings(DEMO=True)
+    def test_shut_on_a_database_with_real_students(self):
+        """DEMO=1 left on after real data arrives: nobody becomes head of department in one click."""
+        real = get_user_model().objects.create_user("2021123456", password="x")
+        real.groups.add(Group.objects.get(name=access.STUDENT))
+        Enrollment.objects.create(offering=CourseOffering.objects.first(), student=real)
+        for role in ("student", "instructor", "head"):
+            with self.subTest(role):
+                self.assertEqual(self.switch(role).status_code, 404)
+                self.assertNotIn("_auth_user_id", self.client.session)
+        get_user_model().objects.filter(username=DEMO_HEAD).delete()
+        self.assertEqual(ensure_demo_accounts(), [])
+        self.assertFalse(get_user_model().objects.filter(username=DEMO_HEAD).exists())
 
 
 class DemoScenarioTests(TestCase):

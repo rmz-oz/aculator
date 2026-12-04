@@ -38,6 +38,37 @@ ASSESSMENTS = [("Midterm", 100), ("Final", 100), ("Quiz", 20), ("Project", 100)]
 # The department's 11 program outcomes (guidelines).
 PROGRAM_OUTCOMES = 11
 LOS_PER_OFFERING = 3
+# What a syllabus would say, so a report reads like a real course.
+LO_TEXTS = {
+    "CSE101": ("Write, test and debug small programs with variables, loops and functions",
+               "Break a problem into steps and express them as an algorithm",
+               "Use lists and dictionaries to store and process data"),
+    "CSE102": ("Design classes with encapsulation, inheritance and polymorphism",
+               "Model a problem as cooperating objects and draw it in UML",
+               "Handle errors with exceptions and test classes in isolation"),
+    "CSE201": ("Implement lists, stacks, queues, trees and hash tables",
+               "Choose a data structure by the cost of its operations",
+               "Analyse the running time of an algorithm with Big O notation"),
+    "CSE202": ("Design algorithms by divide and conquer, greedy choice and dynamic programming",
+               "Prove an algorithm correct and bound its running time",
+               "Solve graph problems with search, shortest paths and spanning trees"),
+    "CSE203": ("Design a relational schema from requirements and normalise it",
+               "Write SQL queries with joins, grouping and subqueries",
+               "Explain transactions, isolation levels and indexes"),
+    "CSE301": ("Gather requirements and write them as user stories with acceptance criteria",
+               "Plan and run a project in sprints with a team",
+               "Test software at the unit, integration and system level"),
+    "CSE302": ("Explain processes, threads and scheduling",
+               "Solve synchronisation problems with locks and semaphores",
+               "Describe memory management and file systems"),
+    "CSE303": ("Explain the layers of the Internet protocol stack",
+               "Analyse TCP and IP behaviour from captured traffic",
+               "Write a client and server that talk over sockets"),
+    # The demo's elective (demo_scenarios.ELECTIVE).
+    "CSE491": ("Train and evaluate a supervised model on a real data set",
+               "Explain overfitting and choose a model by cross validation",
+               "Report a model's limits and the data it was trained on"),
+}
 COURSES_PER_STUDENT = 6
 
 
@@ -150,12 +181,13 @@ class Command(BaseCommand):
                 for name, max_score in ASSESSMENTS
             ]
 
+            texts = LO_TEXTS.get(offering.course.code, ())
             for i in range(1, LOS_PER_OFFERING + 1):
                 learning_outcomes.append(
                     LearningOutcome.objects.get_or_create(
                         offering=offering,
                         code=f"LO{i}",
-                        defaults={"description": f"Learning outcome {i}"},
+                        defaults={"description": texts[i - 1] if i <= len(texts) else f"Learning outcome {i}"},
                     )[0]
                 )
 
@@ -164,11 +196,20 @@ class Command(BaseCommand):
         lo_weights = []
         lo_po_weights = []
 
+        used = {}  # offering id -> how its LOs are measured so far
         for lo in learning_outcomes:
             r = self.rng("lo", lo.offering_id, lo.code)
 
-            for assessment in r.sample(assessments[lo.offering_id], k=2):
-                weight = Decimal(r.choice(["0.3", "0.4", "0.5", "0.6", "0.7", "1.0"]))
+            # Two LOs measured by the same assessments in the same proportions
+            # always score the same, as if they were one LO: draw again.
+            while True:
+                pair = r.sample(assessments[lo.offering_id], k=2)
+                weights = [Decimal(w) for w in r.sample(["0.3", "0.4", "0.5", "0.6", "0.7", "1.0"], k=2)]
+                shape = frozenset((a.pk, w / sum(weights)) for a, w in zip(pair, weights))
+                if shape not in used.setdefault(lo.offering_id, set()):
+                    used[lo.offering_id].add(shape)
+                    break
+            for assessment, weight in zip(pair, weights):
                 lo_weights.append(
                     AssessmentLOWeight(
                         assessment=assessment,

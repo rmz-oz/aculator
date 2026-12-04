@@ -46,6 +46,7 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("demo/<slug:role>/", grading_views.demo_switch, name="demo_switch"),
     path("search/", grading_views.search, name="search"),
+    path("offerings/<int:offering_id>/open-term/", grading_views.open_closed_term, name="open_closed_term"),
     path(
         "offerings/<int:offering_id>/report/",
         grading_views.course_report,

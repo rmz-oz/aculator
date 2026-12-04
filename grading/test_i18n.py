@@ -110,7 +110,8 @@ class NumberFormatTests(TestCase):
         )
 
         self.assertContains(response, "75,5")
-        self.assertNotContains(response, "75.5")
+        # Only the sort key, which the page never shows, keeps a dot.
+        self.assertNotContains(response, ">75.5")
 
     def test_course_report_score_uses_a_dot_in_english(self):
         self.client.force_login(self.head)

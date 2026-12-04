@@ -11,4 +11,4 @@ Reading and writing are separate. The head reads every report and profile but en
 of an offering write its grades (`grade_entry_offerings()`, CSV import #13). A head who also teaches an offering is
 listed as its instructor and can enter grades there. A superuser is treated as head, so the same rule applies.
 
-Status: proposed, team to confirm.
+Status: accepted, built and in use.

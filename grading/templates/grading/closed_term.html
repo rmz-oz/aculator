@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with term=offering.term %}{{ term }} is closed{% endblocktrans %}, aculator{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'course_report' offering.pk %}">{{ offering.course.code }} {{ offering.course.name }}</a>, {{ offering.term }}</p>
+<h1>{% blocktrans with term=offering.term %}{{ term }} is closed{% endblocktrans %}</h1>
+<p class="lede">{% trans "Its grades are final and the students have seen them. A change here moves their program outcome scores and, if score emails are on, tells them so." %}</p>
+<p class="problems" role="alert">{% trans "Nothing was saved." %}</p>
+<form method="post" action="{% url 'open_closed_term' offering.pk %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="action large" type="submit">{% blocktrans with term=offering.term %}Edit {{ term }} anyway{% endblocktrans %}</button>
+</form>
+<p class="muted">{% trans "Then go back and save again." %}</p>
+{% endblock %}

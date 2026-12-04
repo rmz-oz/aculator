@@ -192,6 +192,24 @@ class IncrementalScoreTests(MatchesService, TestCase):
             self.math.save()
         self.change(edit)
 
+    def test_term_moved_changes_which_attempt_counts(self):
+        """Only the latest attempt at a course counts (#104); moving a term in the admin changes which."""
+        retake_term = Term.objects.create(year=self.term.year + 1, season=self.term.season)
+        retake = CourseOffering.objects.create(course=self.math.course, term=retake_term)
+        lo = LearningOutcome.objects.create(offering=retake, code="LO1")
+        LOPOWeight.objects.create(learning_outcome=lo, component=self.component1, weight=3)
+        final = Assessment.objects.create(offering=retake, name="Final", max_score=D(50))
+        AssessmentLOWeight.objects.create(assessment=final, learning_outcome=lo, weight=D(1))
+        Grade.objects.create(enrollment=Enrollment.objects.create(offering=retake, student=self.can), assessment=final, score=D(48))
+        connection.run_on_commit.clear()
+        refresh_materialized_views()
+        self.assertScoresMatch()
+
+        def edit():
+            retake_term.year = self.term.year - 1
+            retake_term.save()
+        self.change(edit)
+
     def test_po_component_deleted(self):
         self.change(lambda: self.component1.delete())
 

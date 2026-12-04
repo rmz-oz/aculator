@@ -22,10 +22,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-only-not-secret')
+# Render sets RENDER_EXTERNAL_HOSTNAME. There the app fails closed: DEBUG is
+# off unless asked for, a missing SECRET_KEY stops it, cookies need HTTPS.
+# Elsewhere (runserver, tests, docker compose) the old defaults stay.
+ON_RENDER = bool(os.environ.get('RENDER_EXTERNAL_HOSTNAME'))
 
-DEBUG = os.environ.get('DEBUG', '1') == '1'
+DEBUG = os.environ.get('DEBUG', '0' if ON_RENDER else '1') == '1'
+
+# Signs sessions and the import previews: with a known key anyone could
+# forge them, so a server without one does not start.
+SECRET_KEY = os.environ.get('SECRET_KEY') or ('dev-only-not-secret' if DEBUG and not ON_RENDER else '')
+if not SECRET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured('Set SECRET_KEY: DEBUG is off or the app runs on Render.')
 
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 CSRF_TRUSTED_ORIGINS = []
@@ -36,6 +46,14 @@ if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
 
 # Render terminates TLS in front of the app.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+if ON_RENDER:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    # Render's own health check calls the container over plain HTTP.
+    SECURE_REDIRECT_EXEMPT = [r'^healthz/$']
+    # A month; no includeSubDomains, onrender.com is not ours.
+    SECURE_HSTS_SECONDS = 30 * 24 * 3600
 
 # A logged out user hitting a @login_required page lands here instead of a 404 (#77).
 # A PO is met when every one of its components reaches this score (MÜDEK 3.3,

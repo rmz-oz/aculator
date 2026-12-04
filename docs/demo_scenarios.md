@@ -44,21 +44,22 @@ under 25% of the maximum, would catch them.
 ## Import files
 
 `docs/demo_files/` holds files that instructors and Excel really produce. Use them on CSE301 2026 Fall as Deniz Demo:
-its Final is not entered yet. Every message below is what the app shows today.
+its Final is not entered yet. Every message below is what the app shows today. The files name the students of the demo
+data; after a change to the demo data, `python manage.py demo_files` writes them again, and a test fails until it is run.
 
 | File | Use on | The app says |
 |---|---|---|
-| `01_final_ok_two_missing.csv` | Final, Preview | "29 grades will be saved"; the two students not in the file can be marked absent. Semicolons and decimal comma work |
+| `01_final_ok_two_missing.csv` | Final, Preview | "68 grades will be saved"; the two students not in the file can be marked absent. Semicolons and decimal comma work |
 | `02_out_of_range.csv` | Final | "Score must be between 0 and 100.00" for 850 and 105. Nothing saved |
 | `03_absence_codes.csv` | Final | "Score must be a number" for G, GR, DZ and -. Absence is marked in the preview instead |
-| `04_excel_trailing_columns.csv` | Final | "The first row must be student_number,score": right, but it does not say the empty columns are the cause (#106) |
-| `05_optical_reader.csv` | Final | The same message for a tab separated `Öğrenci No`, `Not` export (#106, #96) |
+| `04_excel_trailing_columns.csv` | Final | "The header has trailing empty columns. Delete the empty columns on the right and export the file again" |
+| `05_optical_reader.csv` | Final | "This file is tab-separated. Keep only the student number and score columns" for a `Öğrenci No`, `Not` export |
 | `06_windows_1254.csv` | Final | "File is not UTF-8. Save it as CSV UTF-8" |
-| `07_xlsx_renamed.csv` | Final | The same UTF-8 message, although the file is a spreadsheet (#106) |
-| `08_decimal_comma_in_comma_file.csv` | Final | "Score must be a number" on every row; nothing hints at the decimal comma (#106) |
+| `07_xlsx_renamed.csv` | Final | "This file is an Excel workbook. Open it in Excel and use Save As" |
+| `08_decimal_comma_in_comma_file.csv` | Final | "Score 98,0 uses a decimal comma in a comma-separated CSV. Use a decimal point (98.0)" on every row |
 | `09_formula_decimals.csv` | Final | "Score can have at most two decimal places" |
-| `10_duplicate_student_a.csv` and `_b.csv` together | Final | "appears again, first at 10_duplicate_student_a.csv, line 18" for the overlap |
-| `11_final_list_for_midterm.csv` | Midterm, Preview | "31 grades will be saved, 30 of them replacing an existing grade", with every change listed. Import without preview would overwrite silently |
+| `10_duplicate_student_a.csv` and `_b.csv` together | Final | "appears again, first at 10_duplicate_student_a.csv, line 37" for the two students in both |
+| `11_final_list_for_midterm.csv` | Midterm, Preview | "70 grades will be saved, 69 of them replacing an existing grade", with every change listed. Import without preview would overwrite silently |
 
 Two more to show by hand:
 

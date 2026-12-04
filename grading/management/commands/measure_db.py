@@ -240,17 +240,21 @@ class Command(BaseCommand):
             "",
             "## Reading the numbers",
             "",
-            ("- A selective lookup (one enrollment, one class, one student) is where the B-tree indexes pay off: without"
-            " them PostgreSQL reads the whole table and filters."),
+            ("- A lookup by one enrollment or one student is where the B-tree indexes pay off: without them"
+            " PostgreSQL reads the whole table and filters."),
+            ("- The class query filters by offering, but `grading_grade` is partitioned by term (#33) and the join"
+            " reaches it through the enrollment, so PostgreSQL reads every partition and the index buys little."
+            " The class report reads its scores from the score tables and these grades only to count the evidence;"
+            " at about 2 ms it is not worth a term filter yet."),
             ("- The department mean reads every row of the view either way, so the index cannot help and the two times"
             " match. It is the control row."),
-            ("- Indexes cost space: on `grading_grade` they are about as large as the table itself, and every grade"
+            ("- Indexes cost space: on `grading_grade` they are larger than the table itself, and every grade"
             " insert updates them too."),
-            ("- Planner statistics matter as much as the index. Measured right after `fake_data`, before `ANALYZE`, the"
-            " class query read all of `grading_grade` with a sequential scan and the index gave 1.1x; with fresh"
-            " statistics it uses the `enrollment_id` index and gives the ratio above. The command runs `ANALYZE` first."),
-            ("- Every committed change to a score input pays for the refresh above, inside the request. A CSV import"
-            " pays it once for the whole file, saving grades one by one in the admin pays it per grade."),
+            ("- Planner statistics matter as much as the index: right after `fake_data`, before `ANALYZE`, PostgreSQL"
+            " guesses row counts. The command runs `ANALYZE` first."),
+            ("- A committed change to a score input recomputes only the offerings it touches, after the commit. The"
+            " full rebuild above runs after fake_data, a restored backup, a moved term or a changed PO component, and"
+            " every night in backup.yml to check that the kept tables match it."),
             "- Times are medians on one machine with warm cache. They are not a benchmark of the server.",
             "",
         ]

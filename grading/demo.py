@@ -26,8 +26,22 @@ DEMO_ROLES = (
 )
 
 
+def is_demo_database():
+    """True when every student in the database comes from fake_data.
+
+    DEMO=1 on a database with real students would let anyone sign in as the
+    head of department with one click, so then the switcher stays shut.
+    """
+    User = get_user_model()
+    real = User.objects.filter(groups__name=STUDENT).exclude(username__startswith="fake_student_")
+    enrolled = Enrollment.objects.exclude(student__username__startswith="fake_student_")
+    return not real.exists() and not enrolled.exists()
+
+
 def demo_user(slug):
     """The demo account for a role slug, or None."""
+    if not is_demo_database():
+        return None
     for role_slug, _label, username in DEMO_ROLES:
         if role_slug == slug:
             return get_user_model().objects.filter(username=username, is_active=True).first()
@@ -38,8 +52,11 @@ def ensure_demo_accounts():
     """Create or repair the three accounts. Safe to run on every start.
 
     Needs the fake data: the student is a fake student and the instructor
-    teaches existing offerings. Returns the usernames it could set up.
+    teaches existing offerings. Returns the usernames it could set up, none
+    on a database with real students.
     """
+    if not is_demo_database():
+        return []
     User = get_user_model()
     groups = {name: Group.objects.get_or_create(name=name)[0] for name in (STUDENT, INSTRUCTOR, HEAD)}
     ready = []

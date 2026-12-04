@@ -122,6 +122,17 @@ class SetupFlowTests(TestCase):
         self.assertContains(response, "The weights changed", status_code=400)
         self.assertEqual(AssessmentLOWeight.objects.get(assessment=self.final).weight, D("0.6"))
 
+    def test_weights_say_when_two_los_are_measured_alike(self):
+        """60/40 and 30/20 on the same assessments: the two LOs always score the same."""
+        self.client.force_login(self.teacher)
+        url = reverse("assessment_weights", args=[self.offering.pk])
+        self.assertNotContains(self.client.get(url), "measured in the same proportions")
+        AssessmentLOWeight.objects.create(assessment=self.final, learning_outcome=self.lo2, weight=D("0.3"))
+        AssessmentLOWeight.objects.create(assessment=self.midterm, learning_outcome=self.lo2, weight=D("0.2"))
+        self.assertContains(self.client.get(url), "LO1, LO2 are measured in the same proportions")
+        AssessmentLOWeight.objects.filter(assessment=self.midterm, learning_outcome=self.lo2).update(weight=D("0.3"))
+        self.assertNotContains(self.client.get(url), "measured in the same proportions")
+
     def test_weights_are_for_the_instructor_only(self):
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(reverse("assessment_weights", args=[self.offering.pk])).status_code, 404)

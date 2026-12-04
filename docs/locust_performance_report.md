@@ -282,12 +282,14 @@ The benchmark demonstrates that precomputed score storage
 provides substantial read-performance improvements under
 concurrent workloads in the tested environment.
 
-The largest improvement was observed at 50 concurrent users,
-where Student Profile and Course Report achieved approximately
-77.27x and 28.88x speedups, respectively. The cause is the
-department means: precomputing them saves about 350 ms of work
-on every profile, and without it one server process saturates
-under load, which also slows the class report.
+The largest improvement is on the Student Profile: with the
+department means precomputed it stays near 100 ms at 50
+concurrent users, against about 15 s on demand (section 10).
+Precomputing them saves about 350 ms of work on every profile;
+without it one server process saturates under load. The Course
+Report costs about the same both ways when measured on its own;
+the 28.88x of section 4 came from sharing the server with the
+profile requests.
 
 The results support the use of precomputed score tables
 and materialized department-level results for improving

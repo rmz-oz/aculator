@@ -38,4 +38,7 @@ class Command(BaseCommand):
             # every scenario mistake as an edit away from the right score (#35).
             GradeChange.objects.filter(pk__gt=last).delete()
         ready = ensure_demo_accounts()
-        self.stdout.write(self.style.SUCCESS(f"Demo accounts: {', '.join(ready)}."))
+        if ready:
+            self.stdout.write(self.style.SUCCESS(f"Demo accounts: {', '.join(ready)}."))
+        else:
+            self.stdout.write(self.style.WARNING("Real students in the database: no demo accounts, the switcher stays shut."))

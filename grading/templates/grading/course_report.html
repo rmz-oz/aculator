@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n l10n static %}
 {% block title %}{% blocktrans with code=offering.course.code %}{{ code }} class report{% endblocktrans %}, aculator{% endblock %}
 {% block content %}
 <p class="eyebrow">{% blocktrans with term=offering.term %}{{ term }}, class report{% endblocktrans %}</p>
 <h1>{{ offering.course.code }} {{ offering.course.name }}</h1>
 <p class="lede">{% blocktrans count counter=rows|length %}{{ counter }} student.{% plural %}{{ counter }} students.{% endblocktrans %}
   {% trans "Learning outcomes come from the weighted assessments, program outcomes (blue) from the learning outcomes." %}
-  {% trans 'Hatched cells have no graded evidence yet; "1 grade" means a single assessment so far, too thin to show as a score or to count in the class average.' %}</p>
+  {% trans 'Hatched cells have no graded evidence yet; "1 grade" means a single assessment so far, too thin to show as a score or to count in the class average.' %}
+  {% if rows and los %}<span class="below">{% blocktrans %}Red is below {{ target }}.{% endblocktrans %}</span> {% trans "Click a column heading to sort by it." %}{% endif %}</p>
 
 {% if can_import and assessments %}
 <div class="actions">
@@ -32,24 +33,24 @@
 {% if rows %}
 <h2 id="students-title">{% trans "Students" %}</h2>
 <div class="table-wrap" data-label="students-title">
-<table>
+<table class="sortable">
   <caption class="sr-only">{% blocktrans with code=offering.course.code term=offering.term %}Learning outcome and program outcome scores for every student in {{ code }}, {{ term }}.{% endblocktrans %}</caption>
   <thead>
     <tr>
-      <th scope="col">{% trans "Student" %}</th>
-      {% for lo in los %}<th scope="col">{{ lo.code }}</th>{% endfor %}
-      {% for code in po_codes %}<th scope="col" class="po">{{ code }}</th>{% endfor %}
+      <th scope="col" aria-sort="ascending"><button type="button" class="sort" data-text>{% trans "Student" %}</button></th>
+      {% for lo in los %}<th scope="col"><button type="button" class="sort">{{ lo.code }}</button></th>{% endfor %}
+      {% for code in po_codes %}<th scope="col" class="po"><button type="button" class="sort">{{ code }}</button></th>{% endfor %}
     </tr>
   </thead>
   <tbody>
     {% for row in rows %}
     <tr>
-      <th scope="row"><a href="{% url 'student_profile' row.student.pk %}?from={{ offering.pk }}">{{ row.student.get_full_name|default:row.student.username }}</a></th>
+      <th scope="row" data-sort="{{ forloop.counter0 }}"><a href="{% url 'student_profile' row.student.pk %}?from={{ offering.pk }}">{{ row.student.get_full_name|default:row.student.username }}</a></th>
       {% for cell in row.lo_cells %}
-        <td>{% if cell.state == "score" %}{{ cell.value }}{% elif cell.state == "low_evidence" %}<span class="thin" title="{% blocktrans count counter=cell.count %}Only {{ counter }} graded assessment so far{% plural %}Only {{ counter }} graded assessments so far{% endblocktrans %}">{% trans "1 grade" %}</span>{% else %}<span class="missing" title="{% trans "No graded evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>
+        <td{% if cell.state == "score" %} data-sort="{{ cell.sort|unlocalize }}"{% if cell.below %} class="below"{% endif %}{% endif %}>{% if cell.state == "score" %}{{ cell.value }}{% if cell.below %}<span class="sr-only">, {% blocktrans %}below {{ target }}{% endblocktrans %}</span>{% endif %}{% elif cell.state == "low_evidence" %}<span class="thin" title="{% blocktrans count counter=cell.count %}Only {{ counter }} graded assessment so far{% plural %}Only {{ counter }} graded assessments so far{% endblocktrans %}">{% trans "1 grade" %}</span>{% else %}<span class="missing" title="{% trans "No graded evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>
       {% endfor %}
       {% for cell in row.po_cells %}
-        <td class="po">{% if cell.state == "score" %}{{ cell.value }}{% elif cell.state == "low_evidence" %}<span class="thin" title="{% blocktrans count counter=cell.count %}Only {{ counter }} graded assessment so far{% plural %}Only {{ counter }} graded assessments so far{% endblocktrans %}">{% trans "1 grade" %}</span>{% else %}<span class="missing" title="{% trans "No graded evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>
+        <td class="{% if cell.below %}below{% else %}po{% endif %}"{% if cell.state == "score" %} data-sort="{{ cell.sort|unlocalize }}"{% endif %}>{% if cell.state == "score" %}{{ cell.value }}{% if cell.below %}<span class="sr-only">, {% blocktrans %}below {{ target }}{% endblocktrans %}</span>{% endif %}{% elif cell.state == "low_evidence" %}<span class="thin" title="{% blocktrans count counter=cell.count %}Only {{ counter }} graded assessment so far{% plural %}Only {{ counter }} graded assessments so far{% endblocktrans %}">{% trans "1 grade" %}</span>{% else %}<span class="missing" title="{% trans "No graded evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>
       {% endfor %}
     </tr>
     {% endfor %}
@@ -71,3 +72,5 @@
 <p class="empty">{% trans "No students enrolled yet." %}</p>
 {% endif %}
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'grading/table_sort.js' %}" defer></script>{% endblock %}

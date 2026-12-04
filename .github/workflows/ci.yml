@@ -35,6 +35,12 @@ jobs:
           set -o pipefail
           python manage.py test 2>&1 | tee test.log
           grep -qE "^Ran [1-9][0-9]* test" test.log
+      # The import files of docs/demo_scenarios.md name students of the demo data (#107).
+      - name: Demo files match the demo data
+        run: |
+          python manage.py migrate --noinput
+          python manage.py demo_data
+          python manage.py demo_files --check
 
   e2e:
     runs-on: ubuntu-latest

@@ -21,4 +21,4 @@ When: between 2026-12-01 and 2026-12-03. A database created then lives until 202
 Tested end to end against a fake Render API with local databases (one wrong name typed, one full run); backup and
 restore are tested every night by the Backup workflow.
 
-Status: proposed, team to confirm. Issue #82.
+Status: accepted, built and in use. Issue #82.

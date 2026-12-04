@@ -2,7 +2,7 @@ import io
 from decimal import Decimal
 from unittest import mock
 
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.db import connection, transaction
 from django.test import TestCase
 
@@ -249,3 +249,32 @@ class CourseReportFromViewsTests(TestCase):
 
     def test_no_enrollments(self):
         self.assertEqual(report_scores_from_views([]), {})
+
+
+class StaleTableCheckTests(TestCase):
+    """`refresh_materialized_views --check`, run every night by backup.yml."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("fake_data", students=8, years=1, stdout=io.StringIO())
+
+    def setUp(self):
+        connection.run_on_commit.clear()
+        refresh_materialized_views()
+
+    def test_fresh_tables_pass(self):
+        out = io.StringIO()
+        call_command("refresh_materialized_views", "--check", stdout=out)
+        self.assertIn("matched a rebuild", out.getvalue())
+
+    def test_a_stale_row_fails_and_is_repaired(self):
+        with connection.cursor() as cursor:
+            cursor.execute("UPDATE cross_course_po_scores SET score = score + 1 WHERE ctid = (SELECT min(ctid) FROM cross_course_po_scores)")
+            cursor.execute("SELECT count(*) FROM cross_course_po_scores")
+            total = cursor.fetchone()[0]
+        with self.assertRaisesMessage(CommandError, "cross_course_po_scores 2 rows"):
+            call_command("refresh_materialized_views", "--check", stdout=io.StringIO())
+        self.assertGreater(total, 0)
+        before = sorted(rows("SELECT * FROM cross_course_po_scores"))
+        refresh_materialized_views()
+        self.assertEqual(sorted(rows("SELECT * FROM cross_course_po_scores")), before)

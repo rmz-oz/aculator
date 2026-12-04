@@ -1346,3 +1346,64 @@ msgstr "Arama şu an çalışmıyor. Biraz sonra tekrar deneyin."
 
 msgid "You are signed out. Reload the page to sign in again."
 msgstr "Oturumunuz kapandı. Yeniden giriş yapmak için sayfayı yenileyin."
+
+#: grading/templates/grading/assessment_weights.html:25
+#, python-format
+msgid ""
+"%(codes)s are measured in the same proportions, so their scores are always "
+"equal. Give them different weights or assessments to tell them apart."
+msgstr ""
+"%(codes)s aynı oranlarla ölçülüyor, bu yüzden puanları hep eşit çıkar. "
+"Ayırt etmek için farklı ağırlıklar ya da değerlendirmeler verin."
+
+#: grading/templates/grading/course_report.html:10
+#, python-format
+msgid "Red is below %(target)s."
+msgstr "Kırmızı, %(target)s altı demek."
+
+#: grading/templates/grading/course_report.html:10
+msgid "Click a column heading to sort by it."
+msgstr "Bir sütuna göre sıralamak için başlığına tıklayın."
+
+#: grading/templates/grading/course_report.html:45
+#, python-format
+msgid "below %(target)s"
+msgstr "%(target)s altında"
+
+#: grading/templates/grading/student_profile.html:27
+#, python-format
+msgid "%(code)s %(own)s, below target, how it was computed"
+msgstr "%(code)s %(own)s, hedefin altında, nasıl hesaplandığı"
+
+#: grading/templates/grading/student_profile.html:27
+#, python-format
+msgid "%(code)s %(own)s, below the department mean, how it was computed"
+msgstr "%(code)s %(own)s, bölüm ortalamasının altında, nasıl hesaplandığı"
+
+#, python-format
+msgid "New grades in %(courses)s moved your program outcome scores:"
+msgstr "%(courses)s dersine giren yeni notlar program çıktısı puanlarınızı değiştirdi:"
+
+msgid "This term is closed. Open it for editing on this page first."
+msgstr "Bu dönem kapandı. Önce bu sayfada düzenlemeye açın."
+
+#, python-format
+msgid "%(term)s is closed"
+msgstr "%(term)s kapandı"
+
+msgid ""
+"Its grades are final and the students have seen them. A change here moves "
+"their program outcome scores and, if score emails are on, tells them so."
+msgstr ""
+"Notları kesinleşti ve öğrenciler gördü. Buradaki bir değişiklik program "
+"çıktısı puanlarını değiştirir; puan e-postaları açıksa öğrencilere de bildirilir."
+
+#, python-format
+msgid "Edit %(term)s anyway"
+msgstr "%(term)s dönemini yine de düzenle"
+
+msgid "Nothing was saved."
+msgstr "Hiçbir şey kaydedilmedi."
+
+msgid "Then go back and save again."
+msgstr "Sonra geri dönüp yeniden kaydedin."

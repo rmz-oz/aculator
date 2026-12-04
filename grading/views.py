@@ -1,5 +1,6 @@
 import hashlib
 import json
+import random
 import re
 import time
 from collections import Counter
@@ -14,6 +15,7 @@ from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Prefet
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import number_format
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.module_loading import import_string
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
@@ -41,6 +43,7 @@ from .grade_import import (
     parse_grade_files,
     serializable_transaction,
     validate_pasted_grades,
+    validate_score,
 )
 from .models import (
     Assessment,
@@ -71,12 +74,18 @@ from .services import (
 ONE = Decimal(1)
 
 
-def _score_cell(score, evidence_count):
+def _score_cell(score, evidence_count, target=None):
     if score is None or evidence_count == 0:
         return {"state": "empty"}
     if evidence_count < MIN_ASSESSMENTS_FOR_SCORE:
         return {"state": "low_evidence", "count": evidence_count}
-    return {"state": "score", "value": display(score)}
+    value = display(score)
+    return {"state": "score", "value": value, "sort": value, "below": target is not None and value < target}
+
+
+def _natural(text):
+    """Student2 before Student10: numbers inside a name sort by value."""
+    return [(0, int(part), "") if part.isdigit() else (1, 0, part.casefold()) for part in re.split(r"(\d+)", text)]
 
 
 def _po_sort_key(code):
@@ -132,10 +141,10 @@ def course_report(request, offering_id):
         pk=offering_id,
     )
     los = list(offering.learning_outcomes.all())
-    enrollments = list(
-        offering.enrollments.select_related("student").order_by(
-            "student__last_name", "student__first_name", "student__username",
-        )
+    target = Decimal(settings.PO_TARGET)
+    enrollments = sorted(
+        offering.enrollments.select_related("student"),
+        key=lambda e: (_natural(e.student.last_name), _natural(e.student.first_name), _natural(e.student.username)),
     )
 
     # Read precomputed LO/PO scores from materialized views.
@@ -158,7 +167,7 @@ def course_report(request, offering_id):
                 values.append(score)
         rows.append({
             "student": enrollment.student,
-            "lo_cells": [_score_cell(lo_scores.get(lo.pk), lo_counts.get(lo.pk, 0)) for lo in los],
+            "lo_cells": [_score_cell(lo_scores.get(lo.pk), lo_counts.get(lo.pk, 0), target) for lo in los],
             "po_scores": po_scores,
             "po_counts": po_counts,
         })
@@ -166,7 +175,7 @@ def course_report(request, offering_id):
     po_codes = sorted(po_values, key=_po_sort_key)
     for row in rows:
         row["po_cells"] = [
-            _score_cell(row["po_scores"].get(code), row["po_counts"].get(code, 0)) for code in po_codes
+            _score_cell(row["po_scores"].get(code), row["po_counts"].get(code, 0), target) for code in po_codes
         ]
 
     lo_class_avg = [
@@ -190,6 +199,7 @@ def course_report(request, offering_id):
         "rows": rows,
         "lo_class_avg": lo_class_avg,
         "po_class_avg": po_class_avg,
+        "target": settings.PO_TARGET,
         "can_import": can_import,
         "alms_import": can_import and bool(getattr(settings, "ALMS_GRADEBOOK_LOADER", None)),
         "assessments": assessments,
@@ -255,8 +265,10 @@ def student_profile(request, student_id):
         shown = display(own.get(code))
         mean = display(department.get(code))
         parts = report.get(code, {}).get("components", {})
-        below = sorted(f"{code}.{c}" for c, item in parts.items() if item["status"] == "not met")
-        missing = sorted(f"{code}.{c}" for c, item in parts.items() if item["status"] == "no evidence")
+        # "PO1.a below 70" only when PO1 has more parts than a; alone it is PO1.
+        names = {c: code if len(parts) == 1 else f"{code}.{c}" for c in parts}
+        below = sorted(names[c] for c, item in parts.items() if item["status"] == "not met")
+        missing = sorted(names[c] for c, item in parts.items() if item["status"] == "no evidence")
         explanation = explanations.get(code)
         evidence = len(explanation.grades) if explanation else 0
         thin = shown is not None and evidence < MIN_ASSESSMENTS_FOR_SCORE
@@ -448,6 +460,7 @@ def _lo_name(lo, multi_course):
 
 
 PREVIEW_SALT = "grade-import-preview"
+IMPORT_ATTEMPTS = 3
 PREVIEW_MAX_AGE = 15 * 60
 
 
@@ -465,19 +478,38 @@ def grade_import(request, assessment_id):
         return _import_page(request, _gradable_assessment(request, assessment_id))
 
     is_grid_request = request.content_type == "application/json"
+    if request.POST.get("action") == "open_closed_term":
+        assessment = _gradable_assessment(request, assessment_id)
+        _open_term(request, assessment.offering)
+        return redirect("grade_import", assessment_id=assessment.pk)
+    if _closed_and_not_opened(request, _gradable_assessment(request, assessment_id).offering):
+        message = _("This term is closed. Open it for editing on this page first.")
+        if is_grid_request:
+            return JsonResponse({"message": message}, status=409)
+        return _import_page(request, _gradable_assessment(request, assessment_id), errors=[message], status=409)
 
-    try:
-        with serializable_transaction():
-            assessment = _gradable_assessment(request, assessment_id)
-            with grade_change_actor(request.user, using=assessment._state.db):
-                if is_grid_request:
-                    return _save_pasted_grades(request, assessment)
-                if request.POST.get("action") == "confirm":
-                    return _confirm_preview(request, assessment)
-                return _upload(request, assessment)
-    except OperationalError as error:
-        if not is_serialization_failure(error):
-            raise
+    # SERIALIZABLE also refuses a transaction that only shares index pages
+    # with another one, such as two courses importing in the same term. The
+    # whole request runs again from the start, so a retry is safe; a real
+    # clash with the same grades still ends in the message below.
+    for attempt in range(IMPORT_ATTEMPTS):
+        for uploaded in request.FILES.getlist("csv_file"):
+            uploaded.seek(0)
+        try:
+            with serializable_transaction():
+                assessment = _gradable_assessment(request, assessment_id)
+                with grade_change_actor(request.user, using=assessment._state.db):
+                    if is_grid_request:
+                        return _save_pasted_grades(request, assessment)
+                    if request.POST.get("action") == "confirm":
+                        return _confirm_preview(request, assessment)
+                    return _upload(request, assessment)
+        except OperationalError as error:
+            if not is_serialization_failure(error):
+                raise
+        if request.POST.get("action") == "import" and _already_saved(request, _gradable_assessment(request, assessment_id)):
+            break
+        time.sleep(random.uniform(0.05, 0.2) * (attempt + 1))
 
     if is_grid_request:
         return JsonResponse(
@@ -507,6 +539,63 @@ def _already_saved(request, assessment):
         return False
     stored = {g.enrollment_id: (g.status, g.score) for g in assessment.term_grades()}
     return all(stored.get(e.pk) == (Grade.Status.GRADED, score) for e, score in parsed.rows)
+
+
+CLOSED_TERM_SESSION_KEY = "opened_closed_terms"
+
+
+def is_closed_term(offering):
+    """A term older than the newest one with courses: its grades are final (audit, December 4).
+
+    The model has no "closed" flag; the newest term with offerings is the one
+    being taught, so everything before it has ended.
+    """
+    newest = (
+        Term.objects.filter(offerings__isnull=False)
+        .annotate(season_order=Case(
+            When(season=Term.Season.FALL, then=Value(3)),
+            When(season=Term.Season.SUMMER, then=Value(2)),
+            default=Value(1),
+            output_field=IntegerField(),
+        ))
+        .order_by("-year", "-season_order")
+        .first()
+    )
+    return newest is not None and offering.term_id != newest.pk
+
+
+def _closed_and_not_opened(request, offering):
+    """Closed term the instructor has not opened in this session: every save is refused."""
+    opened = request.session.get(CLOSED_TERM_SESSION_KEY, [])
+    return offering.pk not in opened and is_closed_term(offering)
+
+
+def _open_term(request, offering):
+    opened = set(request.session.get(CLOSED_TERM_SESSION_KEY, []))
+    opened.add(offering.pk)
+    request.session[CLOSED_TERM_SESSION_KEY] = sorted(opened)
+
+
+def _closed_term_refusal(request, offering):
+    """The page every write to a closed term gets until the instructor opens it, or None."""
+    if not _closed_and_not_opened(request, offering):
+        return None
+    return render(
+        request, "grading/closed_term.html",
+        {"offering": offering, "next": request.get_full_path(), "nav": "home"}, status=409,
+    )
+
+
+@login_required
+@require_POST
+def open_closed_term(request, offering_id):
+    """Open a closed term's offering for editing in this session, then go back."""
+    offering = get_object_or_404(grade_entry_offerings(request.user), pk=offering_id)
+    _open_term(request, offering)
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect("home")
+    return redirect(next_url)
 
 
 def _gradable_assessment(request, assessment_id):
@@ -545,6 +634,7 @@ def _import_page(request, assessment, status=200, **context):
             "paste_rows": paste_rows,
             "paste_students": paste_students,
             "grid_strings": _grid_strings(),
+            "closed_term": _closed_and_not_opened(request, assessment.offering),
             **context,
         },
         status=status,
@@ -675,10 +765,19 @@ def _confirm_preview(request, assessment):
         error = _("Only students suggested in the preview can be marked absent.")
     else:
         error = None
+    if error is None:
+        # The token is signed, so this only fails if SECRET_KEY leaked; check anyway.
+        enrolled = set(preview["enrollment_ids"])
+        scores = []
+        for enrollment_id, raw in preview["scores"]:
+            score, problem = validate_score(raw, assessment.max_score)
+            if problem or enrollment_id not in enrolled:
+                error = _("The preview is invalid or has expired. Preview the files again.")
+                break
+            scores.append((enrollment_id, score))
     if error:
         return _import_page(request, assessment, errors=[error])
 
-    scores = [(enrollment_id, Decimal(score)) for enrollment_id, score in preview["scores"]]
     _save_scores(assessment, scores)
     absent = sorted(set(request.POST.getlist("absent_students")))
     for number in absent:
@@ -720,7 +819,7 @@ def alms_grade_import(request, offering_id):
     action = request.POST.get("action")
 
     if request.method == "POST" and action == "confirm":
-        return _confirm_alms_import(request, offering)
+        return _closed_term_refusal(request, offering) or _confirm_alms_import(request, offering)
 
     loader_path = getattr(settings, "ALMS_GRADEBOOK_LOADER", None)
     if not loader_path:
@@ -950,7 +1049,7 @@ def syllabus_import(request, offering_id):
 
     action = request.POST.get("action")
     if action == "save":
-        return _save_syllabus(request, offering, pos)
+        return _closed_term_refusal(request, offering) or _save_syllabus(request, offering, pos)
     try:
         if action == "upload":
             uploaded = request.FILES.get("page")
@@ -1077,6 +1176,9 @@ def add_makeup(request, assessment_id):
     The weights can be changed afterwards. Only the offering's instructors.
     """
     replaced = _gradable_assessment(request, assessment_id)
+    refusal = _closed_term_refusal(request, replaced.offering)
+    if refusal:
+        return refusal
     existing = Assessment.objects.filter(replaces=replaced).first()
     if existing is None:
         if replaced.replaces_id is not None:
@@ -1109,6 +1211,22 @@ def _weights_fingerprint(offering):
     return hashlib.sha256(repr(rows).encode()).hexdigest()
 
 
+def _measured_alike(los, stored):
+    """Groups of LO codes whose weights are in the same proportions.
+
+    Their scores are always equal, so they are not measured apart: 40 and 40
+    on the Final and the Project is the same as 100 and 100.
+    """
+    groups = {}
+    for lo in los:
+        weights = {a: w.weight for (a, lo_id), w in stored.items() if lo_id == lo.pk}
+        total = sum(weights.values())
+        if total:
+            key = tuple(sorted((a, (weight / total).quantize(Decimal("0.0001"))) for a, weight in weights.items()))
+            groups.setdefault(key, []).append(lo.code)
+    return [codes for codes in groups.values() if len(codes) > 1]
+
+
 @login_required
 def assessment_weights(request, offering_id):
     """Which assessment measures which LO, and how much: the grid behind every LO score.
@@ -1130,6 +1248,8 @@ def assessment_weights(request, offering_id):
         for w in AssessmentLOWeight.objects.filter(assessment__offering=offering)
     }
     errors, saved = [], None
+    if request.method == "POST" and (refusal := _closed_term_refusal(request, offering)):
+        return refusal
     if request.method == "POST":
         values = {}
         for a in assessments:
@@ -1146,10 +1266,18 @@ def assessment_weights(request, offering_id):
                     errors.append(_("%(assessment)s, %(lo)s: enter a weight from 0 to 100.") % {"assessment": a.name, "lo": lo.code})
                     continue
                 values[(a.pk, lo.pk)] = (number / 100).quantize(Decimal("0.0001")) or None
-        if request.POST.get("fingerprint") != _weights_fingerprint(offering):
-            errors.append(_("The weights changed since this page was opened. Open it again."))
         if not errors:
             with transaction.atomic():
+                # Two co-instructors saving at once: the second waits here, then
+                # sees the first one's weights in the fingerprint.
+                CourseOffering.objects.select_for_update().get(pk=offering.pk)
+                if request.POST.get("fingerprint") != _weights_fingerprint(offering):
+                    errors.append(_("The weights changed since this page was opened. Open it again."))
+                    values = {}
+                stored = {
+                    (w.assessment_id, w.learning_outcome_id): w
+                    for w in AssessmentLOWeight.objects.filter(assessment__offering=offering)
+                }
                 for key, weight in values.items():
                     current = stored.get(key)
                     if weight is None and current is not None:
@@ -1159,7 +1287,7 @@ def assessment_weights(request, offering_id):
                     elif weight is not None and current.weight != weight:
                         current.weight = weight
                         current.save(update_fields=["weight"])
-            saved = True
+            saved = not errors
             stored = {
                 (w.assessment_id, w.learning_outcome_id): w
                 for w in AssessmentLOWeight.objects.filter(assessment__offering=offering)
@@ -1179,6 +1307,7 @@ def assessment_weights(request, offering_id):
         "los": los,
         "rows": rows,
         "unmeasured": unmeasured,
+        "alike": _measured_alike(los, stored),
         "errors": errors,
         "saved": saved,
         "fingerprint": _weights_fingerprint(offering),

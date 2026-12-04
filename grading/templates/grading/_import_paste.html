@@ -1,0 +1,20 @@
+{% load i18n %}<section aria-labelledby="paste-grades-title">
+  <h2 id="paste-grades-title">{% trans "Paste grades from Excel" %}</h2>
+  <p id="paste-grades-help">
+    {% blocktrans %}For one column, check that Excel follows the student order shown here; the name and current grade help you check.
+    Click the first score cell and paste. For two columns, paste student
+    numbers and scores into the first student number cell. Leave a score
+    blank to keep that student's grade unchanged.{% endblocktrans %}
+  </p>
+
+  <form id="paste-grades" method="post">
+    {% csrf_token %}
+    <div id="grade-grid" tabindex="0" aria-describedby="paste-grades-help"></div>
+    <p id="paste-grades-status" aria-live="polite"></p>
+    <button class="action" type="submit" disabled>{% trans "Save pasted grades" %}</button>
+  </form>
+
+  {{ paste_rows|json_script:"grade-grid-data" }}
+  {{ paste_students|json_script:"grade-grid-students" }}
+  {{ grid_strings|json_script:"grade-grid-strings" }}
+</section>
