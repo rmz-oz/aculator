@@ -173,6 +173,99 @@ class AccessibilityTests(StaticLiveServerTestCase):
         self.page.get_by_role("link", name="report", exact=False).first.click()
         self.check("course report, head")
 
+    def test_masthead_items_stay_on_one_line(self):
+        # The Search button made "Head of department" and "Sign out" break (#53).
+        if self.viewport[0] < 761:
+            return  # a phone has its own masthead layout; CI fails on skipped tests
+        self.sign_in_as("Head of department")
+        self.page.wait_for_load_state("networkidle")
+        broken = self.page.evaluate("""() => [...document.querySelectorAll(
+            '.masthead .nav > *, .masthead .who > *, .masthead .demo > *')]
+            .filter(e => e.getClientRects().length > 1 || e.getBoundingClientRect().height > 30)
+            .map(e => e.textContent.trim())""")
+        self.assertEqual(broken, [])
+
+    def test_command_palette_with_the_keyboard_only(self):
+        # Ctrl+K on any page, type, arrows, Enter (#53); axe runs with it open.
+        self.sign_in_as("Head of department")
+        expect(self.page.get_by_role("heading", level=1)).to_have_text("Every course in the department")
+        offering = report_offerings(demo_user("head")).select_related("course").order_by("pk").first()
+        self.page.wait_for_load_state("load")
+        self.page.keyboard.press("ControlOrMeta+k")
+        expect(self.page.get_by_role("dialog")).to_be_visible()
+        expect(self.page.get_by_role("combobox")).to_be_focused()
+        self.page.keyboard.type(offering.course.code)
+        expect(self.page.get_by_role("option").first).to_be_visible()
+        self.check("command palette")
+        self.page.keyboard.press("Escape")
+        expect(self.page.get_by_role("dialog")).to_be_hidden()
+
+        self.page.keyboard.press("ControlOrMeta+k")
+        self.page.keyboard.type(offering.course.code)
+        expect(self.page.get_by_role("option").first).to_have_attribute("aria-selected", "true")
+        self.page.keyboard.press("Enter")
+        self.page.wait_for_url("**/report/")
+        expect(self.page.get_by_role("heading", level=1)).to_be_visible()
+
+    def test_command_palette_for_a_student(self):
+        self.sign_in_as("Student")
+        expect(self.page.get_by_role("heading", level=1)).to_be_visible()
+        self.page.wait_for_load_state("load")
+        self.page.keyboard.press("ControlOrMeta+k")
+        self.page.keyboard.type("PO")
+        expect(self.page.get_by_role("option").first).to_be_visible()
+        self.page.keyboard.press("ArrowDown")
+        self.page.keyboard.press("ArrowUp")
+        self.page.keyboard.press("Enter")
+        self.page.wait_for_url("**/outcomes/**")
+        expect(self.page.locator("#slope:visible, .slope-narrow:visible").first).to_be_visible()
+
+
+    def open_palette_as_head(self):
+        self.sign_in_as("Head of department")
+        expect(self.page.get_by_role("heading", level=1)).to_have_text("Every course in the department")
+        self.page.wait_for_load_state("load")
+        self.page.keyboard.press("ControlOrMeta+k")
+        expect(self.page.get_by_role("dialog")).to_be_visible()
+        return report_offerings(demo_user("head")).select_related("course").order_by("pk").first()
+
+    def test_command_palette_enter_waits_for_the_new_answer(self):
+        # Typing on while an answer is slow: Enter must not open the old first result.
+        offering = self.open_palette_as_head()
+        self.page.keyboard.type(offering.course.code)
+        expect(self.page.get_by_role("option").first).to_be_visible()
+        start = self.page.url
+        self.page.route("**/search/**", lambda route: (self.page.wait_for_timeout(800), route.continue_()))
+        self.page.keyboard.type("zzz-nothing")
+        self.page.keyboard.press("Enter")
+        expect(self.page.get_by_text("Nothing found.")).to_be_visible()
+        self.assertEqual(self.page.url, start)
+
+    def test_command_palette_says_when_signed_out(self):
+        offering = self.open_palette_as_head()
+        self.context.clear_cookies()
+        self.page.keyboard.type(offering.course.code)
+        expect(self.page.get_by_text("You are signed out.", exact=False)).to_be_visible()
+
+    def test_command_palette_says_when_the_server_fails(self):
+        offering = self.open_palette_as_head()
+        self.page.route("**/search/**", lambda route: route.fulfill(status=502, body="<html>Bad gateway</html>"))
+        self.page.keyboard.type(offering.course.code)
+        expect(self.page.get_by_text("Search is not available right now.", exact=False)).to_be_visible()
+
+    def test_command_palette_stays_open_on_its_own_padding(self):
+        self.open_palette_as_head()
+        box = self.page.get_by_role("dialog").bounding_box()
+        self.page.mouse.click(box["x"] + 4, box["y"] + 4)
+        expect(self.page.get_by_role("dialog")).to_be_visible()
+        self.page.mouse.click(2, 2)
+        expect(self.page.get_by_role("dialog")).to_be_hidden()
+
+    def test_command_palette_leaves_shift_to_the_browser(self):
+        self.sign_in_as("Head of department")
+        self.page.wait_for_load_state("load")
+        self.page.keyboard.press("ControlOrMeta+Shift+k")
+        expect(self.page.get_by_role("dialog")).to_be_hidden()
 
 class NarrowAccessibilityTests(AccessibilityTests):
     """The same pages at 320px, the width WCAG 1.4.10 (reflow) is defined at:

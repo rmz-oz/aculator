@@ -16,6 +16,7 @@
   {% if user.is_authenticated %}
   <nav class="nav" aria-label="{% trans "Main" %}">
     <a href="{% url 'home' %}"{% if nav == 'home' %} aria-current="page"{% endif %}>{% if role == 'Student' %}{% trans "My outcomes" %}{% else %}{% trans "Courses" %}{% endif %}</a>
+    <button class="palette-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">{% trans "Search" %}</button>
   </nav>
   <div class="who">
     {% if demo_roles %}{% trans "View as" as view_as_label %}{% include "grading/demo_switch.html" with label=view_as_label %}{% endif %}
@@ -32,6 +33,21 @@
 <main id="content">
 {% block content %}{% endblock %}
 </main>
+{% if user.is_authenticated %}
+<dialog class="palette" aria-labelledby="palette-label" data-url="{% url 'search' %}">
+  <label id="palette-label" for="palette-input">{% if role == 'Student' %}{% trans "Find one of your program outcomes" %}{% else %}{% trans "Find a course or a student" %}{% endif %}</label>
+  <input id="palette-input" type="text" role="combobox" aria-expanded="false" aria-controls="palette-list" aria-autocomplete="list" aria-describedby="palette-keys" autocomplete="off" spellcheck="false">
+  <ul id="palette-list" role="listbox" aria-labelledby="palette-label"></ul>
+  <p class="palette-empty muted" hidden>{% trans "Nothing found." %}</p>
+  <p id="palette-keys" class="muted">{% trans "Ctrl K opens this on any page. Up and down arrows to choose, Enter to open, Esc to close." %}</p>
+  <p class="sr-only" role="status" aria-live="polite"></p>
+  <template id="palette-count-one">{% trans "1 result" %}</template>
+  <template id="palette-count">{% blocktrans with count="COUNT" %}{{ count }} results{% endblocktrans %}</template>
+  <template id="palette-failed">{% trans "Search is not available right now. Try again in a moment." %}</template>
+  <template id="palette-signed-out">{% trans "You are signed out. Reload the page to sign in again." %}</template>
+</dialog>
+<script src="{% static 'grading/palette.js' %}"></script>
+{% endif %}
 <script src="{% static 'grading/scroll_regions.js' %}"></script>
 {% block scripts %}{% endblock %}
 </body>

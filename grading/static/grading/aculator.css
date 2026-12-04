@@ -56,7 +56,10 @@ body {
   padding: 28px 32px 0;
   display: flex;
   align-items: baseline;
-  gap: 40px;
+  /* When it does not fit, the right-hand group moves down whole instead of
+     breaking "Head of department" or "Sign out" over two lines. */
+  flex-wrap: wrap;
+  gap: 12px 32px;
 }
 
 .wordmark {
@@ -83,12 +86,19 @@ body {
   margin-left: auto;
   display: flex;
   align-items: baseline;
-  gap: 20px;
+  gap: 16px;
   color: var(--muted);
   font-size: 15px;
 }
 
 .who form { margin: 0; }
+/* On a wide screen the switchers move down whole, never one word at a time;
+   a phone has its own layout below. */
+@media (min-width: 761px) {
+  .who > *, .nav > * { white-space: nowrap; }
+  .who { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
+  .who > .demo { flex: none; }
+}
 
 /* Page */
 
@@ -504,3 +514,44 @@ input[type="password"]:focus { outline: 2px solid var(--blue); outline-offset: 0
 .outcome-matrix select { font: inherit; min-width: 3em; }
 .outcome-matrix .muted { display: block; margin-top: 4px; font-size: 14px; }
 .weights input { font: inherit; width: 4.5em; text-align: right; }
+
+/* Command palette (#53): Ctrl+K on every page. */
+
+.palette-open {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.palette-open:hover { color: var(--ink); }
+.palette-open { white-space: nowrap; }
+
+dialog.palette {
+  width: min(560px, calc(100vw - 32px));
+  margin: 12vh auto auto;
+  padding: 24px 24px 16px;
+  border: 0;
+  color: var(--ink);
+}
+dialog.palette::backdrop { background: rgba(13, 17, 23, 0.35); }
+.palette label { display: block; font-weight: 700; margin-bottom: 8px; }
+.palette input {
+  width: 100%;
+  font: inherit;
+  font-size: 19px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--wash);
+  color: var(--ink);
+}
+.palette input:focus { outline: 2px solid var(--blue); outline-offset: 0; background: #FFFFFF; }
+.palette ul { list-style: none; margin: 12px 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.palette li { padding: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.palette li[aria-selected="true"] { background: var(--wash); }
+.palette li[aria-selected="true"] .label { color: var(--blue); }
+.palette .label { font-weight: 700; }
+.palette .detail { color: var(--muted); }
+.palette p { margin: 12px 0 0; font-size: 14px; }
