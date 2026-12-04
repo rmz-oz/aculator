@@ -111,18 +111,19 @@ def render(app_label="grading"):
     lines.append("}")
     lines.append("")
 
-    # Associations: one line per foreign key, many side -> one side.
+    # Associations: one line per foreign key, many side -> one side, and per
+    # one to one link, one on both sides.
     for model in app_models:
         for field in model._meta.concrete_fields:
-            if not field.many_to_one:
+            if not (field.many_to_one or field.one_to_one):
                 continue
             target = field.related_model.__name__
             protect = field.remote_field.on_delete is models.PROTECT
             label = f"{field.name}, PROTECT" if protect else field.name
             color = "#C8102E" if protect else "#41464E"
             lines.append(f'{model.__name__} -> {target}: "{label}" {{')
-            lines.append('  source-arrowhead.label: "*"')
-            lines.append('  target-arrowhead.label: "1"')
+            lines.append(f'  source-arrowhead.label: "{"1" if field.one_to_one else "*"}"')
+            lines.append(f'  target-arrowhead.label: "{"0..1" if field.null else "1"}"')
             lines.append(f'  style: {{stroke: "{color}"; stroke-width: 2; font-color: "{color}"}}')
             lines.append("}")
 

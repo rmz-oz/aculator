@@ -254,6 +254,10 @@ def student_po_report(student, threshold):
 # students a PO gets no department figure.
 DEPARTMENT_MIN_STUDENTS = 5
 
+# A score backed by a single assessment is shown as thin evidence, not as a
+# number (#42, decision 0006): one exam should not look as solid as five.
+MIN_ASSESSMENTS_FOR_SCORE = 2
+
 
 def department_po_scores(min_students=DEPARTMENT_MIN_STUDENTS):
     """Mean of every student's cross-course score per PO, keyed by PO code.

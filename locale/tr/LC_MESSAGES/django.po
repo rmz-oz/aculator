@@ -1294,3 +1294,19 @@ msgid "%(counter)s student has no grade in ALMS and keeps their grade here"
 msgid_plural "%(counter)s students have no grade in ALMS and keep their grade here"
 msgstr[0] "%(counter)s öğrencinin ALMS'de notu yok, buradaki notu kalıyor"
 msgstr[1] "%(counter)s öğrencinin ALMS'de notu yok, buradaki notu kalıyor"
+msgid "Since your last visit:"
+msgstr "Son ziyaretinizden bu yana:"
+
+#, python-format
+msgid "%(code)s up %(delta)s, from %(old)s to %(new)s"
+msgstr "%(code)s %(delta)s puan yükseldi, %(old)s iken %(new)s oldu"
+
+#, python-format
+msgid "%(code)s down %(delta)s, from %(old)s to %(new)s"
+msgstr "%(code)s %(delta)s puan düştü, %(old)s iken %(new)s oldu"
+
+msgid "New grades moved your program outcome scores:"
+msgstr "Yeni notlar program çıktısı puanlarınızı değiştirdi:"
+
+msgid "Your program outcome scores changed"
+msgstr "Program çıktısı puanlarınız değişti"

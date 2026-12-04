@@ -445,3 +445,21 @@ class GradeChange(models.Model):
 
     class Meta:
         ordering = ("-changed_at", "-pk")
+
+
+class SeenScores(models.Model):
+    """The PO scores a student saw on their own profile last time (#52).
+
+    The profile compares today's scores with these, says in one line which PO
+    moved and by how much, then stores today's. Scores as shown, rounded to
+    one decimal, keyed by PO code.
+    """
+
+    student = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="seen_scores",
+    )
+    scores = models.JSONField(default=dict)
+    seen_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.student}: {self.scores}"

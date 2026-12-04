@@ -1,6 +1,7 @@
 import hashlib
 import json
 import re
+import time
 from collections import Counter
 from decimal import Decimal, InvalidOperation
 
@@ -52,8 +53,10 @@ from .models import (
     ProgramOutcome,
     Term,
 )
+from .score_changes import seen_since_last_visit
 from .services import (
     DEPARTMENT_MIN_STUDENTS,
+    MIN_ASSESSMENTS_FOR_SCORE,
     attempt_order,
     counting_enrollment_ids,
     department_po_scores,
@@ -66,9 +69,6 @@ from .services import (
 )
 
 ONE = Decimal(1)
-# A score backed by a single assessment is shown as thin evidence, not as a
-# number (#42, decision 0006): one exam should not look as solid as five.
-MIN_ASSESSMENTS_FOR_SCORE = 2
 
 
 def _score_cell(score, evidence_count):
@@ -201,6 +201,36 @@ def course_report(request, offering_id):
     })
 
 
+# How long the profile keeps saying what moved, through reloads (#52).
+SCORE_NOTICE_SECONDS = 3600
+
+
+def _score_notice(request, student, rows):
+    """What moved since the student last saw their profile, kept in the session for an hour.
+
+    Only a page the student asked for counts as seeing it: a HEAD request or a
+    browser prefetch does not use the notice up, and a reload shows it again.
+    """
+    prefetch = request.headers.get("Sec-Purpose", request.headers.get("Purpose", "")).startswith("prefetch")
+    if request.method != "GET" or prefetch:
+        return []
+    found = seen_since_last_visit(student, {row["code"]: row["own"] for row in rows if not row["thin"]})
+    now = int(time.time())
+    if found:
+        request.session["score_notice"] = {
+            "at": now,
+            "moved": [
+                {"code": c["code"], "old": str(c["old"]), "new": str(c["new"]), "size": str(c["size"]), "up": c["delta"] > 0}
+                for c in found
+            ],
+        }
+    notice = request.session.get("score_notice")
+    if not notice or now - notice["at"] > SCORE_NOTICE_SECONDS:
+        request.session.pop("score_notice", None)
+        return []
+    return notice["moved"]
+
+
 @login_required
 def student_profile(request, student_id):
     """A student's cross-course PO scores next to the anonymous department average (#14).
@@ -247,9 +277,14 @@ def student_profile(request, student_id):
             "ring": _ring(explanation) if explanation and not thin else None,
         })
 
+    # Only the student's own visit counts as seeing their scores (#52), and
+    # only scores shown as numbers: a thin one reads "1 grade".
+    moved = _score_notice(request, student, rows) if own_profile else []
+
     return render(request, "grading/student_profile.html", {
         "student": student,
         "rows": rows,
+        "moved": moved,
         "retakes": _retakes(student, enrollments),
         "target": display(target, "1"),
         "own_profile": own_profile,

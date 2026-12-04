@@ -164,6 +164,18 @@ GradeChange: {
   }
 }
 
+SeenScores: {
+  shape: class
+  "scores": "JSONField"
+  "seen_at": "DateTimeField"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
 User: {
   shape: class
   "username": "str (django.contrib.auth)"
@@ -198,6 +210,11 @@ LearningOutcome -> CourseOffering: "offering" {
 Assessment -> CourseOffering: "offering" {
   source-arrowhead.label: "*"
   target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+Assessment -> Assessment: "replaces" {
+  source-arrowhead.label: "1"
+  target-arrowhead.label: "0..1"
   style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
 }
 Enrollment -> CourseOffering: "offering" {
@@ -242,6 +259,11 @@ LOPOWeight -> LearningOutcome: "learning_outcome" {
 }
 LOPOWeight -> POComponent: "component" {
   source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+SeenScores -> User: "student" {
+  source-arrowhead.label: "1"
   target-arrowhead.label: "1"
   style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
 }

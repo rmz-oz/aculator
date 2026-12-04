@@ -42,6 +42,21 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 # docs/decisions/0006). Red on the profile means below it.
 PO_TARGET = os.environ.get('PO_TARGET', '70')
 
+# Email students when new grades move one of their PO scores (#52). Off by
+# default: the profile already says it in one line. SITE_URL, when set, puts
+# a link to the profile in the email.
+SCORE_CHANGE_EMAIL = os.environ.get('SCORE_CHANGE_EMAIL', '0') == '1'
+SITE_URL = os.environ.get('SITE_URL', '')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or 'aculator@localhost'
+EMAIL_HOST = os.environ.get('EMAIL_HOST') or 'localhost'
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT') or '25')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '0') == '1'
+# Grades are saved before the email goes out; a mail server that does not
+# answer must not hold the instructor's request.
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT') or '10')
+
 # The Bologna course catalogue LOs and LO-PO levels are read from (#85, #86):
 # Acıbadem's Proliz OIBS, Computer Engineering (English).
 BOLOGNA_URL = os.environ.get("BOLOGNA_URL", "https://obs.acibadem.edu.tr/oibs/bologna/")
