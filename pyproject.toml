@@ -17,3 +17,12 @@ test = ["hypothesis==6.170.15"]
 
 [tool.setuptools.packages.find]
 include = ["aculator_engine", "aculator_engine.*"]
+
+# Test coverage, measured in CI on every push (report section CI and CD).
+[tool.coverage.run]
+source = ["grading", "aculator_engine", "config"]
+omit = ["*/migrations/*", "*/test_*.py", "*/tests.py", "*/tests/*"]
+branch = true
+
+[tool.coverage.report]
+skip_empty = true

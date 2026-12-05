@@ -1,4 +1,5 @@
 #import "template.typ": report, fig, asks
+#import "coverage.typ": coverage
 
 #show: report.with(
   course: "CSE 311 Software Engineering, final report",
@@ -22,6 +23,7 @@
 
 = CI and CD
 #asks[The GitHub Actions YAML for CI and CD with summaries of their runs.]
+#coverage("data/coverage.json")
 
 = Getting Real
 #asks[Principles adopted from Getting Real, each with its chapter name (docs/getting-real.md).]

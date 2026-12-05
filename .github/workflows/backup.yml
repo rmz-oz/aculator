@@ -19,7 +19,7 @@ jobs:
       DATABASE_URL: ${{ secrets.RENDER_DATABASE_URL }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Dump
         id: dump
         run: |
@@ -28,7 +28,7 @@ jobs:
           fi
           sh scripts/backup.sh "$DATABASE_URL" backup
           echo "name=backup-$(date -u +%Y%m%d)-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.dump.outputs.name }}
           path: backup/
@@ -46,8 +46,8 @@ jobs:
       SECRET_KEY: backup-job-signs-nothing
       DEBUG: "0"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -70,14 +70,14 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/aculator
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: ${{ needs.backup.outputs.name }}
           path: backup/
       - name: Restore into an empty database, compare with the fingerprint
         run: sh scripts/restore.sh backup/*.dump.gpg "$DATABASE_URL"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt

@@ -307,3 +307,34 @@ class RetakeAndMakeupTests(TestCase):
         page = self.client.get(reverse("student_profile", args=[self.student.pk])).content.decode()
         self.assertIn("replaced by a later attempt", page)
         self.assertNotIn("<th scope=\"row\">PO1</th>", page)
+
+
+class RawScoresTests(RetakeAndMakeupTests):
+    """The class report's raw scores: percent of full marks, makeups marked (December 5)."""
+
+    def test_class_report_shows_raw_percentages(self):
+        offering = self.offering(self.course, 2026, "fall")
+        Assessment.objects.filter(offering=offering, name="Final").update(max_score=D(80))
+        final = offering.assessments.get(name="Final")
+        self.makeup(offering)
+        self.grade(offering, "Final", D(30))
+        self.grade(offering, "Makeup", D(60))
+        other = get_user_model().objects.create_user("s2")
+        enrollment = Enrollment.objects.create(offering=offering, student=other)
+        Grade.objects.create(enrollment=enrollment, assessment=final, score=0, status=Grade.Status.ABSENT)
+        teacher = get_user_model().objects.create_user("t1")
+        teacher.groups.add(Group.objects.get_or_create(name=INSTRUCTOR)[0])
+        offering.instructors.add(teacher)
+        self.client.force_login(teacher)
+
+        response = self.client.get(reverse("course_report", args=[offering.pk]))
+        self.assertEqual([a.name for a in response.context["raw_assessments"]], ["Final", "Makeup"])
+        cells = {row["student"].username: row["raw_cells"] for row in response.context["rows"]}
+        self.assertEqual((cells["s1"][0]["value"], cells["s1"][0]["replaced"]), (D("37.5"), True))
+        self.assertEqual(cells["s1"][1]["value"], D("60.0"))
+        self.assertEqual(cells["s2"][0]["state"], "absent")
+        self.assertEqual(cells["s2"][1]["state"], "missing")
+        # The replaced final stays out of the average: only s2's absent 0 is left.
+        self.assertEqual(response.context["raw_avg"], [D("0.0"), D("60.0")])
+        self.assertContains(response, 'class="replaced"')
+        self.assertContains(response, "Raw scores")

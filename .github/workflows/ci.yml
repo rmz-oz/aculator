@@ -20,8 +20,8 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/aculator
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
@@ -33,14 +33,26 @@ jobs:
       - name: Run tests (fail if none ran)
         run: |
           set -o pipefail
-          python manage.py test 2>&1 | tee test.log
+          coverage run manage.py test 2>&1 | tee test.log
           grep -qE "^Ran [1-9][0-9]* test" test.log
       # The import files of docs/demo_scenarios.md name students of the demo data (#107).
       - name: Demo files match the demo data
         run: |
           python manage.py migrate --noinput
-          python manage.py demo_data
-          python manage.py demo_files --check
+          coverage run -a manage.py demo_data
+          coverage run -a manage.py demo_files --check
+      # Line and branch coverage of the tests and the demo check together; the
+      # summary goes to the run page and into the CSE 311 report.
+      - name: Coverage
+        run: |
+          coverage report --sort=cover
+          coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+          coverage json -q -o coverage-full.json
+          python scripts/coverage_summary.py coverage-full.json test.log report/data/coverage.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: report/data/coverage.json
 
   e2e:
     runs-on: ubuntu-latest
@@ -57,8 +69,8 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/aculator
       E2E_SCREENSHOTS: e2e-screenshots
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt -r requirements-e2e.txt
@@ -82,19 +94,26 @@ jobs:
           python manage.py test e2e 2>&1 | tee e2e.log
           grep -qE "^Ran [1-9][0-9]* test" e2e.log
           if grep -q "skipped=" e2e.log; then echo "browser tests were skipped"; exit 1; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots
           path: e2e-screenshots/
 
-  # Both final reports build from the repo on every push (#57); the PDFs are
-  # kept with the run for 30 days.
+  # Both final reports build from the repo on every push (#57), after the tests
+  # so the CSE 311 report carries this run's coverage; the PDFs are kept with
+  # the run for 30 days.
   report:
+    needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: typst-community/setup-typst@v4
+      - uses: actions/checkout@v7
+      # This run's coverage replaces the one committed for local builds.
+      - uses: actions/download-artifact@v8
+        with:
+          name: coverage
+          path: report/data
+      - uses: typst-community/setup-typst@v5
         with:
           typst-version: "0.14.2"
       - name: Build the reports
@@ -102,7 +121,7 @@ jobs:
         run: |
           typst compile --root .. --font-path fonts cse311.typ cse311.pdf
           typst compile --root .. --font-path fonts cse321.typ cse321.pdf
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: reports
           path: report/*.pdf

@@ -1475,3 +1475,35 @@ msgstr "Eğilim"
 #, python-format
 msgid "%(code)s from %(first)s in %(first_term)s to %(last)s in %(last_term)s"
 msgstr "%(code)s, %(first_term)s döneminde %(first)s, %(last_term)s döneminde %(last)s"
+
+msgid "Raw scores"
+msgstr "Ham puanlar"
+
+msgid ""
+"Each assessment as a percentage of its full marks, before any weights. "
+"Absent counts as 0. A final replaced by the student's makeup is struck "
+"through and left out of the average."
+msgstr ""
+"Her değerlendirme, ağırlıklardan önce, tam puanının yüzdesi olarak. Sınava "
+"girmeyen 0 sayılır. Öğrencinin bütünlemesiyle yerine geçen final notunun "
+"üstü çizilidir ve ortalamaya katılmaz."
+
+#, python-format
+msgid ""
+"Every student's score on each assessment of %(code)s, %(term)s, as a "
+"percentage of its full marks."
+msgstr ""
+"%(code)s, %(term)s: her öğrencinin her değerlendirmedeki puanı, tam puanın "
+"yüzdesi olarak."
+
+msgid "Not graded yet"
+msgstr "Henüz notlanmadı"
+
+msgid "not graded yet"
+msgstr "henüz notlanmadı"
+
+msgid "Replaced by the makeup"
+msgstr "Bütünleme notu yerine geçti"
+
+msgid "replaced by the makeup"
+msgstr "bütünleme notu yerine geçti"

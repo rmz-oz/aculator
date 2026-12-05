@@ -81,11 +81,13 @@ class DemoSwitcherFlowTests(StaticLiveServerTestCase):
         page.get_by_role("group", name="Demo, sign in as").get_by_role("button", name="Instructor").click()
         expect(page.get_by_role("heading", level=1)).to_have_text("Your courses")
         page.goto(self.live_server_url + reverse("course_report", args=[offering.pk]))
-        heading = page.locator("thead th.po").first
+        # The scores table; the raw scores table below it sorts on its own.
+        table = page.locator("table").first
+        heading = table.locator("thead th.po").first
 
         def column():
             index = heading.evaluate("th => th.cellIndex")
-            values = page.locator("tbody tr").evaluate_all(
+            values = table.locator("tbody tr").evaluate_all(
                 f"rows => rows.map(row => row.cells[{index}].dataset.sort)"
             )
             scores = [float(v) for v in values if v is not None]
