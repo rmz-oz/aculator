@@ -216,6 +216,8 @@ def course_report(request, offering_id):
         for code in po_codes
     ]
 
+    raw_assessments, raw_avg = _raw_percentages(offering, enrollments, rows)
+
     can_import = grade_entry_offerings(request.user).filter(pk=offering.pk).exists()
     # Only an instructor of the course gets the import and makeup buttons.
     assessments = list(offering.assessments.annotate(
@@ -228,6 +230,8 @@ def course_report(request, offering_id):
         "rows": rows,
         "lo_class_avg": lo_class_avg,
         "po_class_avg": po_class_avg,
+        "raw_assessments": raw_assessments,
+        "raw_avg": raw_avg,
         "target": settings.PO_TARGET,
         "can_import": can_import,
         "alms_import": can_import and bool(getattr(settings, "ALMS_GRADEBOOK_LOADER", None)),
@@ -238,6 +242,49 @@ def course_report(request, offering_id):
         ],
         "nav": "home",
     })
+
+
+def _raw_percentages(offering, enrollments, rows):
+    """Each student's score on each assessment as a percentage of its max, before any weights.
+
+    Adds row["raw_cells"] to each row of the report and returns the assessments
+    with the class average of each. Absent counts as 0, as it does in the
+    scores (#72). A final that the student's graded makeup replaces is shown
+    but marked, and left out of the average (decision 0011).
+    """
+    assessments = list(offering.assessments.order_by("pk"))
+    grades = {
+        (g.enrollment_id, g.assessment_id): g
+        # The term names the partition (#33).
+        for g in Grade.objects.filter(term_id=offering.term_id, assessment__offering=offering).only(
+            "enrollment_id", "assessment_id", "score", "status",
+        )
+    }
+    makeups = [a for a in assessments if a.replaces_id]
+    values = {a.pk: [] for a in assessments}
+    for enrollment, row in zip(enrollments, rows):
+        replaced = {
+            m.replaces_id for m in makeups
+            if (g := grades.get((enrollment.pk, m.pk))) and g.status == Grade.Status.GRADED
+        }
+        cells = []
+        for a in assessments:
+            grade = grades.get((enrollment.pk, a.pk))
+            if grade is None:
+                cells.append({"state": "missing"})
+                continue
+            percent = grade.score / a.max_score * 100
+            if a.pk not in replaced:
+                values[a.pk].append(percent)
+            cells.append({
+                "state": "absent" if grade.status == Grade.Status.ABSENT else "score",
+                "value": display(percent),
+                "sort": percent,
+                "replaced": a.pk in replaced,
+            })
+        row["raw_cells"] = cells
+    averages = [display(sum(v) / len(v)) if v else None for v in values.values()]
+    return assessments, averages
 
 
 # How long the profile keeps saying what moved, through reloads (#52).

@@ -174,8 +174,9 @@ class CourseReportViewTests(TestCase):
 
         # session, user, role, then offering, LOs, enrollments, the terms to read grades from (#33),
         # LO and PO scores from the views, grades, LO weights, PO weights,
+        # the assessments and their grades for the raw scores,
         # and whether the viewer may import grades here
-        with self.assertNumQueries(13):
+        with self.assertNumQueries(15):
             self.client.get(reverse("course_report", args=[self.offering.pk]))
 
     def test_report_marks_scores_below_target_and_orders_names_by_number(self):

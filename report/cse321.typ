@@ -19,13 +19,13 @@
 
 = Data model and sizes
 #fig("../docs/er.png", [Tables and keys.])
-#asks[Rows, columns and raw size of every table (docs/measurements.md); star or snowflake; normalized or not.]
+#asks[Rows, columns and raw size of every table (docs/measurements.md); star or snowflake; normalized or not (docs/data-design.md).]
 
 = Indexes, materialized views, partitioning, replication
 #asks[Index types and the queries they serve with measured ratios; the score tables and department_po_means; grades partitioned by term; backups and restore test as fault tolerance.]
 
 = Transactions
-#asks[Where transactions are and at which isolation level: grade import SERIALIZABLE with retry (decision 0008), refresh after commit, the nightly check on one REPEATABLE READ snapshot.]
+#asks[Where transactions are and at which isolation level: grade import SERIALIZABLE with retry (decision 0008), refresh after commit, the nightly check on one REPEATABLE READ snapshot (docs/data-design.md, table of every transaction).]
 
 = Who did what
 #asks[Each member's part, by name.]

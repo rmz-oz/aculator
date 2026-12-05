@@ -9,4 +9,4 @@ typst compile --root .. --font-path fonts cse311.typ
 typst compile --root .. --font-path fonts cse321.typ
 ```
 
-CI builds both on every push; the PDFs are under the run's artifacts. Fonts: Schibsted Grotesk, SIL Open Font License (fonts/OFL.txt).
+CI builds both on every push, after the tests, so the CSE 311 report shows that run's coverage (`data/coverage.json`, from `scripts/coverage_summary.py`); the PDFs are under the run's artifacts. Fonts: Schibsted Grotesk, SIL Open Font License (fonts/OFL.txt).

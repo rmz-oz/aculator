@@ -68,6 +68,39 @@
   </tfoot>
 </table>
 </div>
+
+{% if raw_assessments %}
+<h2 id="raw-title">{% trans "Raw scores" %}</h2>
+<p class="lede">{% trans "Each assessment as a percentage of its full marks, before any weights. Absent counts as 0. A final replaced by the student's makeup is struck through and left out of the average." %}</p>
+<div class="table-wrap" data-label="raw-title">
+<table class="sortable">
+  <caption class="sr-only">{% blocktrans with code=offering.course.code term=offering.term %}Every student's score on each assessment of {{ code }}, {{ term }}, as a percentage of its full marks.{% endblocktrans %}</caption>
+  <thead>
+    <tr>
+      <th scope="col" aria-sort="ascending"><button type="button" class="sort" data-text>{% trans "Student" %}</button></th>
+      {% for a in raw_assessments %}<th scope="col"><button type="button" class="sort">{{ a.name }} %</button></th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <th scope="row" data-sort="{{ forloop.counter0 }}">{{ row.student.get_full_name|default:row.student.username }}</th>
+      {% for cell in row.raw_cells %}
+        {% if cell.state == "missing" %}<td><span class="missing" title="{% trans "Not graded yet" %}"><span class="sr-only">{% trans "not graded yet" %}</span></span></td>
+        {% else %}<td data-sort="{{ cell.sort|unlocalize }}"{% if cell.replaced %} class="replaced" title="{% trans "Replaced by the makeup" %}"{% endif %}>{% if cell.state == "absent" %}<span class="thin">{% trans "absent" %}</span>{% else %}{{ cell.value }}{% endif %}{% if cell.replaced %}<span class="sr-only">, {% trans "replaced by the makeup" %}</span>{% endif %}</td>{% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>{% trans "Class average" %}</td>
+      {% for cell in raw_avg %}<td>{% if cell is not None %}{{ cell }}{% else %}<span class="missing" title="{% trans "Not graded yet" %}"><span class="sr-only">{% trans "not graded yet" %}</span></span>{% endif %}</td>{% endfor %}
+    </tr>
+  </tfoot>
+</table>
+</div>
+{% endif %}
 {% else %}
 <p class="empty">{% trans "No students enrolled yet." %}</p>
 {% endif %}
