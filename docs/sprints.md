@@ -205,3 +205,34 @@ Extra work, no points: decision notes on outcome weights ([#62](https://github.c
 - Goal: an instructor takes grades from ALMS with a preview; the head sees POs under target and records what is done about them, with an email (MÜDEK closing the loop, #19); a student sees which PO moved after new grades (#52) and which electives feed a weak PO (#51); five people try the app and what they hit becomes issues (#55).
 - 36 points, above the average of 28: 29 new and 7 carried over (#82, #96, #50). #83, #84 and #54 were opened as pull requests on the first day.
 - Report section 2 numbers come from the milestones: `python scripts/sprint_stats.py --check` writes `docs/report-data/` and fails if the velocity here differs from GitHub.
+
+### Review (2026-12-10)
+
+- 21 of 36 planned points done. Velocity so far: 20, 34, 29, 30, 26, 21. Average 27.
+- Instructors take grades from ALMS: the gradebook is read from Moodle, items are matched to assessments, and nothing is saved before the preview (#83, #84, decision 0013). The calculation engine is its own package (#54).
+- Students get an email naming the PO that moved after new grades, only for POs they have seen on their profile (#52). Ctrl+K jumps to a course, a student or your own PO (#53). Locust results for the reporting endpoints (#50).
+- The Render database was recreated from the Dec 2 backup on Dec 4 and now runs until Jan 3 (#82).
+- Unplanned, after an audit of the app: demo files and scenarios, a class report with raw scores, safe production settings, a closed term gate, the head of department page with POs by term, weakest courses and a planned action, the Typst report template with CI PDFs (#57, planned for Sprint 7), a generated ER diagram, test coverage in CI (#130 to #133).
+- Not done: #19 has the weak PO list and the action log on the head of department page, the email is missing. #51 and #55 were not started. #96 still has no real optical reader export. All four move to Sprint 7.
+
+`main` tagged `sprint-6` when this lands.
+
+## Sprint 7 (2026-12-10 to 2026-12-17): Closing the loop, exports and the user test
+
+| # | Issue | Assignee | Points |
+|---|---|---|---|
+| [#19](https://github.com/rmz-oz/aculator/issues/19) | Weak PO alerts and improvement log | sarginyaren | 5 |
+| [#51](https://github.com/rmz-oz/aculator/issues/51) | Elective suggestions | sarginyaren | 5 |
+| [#55](https://github.com/rmz-oz/aculator/issues/55) | User test with five people | ranayilmazz | 3 |
+| [#36](https://github.com/rmz-oz/aculator/issues/36) | Report export for the department | ranayilmazz | 5 |
+| [#20](https://github.com/rmz-oz/aculator/issues/20) | Average and threshold methods side by side | ranayilmazz | 3 |
+| [#96](https://github.com/rmz-oz/aculator/issues/96) | Optical reader export through the CSV import | esinsarialtin | 2 |
+| [#56](https://github.com/rmz-oz/aculator/issues/56) | How aculator works page | rmz-oz | 5 |
+| [#57](https://github.com/rmz-oz/aculator/issues/57) | Report template in Typst | rmz-oz | 2 |
+
+### Planning (2026-12-10)
+
+- Goal: the head gets an email when a PO falls under target and can download the PO results as PDF and Excel (#19, #36); a student sees which electives feed a weak PO (#51); five people try the app before the reports are written (#55).
+- 30 points, near the average of 27: 15 already planned and 15 carried over (#19, #51, #55, #96). #57 was done in Sprint 6.
+- Final reports and the demo rehearsal stay in Sprint 8 (#37, #38, #39).
+
