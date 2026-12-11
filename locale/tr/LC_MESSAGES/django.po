@@ -1507,3 +1507,183 @@ msgstr "Bütünleme notu yerine geçti"
 
 msgid "replaced by the makeup"
 msgstr "bütünleme notu yerine geçti"
+
+msgid "How it works"
+msgstr "Nasıl çalışır"
+
+msgid "How aculator works"
+msgstr "aculator nasıl çalışır"
+
+msgid "From two grades to a program outcome."
+msgstr "İki nottan bir program çıktısına."
+
+msgid ""
+"Elif is the student in the project guidelines' example. Follow her two "
+"grades through her learning outcomes (LO) to the program outcomes (PO) on "
+"her profile. Every number on this page is computed by the same code that "
+"scores every student."
+msgstr ""
+"Elif, proje kılavuzundaki örneğin öğrencisi. İki notunu öğrenme "
+"çıktılarından (LO) geçirip profilindeki program çıktılarına (PO) kadar "
+"izleyin. Bu sayfadaki her sayıyı, her öğrencinin puanını hesaplayan kodun "
+"kendisi hesaplıyor."
+
+msgid "Midterm"
+msgstr "Ara sınav"
+
+msgid "Project"
+msgstr "Proje"
+
+#, python-format
+msgid "%(value)s to PO1"
+msgstr "PO1'e %(value)s"
+
+msgid ""
+"Grades, learning outcomes, program outcomes. A thicker line carries more "
+"weight."
+msgstr ""
+"Notlar, öğrenme çıktıları, program çıktıları. Kalın çizgi daha çok ağırlık "
+"taşır."
+
+msgid "Two grades"
+msgstr "İki not"
+
+#, python-format
+msgid ""
+"Elif scores %(midterm)s on the midterm and %(project)s on the project, both "
+"out of 100. Her instructor imports them from a CSV file, an Excel paste or "
+"ALMS. Each grade becomes a percentage of its maximum."
+msgstr ""
+"Elif ara sınavdan %(midterm)s, projeden %(project)s alıyor; ikisi de 100 "
+"üzerinden. Öğretim üyesi notları CSV dosyasından içe aktarır, Excel'den "
+"yapıştırır ya da ALMS'den çeker. Her not, alınabilecek en yüksek puanın "
+"yüzdesine çevrilir."
+
+msgid "Learning outcome 1"
+msgstr "Öğrenme çıktısı 1"
+
+msgid "Learning outcome 2"
+msgstr "Öğrenme çıktısı 2"
+
+#, python-format
+msgid ""
+"The instructor decides how much each assessment measures each learning "
+"outcome. For LO1 the midterm weighs %(a)s and the project %(b)s."
+msgstr ""
+"Her değerlendirmenin her öğrenme çıktısını ne kadar ölçtüğüne öğretim üyesi "
+"karar verir. LO1'de ara sınavın ağırlığı %(a)s, projeninki %(b)s."
+
+#, python-format
+msgid ""
+"LO2 leans on the project: %(a)s for the midterm, %(b)s for the project. "
+"Dividing by the total weight keeps the score out of 100."
+msgstr ""
+"LO2 daha çok projeye dayanır: ara sınav %(a)s, proje %(b)s. Toplam ağırlığa "
+"bölmek puanı 100 üzerinden tutar."
+
+#, python-format
+msgid "On screen this is %(shown)s; underneath, aculator keeps every digit."
+msgstr ""
+"Ekranda %(shown)s görünür; arka planda aculator bütün basamakları saklar."
+
+msgid "Program outcome 1"
+msgstr "Program çıktısı 1"
+
+msgid "Program outcome 2"
+msgstr "Program çıktısı 2"
+
+#, python-format
+msgid ""
+"Each learning outcome supports the department's program outcomes at a level "
+"from 1 to 5, and the level works as a weight. LO1 supports PO1 at level "
+"%(a)s, LO2 at level %(b)s."
+msgstr ""
+"Her öğrenme çıktısı bölümün program çıktılarını 1 ile 5 arasında bir düzeyde"
+" destekler; düzey, ağırlık gibi çalışır. LO1, PO1'i %(a)s. düzeyde, LO2 ise "
+"%(b)s. düzeyde destekler."
+
+#, python-format
+msgid ""
+"Rounding LO2 down to %(lo2)s first, as the project brief does, gives "
+"%(po1)s. aculator keeps every digit and gets %(right)s, as the guidelines "
+"do."
+msgstr ""
+"Proje tanımındaki gibi LO2 önce aşağı yuvarlanırsa (%(lo2)s) sonuç %(po1)s "
+"çıkar. aculator bütün basamakları saklar ve kılavuzdaki gibi %(right)s "
+"bulur."
+
+#, python-format
+msgid ""
+"Only LO2 supports PO2, so PO2 is LO2: %(po2)s. The midterm still reaches it,"
+" through LO2."
+msgstr ""
+"PO2'yi yalnız LO2 destekler, bu yüzden PO2, LO2'ye eşittir: %(po2)s. Ara "
+"sınav da ona LO2 üzerinden ulaşır."
+
+msgid "Back to the grades"
+msgstr "Notlara dönüş"
+
+msgid ""
+"Every step is a weighted mean. So a program outcome splits exactly into what"
+" each grade gave it, and selecting a score on a profile shows this split."
+msgstr ""
+"Her adım bir ağırlıklı ortalamadır. Bu yüzden bir program çıktısı, her notun"
+" ona kattığı paylara tam olarak ayrılır. Profilde bir puanı seçtiğinizde bu "
+"dağılım görünür."
+
+msgid "Every course she takes"
+msgstr "Aldığı tüm dersler"
+
+msgid ""
+"A program outcome collects evidence from every course that supports it, each"
+" counted by its ECTS."
+msgstr ""
+"Bir program çıktısı, onu destekleyen her dersten kanıt toplar ve her ders "
+"AKTS'si kadar sayılır."
+
+#, python-format
+msgid ""
+"For example: Elif's course has %(ects)s ECTS and gives her PO1 %(po1)s. A "
+"second course of %(second_ects)s ECTS gives her %(second)s. Her PO1 becomes "
+"%(both)s."
+msgstr ""
+"Örneğin Elif'in dersi %(ects)s AKTS ve PO1'de %(po1)s veriyor. "
+"%(second_ects)s AKTS'lik ikinci bir ders %(second)s veriyor. PO1'i %(both)s "
+"olur."
+
+#, python-format
+msgid ""
+"The department splits each program outcome into components. The outcome is "
+"met when every component reaches %(target)s."
+msgstr ""
+"Bölüm her program çıktısını bileşenlere ayırır. Çıktı, her bileşeni "
+"%(target)s puana ulaştığında karşılanmış sayılır."
+
+msgid "What Elif sees"
+msgstr "Elif ne görür"
+
+msgid ""
+"Her profile: one number per program outcome, red when a component is below "
+"the target. The real profile also compares each score with the department "
+"mean once enough students have one."
+msgstr ""
+"Profili: her program çıktısı için bir sayı, bir bileşen hedefin altındaysa "
+"kırmızı. Gerçek profil, yeterince öğrencinin puanı olduğunda her puanı bölüm"
+" ortalamasıyla da karşılaştırır."
+
+#, python-format
+msgid "target %(target)s, met"
+msgstr "hedef %(target)s, karşılandı"
+
+#, python-format
+msgid "target %(target)s, not met"
+msgstr "hedef %(target)s, karşılanmadı"
+
+msgid "Open your outcomes"
+msgstr "Çıktılarınızı açın"
+
+msgid "Open your courses"
+msgstr "Derslerinizi açın"
+
+msgid "Sign in to see your own"
+msgstr "Kendi puanlarınızı görmek için giriş yapın"

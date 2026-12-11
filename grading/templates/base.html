@@ -16,6 +16,7 @@
   {% if user.is_authenticated %}
   <nav class="nav" aria-label="{% trans "Main" %}">
     <a href="{% url 'home' %}"{% if nav == 'home' %} aria-current="page"{% endif %}>{% if role == 'Student' %}{% trans "My outcomes" %}{% else %}{% trans "Courses" %}{% endif %}</a>
+    <a href="{% url 'how_it_works' %}"{% if nav == 'how' %} aria-current="page"{% endif %}>{% trans "How it works" %}</a>
     <button class="palette-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">{% trans "Search" %}</button>
   </nav>
   <div class="who">
@@ -25,6 +26,9 @@
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="action quiet" type="submit">{% trans "Sign out" %}</button></form>
   </div>
   {% else %}
+  <nav class="nav" aria-label="{% trans "Main" %}">
+    <a href="{% url 'how_it_works' %}"{% if nav == 'how' %} aria-current="page"{% endif %}>{% trans "How it works" %}</a>
+  </nav>
   <div class="who">
     {% include "grading/language_switch.html" %}
   </div>

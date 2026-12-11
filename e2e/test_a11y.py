@@ -173,6 +173,36 @@ class AccessibilityTests(StaticLiveServerTestCase):
         self.page.get_by_role("link", name="report", exact=False).first.click()
         self.check("course report, head")
 
+    def test_how_it_works_walkthrough(self):
+        # #56: open without signing in; scrolling lights the step's numbers.
+        self.page.goto(self.live_server_url + reverse("how_it_works"))
+        expect(self.page.get_by_role("heading", level=1)).to_have_text("From two grades to a program outcome.")
+        po1 = self.page.locator('.how-nodes .value[data-from="po1"]')
+        expect(po1).to_have_class("value hidden")
+        self.check("how it works, first step")
+
+        self.page.locator('.how-step[data-step="po1"]').scroll_into_view_if_needed()
+        self.page.evaluate("""() => {
+            const r = document.querySelector('.how-step[data-step="po1"]').getBoundingClientRect();
+            window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
+        }""")
+        expect(self.page.locator('.how-step[data-step="po1"]')).to_have_class("how-step is-active")
+        expect(po1).to_have_class("value on")
+        # PO2 is not reached yet; LO2 is, but it is not this step's.
+        expect(self.page.locator('.how-nodes .value[data-from="po2"]')).to_have_class("value hidden")
+        expect(self.page.locator('.how-nodes .value[data-from="lo2"]')).to_have_class("value")
+        self.check("how it works, PO1 step")
+
+        # A jump (Home, a scrollbar drag) skips the steps in between; the figure follows.
+        self.page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        expect(self.page.locator('.how-step[data-step="courses"]')).to_have_class("how-step is-active")
+        self.page.evaluate("window.scrollTo(0, 0)")
+        expect(self.page.locator('.how-step[data-step="grades"]')).to_have_class("how-step is-active")
+        expect(po1).to_have_class("value hidden")
+
+        self.page.get_by_role("link", name="Sign in to see your own").click()
+        expect(self.page.get_by_role("button", name="Sign in")).to_be_visible()
+
     def test_masthead_items_stay_on_one_line(self):
         # The Search button made "Head of department" and "Sign out" break (#53).
         if self.viewport[0] < 761:

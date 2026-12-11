@@ -42,6 +42,7 @@ urlpatterns = [
     path("healthz/", healthz),
     path("i18n/", include("django.conf.urls.i18n")),
     path("", grading_views.home, name="home"),
+    path("how/", grading_views.how_it_works, name="how_it_works"),
     path("accounts/login/", auth_views.LoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("demo/<slug:role>/", grading_views.demo_switch, name="demo_switch"),

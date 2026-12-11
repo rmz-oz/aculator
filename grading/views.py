@@ -47,6 +47,7 @@ from .grade_import import (
     validate_pasted_grades,
     validate_score,
 )
+from .how_it_works import elif_example
 from .models import (
     Assessment,
     AssessmentLOWeight,
@@ -94,6 +95,16 @@ def _natural(text):
 def _po_sort_key(code):
     digits = "".join(ch for ch in code if ch.isdigit())
     return int(digits) if digits else 0
+
+
+def how_it_works(request):
+    """The Elif example as a scrolling walkthrough (#56). Open without signing in:
+    it opens the final demo and the sign-in page links to it."""
+    return render(request, "grading/how_it_works.html", {
+        "nav": "how",
+        "example": elif_example(settings.PO_TARGET),
+        "target": settings.PO_TARGET,
+    })
 
 
 @login_required

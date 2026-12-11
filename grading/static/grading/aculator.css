@@ -481,6 +481,64 @@ input[type="password"]:focus { outline: 2px solid var(--blue); outline-offset: 0
   .slope-narrow { display: block; }
 }
 
+/* How aculator works (#56): the steps scroll, the figure stays. */
+.how {
+  margin-top: 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 0 64px;
+}
+.how-figure {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  align-self: start;
+}
+.scrolly .how-figure { position: sticky; top: 18vh; }
+.how-figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+.how-figure figcaption { margin-top: 12px; font-size: 15px; }
+.how-edges path { fill: none; stroke: var(--blue); stroke-linecap: round; opacity: 0.35; }
+.how-nodes text { fill: var(--ink); font-family: "Schibsted Grotesk", system-ui, sans-serif; }
+.how-nodes .label { fill: var(--muted); font-size: 17px; }
+.how-nodes .value { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; }
+.how-nodes .part { fill: var(--muted); font-size: 15px; }
+.how-weights text { fill: var(--muted); font-size: 14px; font-family: "Schibsted Grotesk", system-ui, sans-serif; }
+.how-steps { grid-column: 1; grid-row: 1; list-style: none; margin: 0; padding: 0; }
+.how-step { padding: 8vh 0; }
+.how-step h2 { margin: 0 0 12px; }
+.how-step p { margin: 0 0 12px; }
+.how-profile-title { margin-top: 120px; }
+.how-next { margin-top: 56px; font-size: 18px; }
+
+/* With the script: one step at a time. Without it, everything is shown. */
+.scrolly .how-step { min-height: 62vh; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+.scrolly .how-step:last-child { min-height: 60vh; }
+.scrolly .how-step:not(.is-active) { color: var(--muted); }
+.scrolly .how-step:not(.is-active) .po { color: inherit; }
+.scrolly .how-edges path { stroke: var(--faint); opacity: 0.3; transition: stroke 0.3s, opacity 0.3s; }
+.scrolly .how-edges path.on { stroke: var(--blue); opacity: 1; }
+.scrolly .how-nodes .value, .scrolly .how-nodes .part { transition: fill 0.3s, opacity 0.3s; }
+.scrolly .how-nodes .on { fill: var(--blue); }
+.scrolly .how-nodes .hidden, .scrolly .how-weights .hidden { opacity: 0; }
+.scrolly .how-weights .on { fill: var(--blue); }
+@media (prefers-reduced-motion: reduce) {
+  .scrolly .how-edges path, .scrolly .how-nodes .value, .scrolly .how-nodes .part { transition: none; }
+}
+
+@media (max-width: 760px) {
+  /* The figure sits on top of the screen and the steps pass under it. */
+  .how { display: block; margin-top: 48px; }
+  .scrolly .how-figure { top: 0; z-index: 1; background: #FFFFFF; padding: 12px 0 8px; }
+  .how-figure figcaption { display: none; }
+  .how-nodes .value { font-size: 40px; }
+  .how-nodes .label { font-size: 20px; }
+  .how-nodes .part, .how-weights text { font-size: 24px; }
+  .scrolly .how-step { min-height: 42vh; justify-content: flex-start; padding-top: 2vh; }
+  /* "My outcomes" and "How it works" move down whole instead of breaking at 320px. */
+  .nav { flex-wrap: wrap; row-gap: 8px; }
+  .nav > * { white-space: nowrap; }
+}
+
 /* Windows high contrast drops backgrounds and turns the transparent border black. */
 @media (forced-colors: active) {
   .table-wrap { border-left-color: Canvas; }

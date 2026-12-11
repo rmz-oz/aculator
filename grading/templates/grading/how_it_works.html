@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "How aculator works" %}{% endblock %}
+{% block content %}
+{% with e=example %}
+<p class="eyebrow">{% trans "How aculator works" %}</p>
+<h1>{% trans "From two grades to a program outcome." %}</h1>
+<p class="lede">{% trans "Elif is the student in the project guidelines' example. Follow her two grades through her learning outcomes (LO) to the program outcomes (PO) on her profile. Every number on this page is computed by the same code that scores every student." %}</p>
+
+<div class="how" data-steps="grades lo1 lo2 po1 po2 back courses">
+  {# Decorative: every number in the figure is also in the steps' text. #}
+  <figure class="how-figure" aria-hidden="true">
+    <svg viewBox="0 0 560 360" role="presentation" focusable="false">
+      <g class="how-edges">
+        <path data-on="lo1 back" stroke-width="{% widthratio e.w.midterm_LO1 1 10 %}" d="M150 118 C195 118 195 118 240 118"/>
+        <path data-on="lo1 back" stroke-width="{% widthratio e.w.project_LO1 1 10 %}" d="M150 278 C195 278 195 118 240 118"/>
+        <path data-on="lo2 back" stroke-width="{% widthratio e.w.midterm_LO2 1 10 %}" d="M150 118 C195 118 195 278 240 278"/>
+        <path data-on="lo2 back" stroke-width="{% widthratio e.w.project_LO2 1 10 %}" d="M150 278 C195 278 195 278 240 278"/>
+        <path data-on="po1 back courses" stroke-width="{% widthratio e.level.LO1_PO1 1 3 %}" d="M360 118 C405 118 405 118 450 118"/>
+        <path data-on="po1 back courses" stroke-width="{% widthratio e.level.LO2_PO1 1 3 %}" d="M360 278 C405 278 405 118 450 118"/>
+        <path data-on="po2" stroke-width="{% widthratio e.level.LO2_PO2 1 3 %}" d="M360 278 C405 278 405 278 450 278"/>
+      </g>
+      <g class="how-weights">
+        <text data-from="lo1" data-on="lo1" x="172" y="104">{{ e.w.midterm_LO1|floatformat:1 }}</text>
+        <text data-from="lo1" data-on="lo1" x="226" y="160">{{ e.w.project_LO1|floatformat:1 }}</text>
+        <text data-from="lo2" data-on="lo2" x="226" y="246">{{ e.w.midterm_LO2|floatformat:1 }}</text>
+        <text data-from="lo2" data-on="lo2" x="172" y="306">{{ e.w.project_LO2|floatformat:1 }}</text>
+        <text data-from="po1" data-on="po1" x="392" y="104">×{{ e.level.LO1_PO1 }}</text>
+        <text data-from="po1" data-on="po1" x="430" y="160">×{{ e.level.LO2_PO1 }}</text>
+        <text data-from="po2" data-on="po2" x="392" y="306">×{{ e.level.LO2_PO2 }}</text>
+      </g>
+      <g class="how-nodes">
+        <text class="label" x="0" y="92">{% trans "Midterm" %}</text>
+        <text class="value" data-on="grades" x="0" y="132">{{ e.midterm|floatformat }}</text>
+        <text class="part" data-from="back" data-on="back" x="0" y="162">{% blocktrans with value=e.midterm_to_po1|floatformat:1 %}{{ value }} to PO1{% endblocktrans %}</text>
+        <text class="label" x="0" y="252">{% trans "Project" %}</text>
+        <text class="value" data-on="grades" x="0" y="292">{{ e.project|floatformat }}</text>
+        <text class="part" data-from="back" data-on="back" x="0" y="322">{% blocktrans with value=e.project_to_po1|floatformat:1 %}{{ value }} to PO1{% endblocktrans %}</text>
+
+        <text class="label" x="256" y="92">LO1</text>
+        <text class="value" data-from="lo1" data-on="lo1" x="256" y="132">{{ e.lo1|floatformat:1 }}</text>
+        <text class="label" x="256" y="252">LO2</text>
+        <text class="value" data-from="lo2" data-on="lo2" x="256" y="292">{{ e.lo2|floatformat:1 }}</text>
+
+        <text class="label" x="462" y="92">PO1</text>
+        <text class="value" data-from="po1" data-on="po1 back courses" x="462" y="132">{{ e.po1|floatformat:1 }}</text>
+        <text class="label" x="462" y="252">PO2</text>
+        <text class="value" data-from="po2" data-on="po2" x="462" y="292">{{ e.po2|floatformat:1 }}</text>
+      </g>
+    </svg>
+    <figcaption class="muted">{% trans "Grades, learning outcomes, program outcomes. A thicker line carries more weight." %}</figcaption>
+  </figure>
+
+  <ol class="how-steps">
+    <li class="how-step" data-step="grades">
+      <h2>{% trans "Two grades" %}</h2>
+      <p>{% blocktrans with midterm=e.midterm|floatformat project=e.project|floatformat %}Elif scores {{ midterm }} on the midterm and {{ project }} on the project, both out of 100. Her instructor imports them from a CSV file, an Excel paste or ALMS. Each grade becomes a percentage of its maximum.{% endblocktrans %}</p>
+    </li>
+    <li class="how-step" data-step="lo1">
+      <h2>{% trans "Learning outcome 1" %}</h2>
+      <p>{% blocktrans with a=e.w.midterm_LO1|floatformat:1 b=e.w.project_LO1|floatformat:1 %}The instructor decides how much each assessment measures each learning outcome. For LO1 the midterm weighs {{ a }} and the project {{ b }}.{% endblocktrans %}</p>
+      <p class="how-sum">LO1 = ({{ e.midterm|floatformat }} × {{ e.w.midterm_LO1|floatformat:1 }} + {{ e.project|floatformat }} × {{ e.w.project_LO1|floatformat:1 }}) ÷ {{ e.lo1_total|floatformat:1 }} = <strong class="po">{{ e.lo1|floatformat:1 }}</strong></p>
+    </li>
+    <li class="how-step" data-step="lo2">
+      <h2>{% trans "Learning outcome 2" %}</h2>
+      <p>{% blocktrans with a=e.w.midterm_LO2|floatformat:1 b=e.w.project_LO2|floatformat:1 %}LO2 leans on the project: {{ a }} for the midterm, {{ b }} for the project. Dividing by the total weight keeps the score out of 100.{% endblocktrans %}</p>
+      <p class="how-sum">LO2 = ({{ e.midterm|floatformat }} × {{ e.w.midterm_LO2|floatformat:1 }} + {{ e.project|floatformat }} × {{ e.w.project_LO2|floatformat:1 }}) ÷ {{ e.lo2_total|floatformat:1 }} = <strong class="po">{{ e.lo2|floatformat:3 }}…</strong></p>
+      <p class="muted">{% blocktrans with shown=e.lo2|floatformat:1 %}On screen this is {{ shown }}; underneath, aculator keeps every digit.{% endblocktrans %}</p>
+    </li>
+    <li class="how-step" data-step="po1">
+      <h2>{% trans "Program outcome 1" %}</h2>
+      <p>{% blocktrans with a=e.level.LO1_PO1 b=e.level.LO2_PO1 %}Each learning outcome supports the department's program outcomes at a level from 1 to 5, and the level works as a weight. LO1 supports PO1 at level {{ a }}, LO2 at level {{ b }}.{% endblocktrans %}</p>
+      <p class="how-sum">PO1 = ({{ e.lo1|floatformat:1 }} × {{ e.level.LO1_PO1 }} + {{ e.lo2|floatformat:3 }}… × {{ e.level.LO2_PO1 }}) ÷ {{ e.po1_levels }} = <strong class="po">{{ e.po1|floatformat:1 }}</strong></p>
+      <p class="muted">{% blocktrans with lo2=e.brief_lo2 po1=e.brief_po1 right=e.po1|floatformat:1 %}Rounding LO2 down to {{ lo2 }} first, as the project brief does, gives {{ po1 }}. aculator keeps every digit and gets {{ right }}, as the guidelines do.{% endblocktrans %}</p>
+    </li>
+    <li class="how-step" data-step="po2">
+      <h2>{% trans "Program outcome 2" %}</h2>
+      <p>{% blocktrans with po2=e.po2|floatformat:1 %}Only LO2 supports PO2, so PO2 is LO2: {{ po2 }}. The midterm still reaches it, through LO2.{% endblocktrans %}</p>
+    </li>
+    <li class="how-step" data-step="back">
+      <h2>{% trans "Back to the grades" %}</h2>
+      <p>{% trans "Every step is a weighted mean. So a program outcome splits exactly into what each grade gave it, and selecting a score on a profile shows this split." %}</p>
+      <p class="how-sum">PO1 {{ e.po1|floatformat:1 }} = {% trans "Midterm" %} <strong class="po">{{ e.midterm_to_po1|floatformat:1 }}</strong> + {% trans "Project" %} <strong class="po">{{ e.project_to_po1|floatformat:1 }}</strong></p>
+    </li>
+    <li class="how-step" data-step="courses">
+      <h2>{% trans "Every course she takes" %}</h2>
+      <p>{% trans "A program outcome collects evidence from every course that supports it, each counted by its ECTS." %}</p>
+      <p>{% blocktrans with ects=e.ects|floatformat po1=e.po1|floatformat:1 second_ects=e.second_ects|floatformat second=e.second_po1|floatformat:1 both=e.po1_two_courses|floatformat:1 %}For example: Elif's course has {{ ects }} ECTS and gives her PO1 {{ po1 }}. A second course of {{ second_ects }} ECTS gives her {{ second }}. Her PO1 becomes {{ both }}.{% endblocktrans %}</p>
+      <p>{% blocktrans with target=target %}The department splits each program outcome into components. The outcome is met when every component reaches {{ target }}.{% endblocktrans %}</p>
+    </li>
+  </ol>
+</div>
+
+<h2 class="how-profile-title">{% trans "What Elif sees" %}</h2>
+<p class="lede">{% trans "Her profile: one number per program outcome, red when a component is below the target. The real profile also compares each score with the department mean once enough students have one." %}</p>
+<div class="outcomes">
+  <section class="outcome" aria-label="PO1">
+    <p class="code">PO1</p>
+    <div class="outcome-main"><p class="score{% if not e.po1_met %} below-target{% endif %}">{{ e.po1|floatformat:1 }}</p></div>
+    <p class="versus">{% if e.po1_met %}{% blocktrans with target=target %}target {{ target }}, met{% endblocktrans %}{% else %}<span class="red">{% blocktrans with target=target %}target {{ target }}, not met{% endblocktrans %}</span>{% endif %}</p>
+  </section>
+  <section class="outcome" aria-label="PO2">
+    <p class="code">PO2</p>
+    <div class="outcome-main"><p class="score{% if not e.po2_met %} below-target{% endif %}">{{ e.po2|floatformat:1 }}</p></div>
+    <p class="versus">{% if e.po2_met %}{% blocktrans with target=target %}target {{ target }}, met{% endblocktrans %}{% else %}<span class="red">{% blocktrans with target=target %}target {{ target }}, not met{% endblocktrans %}</span>{% endif %}</p>
+  </section>
+</div>
+<p class="how-next">{% if user.is_authenticated %}<a href="{% url 'home' %}">{% if role == 'Student' %}{% trans "Open your outcomes" %}{% else %}{% trans "Open your courses" %}{% endif %}</a>{% else %}<a href="{% url 'login' %}">{% trans "Sign in to see your own" %}</a>{% endif %}</p>
+{% endwith %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'vendor/scrollama-3.2.0.min.js' %}"></script>
+<script src="{% static 'grading/how_it_works.js' %}"></script>
+{% endblock %}
