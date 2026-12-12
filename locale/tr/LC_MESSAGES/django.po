@@ -1687,3 +1687,20 @@ msgstr "Derslerinizi açın"
 
 msgid "Sign in to see your own"
 msgstr "Kendi puanlarınızı görmek için giriş yapın"
+
+#: grading/templates/grading/_import_files.html
+msgid "Optical reader exports"
+msgstr "Optik okuyucu çıktıları"
+
+#: grading/templates/grading/_import_files.html
+msgid ""
+"Keep only the student number (Öğrenci No) and score (Not) columns. "
+"Rename them to student_number and score. Remove all other columns and "
+"save as CSV UTF-8. Use semicolons as separators when scores contain "
+"decimal commas."
+msgstr ""
+"Yalnızca öğrenci numarası (Öğrenci No) ve puan (Not) sütunlarını "
+"bırakın. Bu sütunları student_number ve score olarak yeniden "
+"adlandırın. Diğer tüm sütunları kaldırın ve dosyayı CSV UTF-8 "
+"olarak kaydedin. Puanlarda ondalık virgül kullanılıyorsa sütunları "
+"noktalı virgülle ayırın."

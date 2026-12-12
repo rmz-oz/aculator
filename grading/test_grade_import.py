@@ -1,5 +1,7 @@
+import csv
 import re
 from decimal import Decimal
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
@@ -323,6 +325,55 @@ class GradeImportTests(TransactionTestCase):
         return self.client.post(
             self.url, {"action": "confirm", "preview_token": token, "absent_students": list(absent)}
         )
+
+    def test_optical_reader_raw_export_shows_format_help(self):
+        fixture = Path(__file__).parent / "fixtures" / "optical_reader.csv"
+
+        response = self.upload(
+            csv_file(fixture.read_bytes(), fixture.name)
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This file is tab-separated.")
+        self.assertContains(response, "name them student_number and score")
+        self.assertFalse(
+            Grade.objects.filter(assessment=self.assessment).exists()
+        )
+
+    def test_optical_reader_export_after_conversion(self):
+        fixture = Path(__file__).parent / "fixtures" / "optical_reader.csv"
+
+        output = StringIO()
+        writer = csv.writer(output, delimiter=";")
+        writer.writerow(["student_number", "score"])
+
+        with fixture.open(encoding="utf-8-sig", newline="") as source:
+            reader = csv.DictReader(source, delimiter="\t")
+            for row in reader:
+                writer.writerow([row["Öğrenci No"], row["Not"]])
+
+        converted_file = csv_file(
+            output.getvalue().encode("utf-8"),
+            "optical_reader_converted.csv",
+        )
+
+        response = self.upload(converted_file)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "3 grades saved")
+        self.assertEqual(self.grade(0).score, D("45.00"))
+        self.assertEqual(self.grade(1).score, D("35.00"))
+        self.assertEqual(self.grade(2).score, D("42.50"))
+
+    def test_optical_reader_help_is_displayed(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="optical-reader-help"')
+        self.assertContains(response, "Optical reader exports")
+        self.assertContains(response, "Öğrenci No")
+        self.assertContains(response, "student_number and score")
+        self.assertContains(response, "CSV UTF-8")
 
     def test_import_saves_and_overwrites_grades(self):
         Grade.objects.create(
