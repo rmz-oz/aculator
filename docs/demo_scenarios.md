@@ -53,7 +53,7 @@ data; after a change to the demo data, `python manage.py demo_files` writes them
 | `02_out_of_range.csv` | Final | "Score must be between 0 and 100.00" for 850 and 105. Nothing saved |
 | `03_absence_codes.csv` | Final | "Score must be a number" for G, GR, DZ and -. Absence is marked in the preview instead |
 | `04_excel_trailing_columns.csv` | Final | "The header has trailing empty columns. Delete the empty columns on the right and export the file again" |
-| `05_optical_reader.csv` | Final | "This file is tab-separated. Keep only the student number and score columns" for a `Öğrenci No`, `Not` export |
+| `05_optical_reader.csv` | Final, Preview | The optical reader list as it is: tab separated, `Öğrenci No` and `Not` read, names and the right and wrong counts skipped. "70 grades will be saved" |
 | `06_windows_1254.csv` | Final | "File is not UTF-8. Save it as CSV UTF-8" |
 | `07_xlsx_renamed.csv` | Final | "This file is an Excel workbook. Open it in Excel and use Save As" |
 | `08_decimal_comma_in_comma_file.csv` | Final | "Score 98,0 uses a decimal comma in a comma-separated CSV. Use a decimal point (98.0)" on every row |

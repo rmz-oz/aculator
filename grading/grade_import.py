@@ -3,6 +3,8 @@
 A file has a header row with the columns student_number and score, in any
 order and case. Comma separated files use a dot for decimals. Files saved by
 Excel with a Turkish locale use semicolons and a decimal comma; both work.
+Optical reader lists (#96) are read as they are: tab separated, Turkish column
+names (Öğrenci No, Not), and other columns such as the name are skipped.
 Nothing here writes to the database, the view does that in one transaction.
 """
 
@@ -20,6 +22,9 @@ from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 
 COLUMNS = {"student_number", "score"}
+# Column names an optical reader or a Turkish class list uses for the same two columns.
+NUMBER_NAMES = {"student_number", "öğrenci no", "öğrenci numarası", "ogrenci no", "ogrenci numarasi"}
+SCORE_NAMES = {"score", "not", "puan"}
 MAX_FILE_SIZE = 1024 * 1024
 CENT = Decimal("0.01")
 
@@ -90,12 +95,6 @@ def _header_error(first_line, header):
             "semicolon-separated CSV UTF-8 file."
         )
 
-    if {"öğrenci no", "not"}.issubset(header):
-        return _(
-            'The file uses Turkish column names. Rename "Öğrenci No" to student_number '
-            'and "Not" to score, and keep only those two columns.'
-        )
-
     if set(header[:len(COLUMNS)]) == COLUMNS and _has_trailing_empty_columns(header):
         return _(
             "The header has trailing empty columns. Delete the empty columns on the right "
@@ -103,6 +102,31 @@ def _header_error(first_line, header):
         )
 
     return _("The first row must be student_number,score.")
+
+def _delimiter(first_line):
+    if "\t" in first_line and ";" not in first_line and "," not in first_line:
+        return "\t"
+    return ";" if ";" in first_line and "," not in first_line else ","
+
+
+def _column_name(column):
+    # "ÖĞRENCİ NO".lower() keeps a combining dot above the i.
+    return " ".join(column.lower().replace("i\u0307", "i").split())
+
+
+def _reader_columns(header):
+    """(number, score) column positions of an optical reader list, or None.
+
+    Each of the two must be named exactly once; the other columns are skipped.
+    """
+    if COLUMNS <= set(header) or {column for column in header if column} <= COLUMNS:
+        return None  # our own layout stays strict: _header_error says what to fix
+    numbers = [i for i, column in enumerate(header) if column in NUMBER_NAMES]
+    scores = [i for i, column in enumerate(header) if column in SCORE_NAMES]
+    if len(numbers) != 1 or len(scores) != 1:
+        return None
+    return numbers[0], scores[0]
+
 
 def _unknown_student_error(number, enrollments):
     if re.fullmatch(r"[0-9]+(?:[.,][0-9]+)?[eE][+-]?[0-9]+", number):
@@ -132,14 +156,20 @@ def _parse_file(name, text, assessment, enrollments, parsed):
         return
 
     first_line = text.splitlines()[0]
-    delimiter = ";" if ";" in first_line and "," not in first_line else ","
+    delimiter = _delimiter(first_line)
     reader = csv.reader(StringIO(text), delimiter=delimiter, strict=True)
-    header = [column.strip().lower() for column in next(reader)]
-    if len(header) != len(COLUMNS) or set(header) != COLUMNS:
-        parsed.errors.append(_("%(name)s: %(error)s") % {"name": name, "error": _header_error(first_line, header)})
-        return
-    number_at = header.index("student_number")
-    score_at = header.index("score")
+    header = [_column_name(column) for column in next(reader)]
+    if len(header) == len(COLUMNS) and set(header) == COLUMNS:
+        reader_layout = False
+        number_at = header.index("student_number")
+        score_at = header.index("score")
+    else:
+        columns = _reader_columns(header)
+        if columns is None:
+            parsed.errors.append(_("%(name)s: %(error)s") % {"name": name, "error": _header_error(first_line, header)})
+            return
+        reader_layout = True
+        number_at, score_at = columns
 
     has_rows = False
     for values in reader:
@@ -147,7 +177,13 @@ def _parse_file(name, text, assessment, enrollments, parsed):
             continue
         has_rows = True
         location = _("%(name)s, line %(line)s") % {"name": name, "line": reader.line_num}
-        if len(values) != len(header):
+        if reader_layout:
+            if len(values) <= max(number_at, score_at):
+                parsed.errors.append(_("%(location)s: Expected %(n)s columns as in the header, found %(found)s.") % {
+                    "location": location, "n": len(header), "found": len(values),
+                })
+                continue
+        elif len(values) != len(header):
             if _has_trailing_empty_columns(values):
                 parsed.errors.append(
                     _("%(location)s: This row has trailing empty columns. "
@@ -185,7 +221,7 @@ def _parse_file(name, text, assessment, enrollments, parsed):
                 }
             )
             continue
-        if delimiter == ";":
+        if delimiter != ",":
             raw_score = raw_score.replace(",", ".")
         score, error = validate_score(raw_score, assessment.max_score)
         if error:

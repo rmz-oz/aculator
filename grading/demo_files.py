@@ -112,7 +112,6 @@ REFUSED = {
     ("02_out_of_range.csv",): "between 0 and",
     ("03_absence_codes.csv",): "must be a number",
     ("04_excel_trailing_columns.csv",): "trailing empty columns",
-    ("05_optical_reader.csv",): "tab-separated",
     ("06_windows_1254.csv",): "not UTF-8",
     ("07_xlsx_renamed.csv",): "Excel workbook",
     ("08_decimal_comma_in_comma_file.csv",): "decimal comma",
@@ -141,6 +140,10 @@ def problems(seed=42):
         found.append(f"01 should save all but two students: {len(good.rows)} of {len(enrollments)}, {good.errors[:2]}")
     if Grade.objects.filter(assessment=final).exists():
         found.append("The Final must have no grades yet, so the demo can import it.")
+
+    _final, _enrollments, optical = _parse("Final", "05_optical_reader.csv")
+    if optical.errors or len(optical.rows) != len(enrollments):
+        found.append(f"05 should read every student from the optical reader list: {len(optical.rows)}, {optical.errors[:2]}")
 
     for names, reason in REFUSED.items():
         errors = [str(error) for error in _parse("Final", *names)[2].errors]

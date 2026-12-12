@@ -113,14 +113,6 @@ msgstr ""
 "virgülle ayrılmış CSV UTF-8 olarak kaydedin."
 
 msgid ""
-"The file uses Turkish column names. Rename \"Öğrenci No\" to student_number "
-"and \"Not\" to score, and keep only those two columns."
-msgstr ""
-"Dosyada Türkçe sütun adları var. \"Öğrenci No\" sütununun adını "
-"student_number, \"Not\" sütununun adını score yapın ve yalnız bu iki sütunu "
-"bırakın."
-
-msgid ""
 "The header has trailing empty columns. Delete the empty columns on the right "
 "and export the file again with only student_number and score."
 msgstr ""
@@ -1689,18 +1681,17 @@ msgid "Sign in to see your own"
 msgstr "Kendi puanlarınızı görmek için giriş yapın"
 
 #: grading/templates/grading/_import_files.html
-msgid "Optical reader exports"
-msgstr "Optik okuyucu çıktıları"
+msgid "Optical reader lists"
+msgstr "Optik okuyucu listeleri"
 
 #: grading/templates/grading/_import_files.html
 msgid ""
-"Keep only the student number (Öğrenci No) and score (Not) columns. "
-"Rename them to student_number and score. Remove all other columns and "
-"save as CSV UTF-8. Use semicolons as separators when scores contain "
-"decimal commas."
+"can be uploaded as they are. The Öğrenci No and Not columns are read, the "
+"other columns are skipped."
 msgstr ""
-"Yalnızca öğrenci numarası (Öğrenci No) ve puan (Not) sütunlarını "
-"bırakın. Bu sütunları student_number ve score olarak yeniden "
-"adlandırın. Diğer tüm sütunları kaldırın ve dosyayı CSV UTF-8 "
-"olarak kaydedin. Puanlarda ondalık virgül kullanılıyorsa sütunları "
-"noktalı virgülle ayırın."
+"olduğu gibi yüklenebilir. Öğrenci No ve Not sütunları okunur, diğer "
+"sütunlar atlanır."
+
+#, python-format
+msgid "%(location)s: Expected %(n)s columns as in the header, found %(found)s."
+msgstr "%(location)s: Başlıktaki gibi %(n)s sütun bekleniyordu, %(found)s bulundu."
