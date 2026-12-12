@@ -3,9 +3,10 @@
 <form method="post" enctype="multipart/form-data" id="upload">
   {% csrf_token %}
   <div class="drop" id="drop">
-    <input id="csv_file" name="csv_file" type="file" accept=".csv,text/csv" multiple required aria-label="{% trans "CSV files" %}" aria-describedby="csv-format">
+    <input id="csv_file" name="csv_file" type="file" accept=".csv,text/csv" multiple required aria-label="{% trans "CSV files" %}" aria-describedby="csv-format optical-reader-help">
     <p class="prompt">{% blocktrans %}Drop CSV files here or <strong>choose files</strong>{% endblocktrans %}</p>
     <p class="format" id="csv-format">{% blocktrans %}A header row <span class="num">student_number,score</span>, then one row per student. Semicolons and a decimal comma also work. A student may appear only once across all files.{% endblocktrans %}</p>
+    <p class="format" id="optical-reader-help"><strong>{% trans "Optical reader lists" %}</strong> {% blocktrans %}can be uploaded as they are. The Öğrenci No and Not columns are read, the other columns are skipped.{% endblocktrans %}</p>
     <ul class="chosen" id="chosen" aria-live="polite"></ul>
   </div>
   <div class="actions">

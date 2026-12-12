@@ -214,14 +214,8 @@ class GradeImportTests(TransactionTestCase):
                 "Remove the extra separators",
             ),
             (
-                "turkish-header.csv",
-                "Öğrenci No;Not\n20230001;10\n".encode(),
-                "The file uses Turkish column names.",
-                "and keep only those two columns.",
-            ),
-            (
-                "05_optical_reader.csv",
-                (demo_files / "05_optical_reader.csv").read_bytes(),
+                "tab-unknown.csv",
+                "Numara\tSonuç\n20230001\t10\n".encode(),
                 "This file is tab-separated.",
                 "name them student_number and score",
             ),
@@ -323,6 +317,47 @@ class GradeImportTests(TransactionTestCase):
         return self.client.post(
             self.url, {"action": "confirm", "preview_token": token, "absent_students": list(absent)}
         )
+
+    def test_optical_reader_list_is_read_as_it_is(self):
+        fixture = Path(__file__).parent / "fixtures" / "optical_reader.csv"
+
+        response = self.upload(csv_file(fixture.read_bytes(), fixture.name))
+
+        self.assertContains(response, "3 grades saved")
+        self.assertEqual(self.grade(0).score, D("45.00"))
+        self.assertEqual(self.grade(1).score, D("35.00"))
+        self.assertEqual(self.grade(2).score, D("42.50"))
+
+    def test_turkish_column_names_in_other_layouts(self):
+        files = {
+            "semicolon.csv": "Öğrenci No;Not\n20230001;10,5\n".encode(),
+            "capitals.csv": "ÖĞRENCİ NO\tAD SOYAD\tPUAN\n20230002\tANONIM\t20\n".encode(),
+            "score-first.csv": "Puan,Ad Soyad,Öğrenci Numarası\n30,ANONIM,20230003\n".encode(),
+        }
+        for name, content in files.items():
+            with self.subTest(name):
+                self.assertContains(self.upload(csv_file(content, name)), "1 grade saved")
+        self.assertEqual(
+            [self.grade(i).score for i in range(3)], [D("10.50"), D("20.00"), D("30.00")]
+        )
+
+    def test_optical_reader_list_refused_when_columns_are_unclear(self):
+        cases = {
+            "two-scores.csv": ("Öğrenci No\tNot\tPuan\n20230001\t10\t12\n", "This file is tab-separated."),
+            "short-row.csv": ("Öğrenci No\tAd Soyad\tNot\n20230001\tANONIM\n", "Expected 3 columns as in the header, found 2."),
+            "extra-separators.csv": ("student_number;score;;\n20230001;10;;\n", "The header has trailing empty columns."),
+        }
+        for name, (content, message) in cases.items():
+            with self.subTest(name):
+                self.assertContains(self.upload(csv_file(content.encode(), name)), message)
+        self.assertFalse(Grade.objects.filter(assessment=self.assessment).exists())
+
+    def test_optical_reader_help_is_displayed(self):
+        response = self.client.get(self.url)
+
+        self.assertContains(response, 'id="optical-reader-help"')
+        self.assertContains(response, "Optical reader lists")
+        self.assertContains(response, "The Öğrenci No and Not columns are read")
 
     def test_import_saves_and_overwrites_grades(self):
         Grade.objects.create(
