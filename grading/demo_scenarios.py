@@ -294,7 +294,7 @@ class _Scenarios:
 
     def small_elective(self):
         code, name, ects = ELECTIVE
-        course = Course.objects.create(code=code, name=name, ects=ects)
+        course = Course.objects.create(code=code, name=name, ects=ects, is_elective=True)
         term = Term.objects.get(year=2025, season="spring")
         offering = CourseOffering.objects.create(course=course, term=term)
         offering.instructors.add(self.people["zeynep.arslan"])

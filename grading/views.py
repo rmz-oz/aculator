@@ -37,6 +37,7 @@ from .alms_import import assessment_snapshot, build_preview
 from .bologna import CatalogueError
 from .demo import demo_user
 from .department import overview as department_overview
+from .electives import elective_suggestions
 from .explain import explain_all, explain_po
 from .grade_history import grade_change_actor
 from .grade_import import (
@@ -385,6 +386,8 @@ def student_profile(request, student_id):
         "rows": rows,
         "moved": moved,
         "retakes": _retakes(student, enrollments),
+        "elective_suggestions": elective_suggestions(student, rows)
+        if own_profile or role_of(request.user) == HEAD else [],
         "target": display(target, "1"),
         "own_profile": own_profile,
         "all_courses": own_profile or role_of(request.user) == HEAD,

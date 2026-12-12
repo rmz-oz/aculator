@@ -71,6 +71,27 @@
 <p class="empty">{% if retakes %}{% trans "No attempt shown here counts in the scores." %}{% else %}{% trans "No graded work yet, so there is nothing to show." %}{% endif %}</p>
 {% endif %}
 
+{% if elective_suggestions %}
+<h2>{% trans "Elective course suggestions" %}</h2>
+<p class="muted">{% trans "Ranked by the sum of mapped contribution levels to below-target components, using the latest recorded offering. These are not predicted grades or a guarantee of availability." %}</p>
+{% for group in elective_suggestions %}
+<section aria-label="{{ group.code }}">
+  <h3>{{ group.code }}</h3>
+  {% for suggestion in group.courses %}
+  <h4>{{ suggestion.course.code }} – {{ suggestion.course.name }}</h4>
+  <p>{% trans "Contribution level total" %}: {{ suggestion.strength }} · {{ suggestion.term }}</p>
+  <ul>
+    {% for reason in suggestion.reasons %}
+    <li>{{ reason.lo }}{% if reason.description %}: {{ reason.description }}{% endif %} → {{ reason.component }} ({% trans "level" %} {{ reason.weight }}/5)</li>
+    {% endfor %}
+  </ul>
+  {% empty %}
+  <p class="muted">{% trans "No mapped elective found for these components." %}</p>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endif %}
+
 {% if retakes %}
 <h2 id="retakes-title">{% trans "Repeated courses" %}</h2>
 <p class="muted">{% trans "A course taken more than once counts once in these scores: its latest attempt with grades, as the regulation counts the last grade." %}</p>
