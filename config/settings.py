@@ -64,6 +64,7 @@ PO_TARGET = os.environ.get('PO_TARGET', '70')
 # default: the profile already says it in one line. SITE_URL, when set, puts
 # a link to the profile in the email.
 SCORE_CHANGE_EMAIL = os.environ.get('SCORE_CHANGE_EMAIL', '0') == '1'
+WEAK_PO_EMAIL = os.environ.get('WEAK_PO_EMAIL', '0') == '1'
 SITE_URL = os.environ.get('SITE_URL', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or 'aculator@localhost'
 EMAIL_HOST = os.environ.get('EMAIL_HOST') or 'localhost'
