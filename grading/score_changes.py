@@ -193,13 +193,18 @@ def send(before, after, using="default", offerings=()):
         logger.error("score change email: %d sent, %d failed", sent, failed)
 
 
-def send_after_response(before, after, using="default", offerings=()):
-    """Inside a request, queue the emails for after its response; anywhere else, send now."""
+def after_response(func, *args):
+    """Inside a request, run `func(*args)` once its response has gone out; anywhere else, now."""
     queue = _queued.get()
     if queue is None:
-        send(before, after, using, offerings)
+        func(*args)
     else:
-        queue.append((before, after, using, offerings))
+        queue.append((func, args))
+
+
+def send_after_response(before, after, using="default", offerings=()):
+    """Inside a request, queue the emails for after its response; anywhere else, send now."""
+    after_response(send, before, after, using, offerings)
 
 
 class SendAfterResponseMiddleware:
@@ -217,8 +222,8 @@ class SendAfterResponseMiddleware:
 def _send_queued(**kwargs):
     queue = _queued.get()
     _queued.set(None)
-    for job in queue or ():
-        send(*job)
+    for func, args in queue or ():
+        func(*args)
 
 
 request_finished.connect(_send_queued, dispatch_uid="grading.score_changes.send_queued")

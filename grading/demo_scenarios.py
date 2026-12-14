@@ -69,6 +69,11 @@ def applied():
     return Course.objects.filter(code=ELECTIVE[0]).exists()
 
 
+def mark_elective():
+    """Databases loaded before courses had is_elective keep the demo elective one (#51)."""
+    return Course.objects.filter(code=ELECTIVE[0], is_elective=False).update(is_elective=True)
+
+
 def apply(seed=42):
     """Add every scenario. Returns [(scenario, where)], or [] if already applied."""
     if applied():

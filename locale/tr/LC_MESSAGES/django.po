@@ -1718,6 +1718,16 @@ msgstr "Toplam katkı düzeyi"
 msgid "level"
 msgstr "düzey"
 
-#: grading/templates/grading/student_profile.html:89
-msgid "No mapped elective found for these components."
-msgstr "Bu bileşenlerle eşleştirilmiş seçmeli ders bulunamadı."
+#: grading/weak_po.py
+#, python-format
+msgid "%(code)s is below target"
+msgstr "%(code)s hedefin altında"
+
+#: grading/weak_po.py
+#, python-format
+msgid ""
+"The department score of %(code)s fell from %(old)s to %(new)s; the target "
+"is %(target)s."
+msgstr ""
+"%(code)s bölüm puanı %(old)s puandan %(new)s puana düştü; hedef "
+"%(target)s."

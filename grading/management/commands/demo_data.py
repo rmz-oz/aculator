@@ -23,6 +23,8 @@ class Command(BaseCommand):
         parser.add_argument("--clean", action="store_true", help="Fake data without the scenarios.")
 
     def handle(self, *args, **options):
+        if demo_scenarios.mark_elective():
+            self.stdout.write(f"{demo_scenarios.ELECTIVE[0]} marked as an elective.")
         if options["if_empty"] and Grade.objects.exists():
             self.stdout.write("Grades exist, fake data not loaded.")
         elif demo_scenarios.applied():

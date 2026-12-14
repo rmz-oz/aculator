@@ -8,6 +8,8 @@ from .services import attempt_order
 def elective_suggestions(student, rows, limit=3):
     """Return suggestions for evidenced, below-target components only.
 
+    A PO with no mapped elective is left out: there is nothing to suggest.
+
     Rank by total mapped contribution levels, not predicted grades. Each
     course uses one offering, and already enrolled courses are excluded.
     """
@@ -46,5 +48,6 @@ def elective_suggestions(student, rows, limit=3):
                 'reasons': sorted(reasons, key=lambda r: (r['component'], r['lo'])),
             })
         courses.sort(key=lambda item: (-item['strength'], item['course'].code))
-        result.append({'code': po, 'courses': courses[:limit]})
+        if courses:
+            result.append({'code': po, 'courses': courses[:limit]})
     return result
