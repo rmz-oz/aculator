@@ -4,7 +4,7 @@ from django.conf import settings
 from django.db import connections, transaction
 from django.db.models.signals import post_delete, post_init, post_save
 
-from grading import score_changes
+from grading import score_changes, weak_po
 from grading.materialized_views import refresh_materialized_views, refresh_scores
 from grading.models import (
     Assessment,
@@ -77,7 +77,15 @@ def _queue(changes, using):
 
 def apply_changes(changes, using):
     if changes.everything:
-        refresh_materialized_views(using=using)
+        if not settings.WEAK_PO_EMAIL:
+            refresh_materialized_views(using=using)
+            return
+        with transaction.atomic(using=using), connections[using].cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [SCORE_EMAIL_LOCK])
+            before = weak_po.snapshot(using)
+            refresh_materialized_views(using=using)
+            after = weak_po.snapshot(using)
+        weak_po.send(before, after, using)
         return
     offerings = set(changes.offerings)
     with connections[using].cursor() as cursor:
@@ -89,23 +97,29 @@ def apply_changes(changes, using):
                 offerings.update(row[0] for row in cursor.fetchall())
     if not (offerings or changes.students):
         return
-    if not settings.SCORE_CHANGE_EMAIL:
+    if not (settings.SCORE_CHANGE_EMAIL or settings.WEAK_PO_EMAIL):
         refresh_scores(offerings, changes.students, using=using)
         return
     # With SCORE_CHANGE_EMAIL on, the students' shown scores before and after
     # the refresh say whom to email about which PO (#52). One lock around the
     # three steps: two commits at once would otherwise both read the old
     # scores and send the same email twice.
-    students = score_changes.students_of(offerings, using) | set(changes.students)
+    students = (score_changes.students_of(offerings, using) | set(changes.students)
+                if settings.SCORE_CHANGE_EMAIL else set())
     with transaction.atomic(using=using), connections[using].cursor() as cursor:
         cursor.execute("SELECT pg_advisory_xact_lock(%s)", [SCORE_EMAIL_LOCK])
+        department_before = weak_po.snapshot(using) if settings.WEAK_PO_EMAIL else {}
         before = score_changes.shown_scores(students, using)
         refresh_scores(offerings, changes.students, using=using)
         after = score_changes.shown_scores(students, using)
+        department_after = weak_po.snapshot(using) if settings.WEAK_PO_EMAIL else {}
     # Sent after the lock is released and, inside a request, after its
     # response: the scores are already refreshed, so a failed email is logged
     # as such and not as a failed refresh.
-    score_changes.send_after_response(before, after, using, offerings)
+    if settings.SCORE_CHANGE_EMAIL:
+        score_changes.send_after_response(before, after, using, offerings)
+    if settings.WEAK_PO_EMAIL:
+        weak_po.send(department_before, department_after, using)
 
 
 def record(instance, using, old=None):
