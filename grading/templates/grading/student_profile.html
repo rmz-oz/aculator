@@ -85,8 +85,6 @@
     <li>{{ reason.lo }}{% if reason.description %}: {{ reason.description }}{% endif %} → {{ reason.component }} ({% trans "level" %} {{ reason.weight }}/5)</li>
     {% endfor %}
   </ul>
-  {% empty %}
-  <p class="muted">{% trans "No mapped elective found for these components." %}</p>
   {% endfor %}
 </section>
 {% endfor %}

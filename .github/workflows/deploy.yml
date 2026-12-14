@@ -19,15 +19,25 @@ jobs:
       IMAGE: ghcr.io/rmz-oz/aculator
       SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
+      # Two merges close together run CI side by side; the older one can finish
+      # last. Only the tip of main ships, or it would replace the newer version.
+      - name: Ship only the tip of main
+        id: tip
+        run: |
+          tip=$(git ls-remote "https://github.com/${{ github.repository }}" refs/heads/main | cut -f1)
+          if [ "$tip" = "$SHA" ]; then echo "ship=1" >> "$GITHUB_OUTPUT"; else echo "main is at $tip, not shipping $SHA"; fi
       - uses: actions/checkout@v7
+        if: steps.tip.outputs.ship == '1'
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
       - uses: docker/login-action@v4
+        if: steps.tip.outputs.ship == '1'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v7
+        if: steps.tip.outputs.ship == '1'
         with:
           context: .
           push: true
@@ -36,12 +46,14 @@ jobs:
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:sha-${{ env.SHA }}
       - name: Trigger Render deploy
+        if: steps.tip.outputs.ship == '1'
         env:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
           if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK_URL not set, image pushed only"; exit 0; fi
           curl -fsS -X POST "$HOOK&imgURL=$(printf %s "$IMAGE:sha-$SHA" | jq -sRr @uri)"
       - name: Wait for the new version
+        if: steps.tip.outputs.ship == '1'
         env:
           APP_URL: ${{ vars.APP_URL }}
         run: |

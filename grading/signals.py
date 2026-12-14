@@ -85,7 +85,7 @@ def apply_changes(changes, using):
             before = weak_po.snapshot(using)
             refresh_materialized_views(using=using)
             after = weak_po.snapshot(using)
-        weak_po.send(before, after, using)
+        score_changes.after_response(weak_po.send, before, after, using)
         return
     offerings = set(changes.offerings)
     with connections[using].cursor() as cursor:
@@ -119,7 +119,7 @@ def apply_changes(changes, using):
     if settings.SCORE_CHANGE_EMAIL:
         score_changes.send_after_response(before, after, using, offerings)
     if settings.WEAK_PO_EMAIL:
-        weak_po.send(department_before, department_after, using)
+        score_changes.after_response(weak_po.send, department_before, department_after, using)
 
 
 def record(instance, using, old=None):
