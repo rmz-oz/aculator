@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Read cover sheets" %}, {{ assessment.offering.course.code }} {{ assessment.name }}{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'grade_import' assessment.pk %}">{{ assessment.offering.course.code }} {{ assessment.name }}</a>, {{ assessment.offering.term }}</p>
+<h1>{% trans "Read cover sheets with your phone" %}</h1>
+<p class="lede">{% trans "aculator prints a cover sheet for each student with a box for every question. You write the points in the boxes while grading, then show the sheets to your phone's camera: no app to install, and the photos stay on the phone. The table fills in on this computer, you correct it, take it to Excel or send the totals to the import preview." %}</p>
+{% if error %}<p class="problems" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="scan-start">
+  {% csrf_token %}
+  <label for="questions">{% blocktrans %}Points of each question, at most {{ max_questions }} questions{% endblocktrans %}</label>
+  <input id="questions" name="questions" value="{{ questions }}" inputmode="numeric" autocomplete="off" aria-describedby="questions-help">
+  <p id="questions-help" class="muted">{% blocktrans with max_score=assessment.max_score|floatformat:"-2" %}For example 15, 17, 16, 18, 17, 17. The total goes to the import out of {{ max_score }}.{% endblocktrans %}</p>
+  <button class="action large" type="submit">{% trans "Start reading" %}</button>
+</form>
+{% if recent %}
+<h2>{% trans "Earlier sessions" %}</h2>
+<ul class="scan-recent">{% for s in recent %}<li><a href="{% url 'scan_board' s.token %}">{{ s.created_at|date:"j F Y H:i" }}</a>, {{ s.sheets.count }} {% trans "sheets read" %}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

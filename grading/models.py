@@ -482,3 +482,46 @@ class POAction(models.Model):
 
     def __str__(self):
         return f"{self.program_outcome.code}: {self.text[:40]}"
+
+
+def _scan_token():
+    import secrets
+
+    return secrets.token_urlsafe(18)
+
+
+class ScanSession(models.Model):
+    """Reading cover sheets with a phone: one session per assessment and sitting.
+
+    The instructor opens it on a computer; the phone joins with the token in a
+    QR code, without signing in, until the session is a day old. Only numbers
+    and small crops of the score boxes reach the server, never the photo.
+    """
+
+    token = models.CharField(max_length=40, unique=True, default=_scan_token)
+    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="scan_sessions")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    question_max = models.JSONField()  # the most points per question, e.g. [15, 17, 16]
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.assessment} scan {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class ScanSheet(models.Model):
+    """What the phone read on one student's cover sheet, and what the instructor corrected."""
+
+    session = models.ForeignKey(ScanSession, on_delete=models.CASCADE, related_name="sheets")
+    student_number = models.CharField(max_length=150)
+    scores = models.JSONField()  # one per question: a number, or None for an empty box
+    written_total = models.IntegerField(null=True, blank=True)
+    confidence = models.JSONField()  # per question then the total, 0 to 1
+    crops = models.JSONField(default=list)  # small PNG data URLs of the boxes, same order
+    edited = models.JSONField(default=list)  # question indexes the instructor typed
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = (models.UniqueConstraint(fields=["session", "student_number"], name="one_sheet_per_student"),)
+
+    def __str__(self):
+        return f"{self.student_number}: {self.scores}"

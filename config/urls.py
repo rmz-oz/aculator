@@ -24,6 +24,7 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from grading import api as grading_api
+from grading import scan as scan_views
 from grading import views as grading_views
 
 
@@ -74,6 +75,14 @@ urlpatterns = [
         grading_views.grade_import,
         name="grade_import",
     ),
+    path("assessments/<int:assessment_id>/scan/", scan_views.scan_start, name="scan_start"),
+    path("scan/<str:token>/", scan_views.scan_board, name="scan_board"),
+    path("scan/<str:token>/sheets/", scan_views.scan_sheets, name="scan_sheets"),
+    path("scan/<str:token>/rows/", scan_views.scan_rows, name="scan_rows"),
+    path("scan/<str:token>/edit/", scan_views.scan_edit, name="scan_edit"),
+    path("scan/<str:token>/export.csv", scan_views.scan_export, name="scan_export"),
+    path("s/<str:token>/", scan_views.scan_phone, name="scan_phone"),
+    path("s/<str:token>/sheet/", scan_views.scan_sheet_post, name="scan_sheet_post"),
     path(
         "students/<int:student_id>/profile/",
         grading_views.student_profile,

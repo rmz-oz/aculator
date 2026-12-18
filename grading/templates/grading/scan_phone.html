@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Scan" %}, {{ assessment.offering.course.code }} {{ assessment.name }}{% endblock %}
+{% block content %}
+<div class="phone-scan">
+  <p class="eyebrow">{{ assessment.offering.course.code }} {{ assessment.name }}, {{ assessment.offering.term }}</p>
+  <div class="viewer">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay" aria-hidden="true"></canvas>
+  </div>
+  <p id="status" class="scan-status" role="status" aria-live="polite"></p>
+  <div class="actions">
+    <button id="start" class="action large" type="button">{% trans "Start the camera" %}</button>
+    <label class="action quiet" for="photo">{% trans "Take a photo instead" %}</label>
+    <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+  </div>
+  <ol id="done" class="scan-done" reversed></ol>
+  {% csrf_token %}
+</div>
+{{ phone|json_script:"scan-phone" }}
+<script src="{% static 'vendor/jsQR-1.4.0.js' %}" defer></script>
+<script src="{% static 'grading/digits.js' %}" defer></script>
+<script src="{% static 'grading/scan_phone.js' %}" defer></script>
+{% endblock %}

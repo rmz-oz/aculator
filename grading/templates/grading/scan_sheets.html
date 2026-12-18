@@ -1,0 +1,49 @@
+{% load i18n l10n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% trans "Cover sheets" %}, {{ assessment.offering.course.code }} {{ assessment.name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Schibsted Grotesk", system-ui, sans-serif; color: #000; background: #e9e9e9; }
+.page { width: 210mm; height: 297mm; padding: 18mm 15mm; background: #fff; margin: 8mm auto; page-break-after: always; position: relative; }
+.page:last-child { page-break-after: auto; }
+.top { display: flex; justify-content: space-between; font-size: 11pt; }
+h1 { font-size: 20pt; margin: 10mm 0 2mm; }
+.who { font-size: 14pt; margin: 0 0 3mm; }
+.hint { font-size: 9.5pt; margin: 0 0 8mm; color: #333; }
+.strip { position: relative; width: 180mm; height: 34mm; }
+.strip svg { position: absolute; top: 0; width: 30mm; height: 30mm; }
+.qr-l svg { left: 0; } .qr-r svg { left: 150mm; }
+.label { position: absolute; font-size: 8.5pt; white-space: nowrap; line-height: 5mm; }
+.box { position: absolute; border: 0.35mm solid #000; }
+.lines { margin-top: 14mm; border-top: 0.2mm solid #999; padding-top: 3mm; font-size: 9pt; color: #555; }
+.toolbar { text-align: center; padding: 6mm; font-size: 12pt; }
+.toolbar button { font: inherit; padding: 3mm 6mm; cursor: pointer; }
+@media print { body { background: #fff; } .page { margin: 0; } .toolbar { display: none; } }
+</style>
+</head>
+<body>
+<div class="toolbar"><button type="button" onclick="print()">{% trans "Print" %}</button> {% blocktrans count counter=pages|length %}{{ counter }} sheet{% plural %}{{ counter }} sheets{% endblocktrans %}</div>
+{% for p in pages %}
+<section class="page">
+  <div class="top"><span>aculator</span><span>{{ assessment.offering.course.code }} {{ assessment.offering.course.name }}, {{ assessment.offering.term }}</span></div>
+  <h1>{{ assessment.name }}</h1>
+  <p class="who">{% if p.name %}{{ p.name }}, {% endif %}{{ p.number }}</p>
+  <p class="hint">{% trans "For the grader: one digit per box, 7 as 0 7. Keep the strip flat and both codes visible when you scan." %}</p>
+  {% localize off %}<div class="strip">
+    <span class="qr-l">{{ p.qr_left|safe }}</span>
+    <span class="qr-r">{{ p.qr_right|safe }}</span>
+    {% for g in groups %}
+    <span class="label" style="left: {{ g.label.0 }}mm; top: {{ g.label.1 }}mm">{% if g.total %}{% trans "Total" %}{% else %}Q{{ g.number }} /{{ g.maximum }}{% endif %}</span>
+    {% for b in g.boxes %}<span class="box" style="left: {{ b.0 }}mm; top: {{ b.1 }}mm; width: {{ b.2 }}mm; height: {{ b.3 }}mm"></span>{% endfor %}
+    {% endfor %}
+  </div>{% endlocalize %}
+  <p class="lines">{% trans "Exam pages follow." %}</p>
+</section>
+{% endfor %}
+</body>
+</html>
