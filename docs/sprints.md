@@ -236,3 +236,32 @@ Extra work, no points: decision notes on outcome weights ([#62](https://github.c
 - 30 points, near the average of 27: 15 already planned and 15 carried over (#19, #51, #55, #96). #57 was done in Sprint 6.
 - Final reports and the demo rehearsal stay in Sprint 8 (#37, #38, #39).
 
+
+### Review (2026-12-17)
+
+- 17 of 30 planned points done. Velocity so far: 20, 34, 29, 30, 26, 21, 17. Average 25.
+- The head of department and this term's instructors get an email when a PO falls under target, after the response is sent, in both languages (#19, #138, #139).
+- A student with a PO under target sees the electives that feed it on their profile (#51, #137).
+- "How aculator works" explains the calculation with one student's numbers, no sign in needed (#56). The Typst report template builds both PDFs in CI (#57, done in Sprint 6).
+- Optical reader lists are read as the software writes them: tab or comma, Turkish headers, decimal comma (#136). #96 stays open until a real export is checked.
+- Not done: #36, #20 and #55 were not started. #96 has no real optical reader export. All four move to Sprint 8.
+
+`main` tagged `sprint-7` when this lands.
+
+## Sprint 8 (2026-12-17 to 2026-12-24): Reports, the user test and the demo
+
+| # | Issue | Assignee | Points |
+|---|---|---|---|
+| [#37](https://github.com/rmz-oz/aculator/issues/37) | CSE 321 final report | sarginyaren | 5 |
+| [#38](https://github.com/rmz-oz/aculator/issues/38) | CSE 311 final report | ranayilmazz | 5 |
+| [#39](https://github.com/rmz-oz/aculator/issues/39) | Demo rehearsal | rmz-oz | 2 |
+| [#55](https://github.com/rmz-oz/aculator/issues/55) | User test with five people | ranayilmazz | 3 |
+| [#36](https://github.com/rmz-oz/aculator/issues/36) | Report export for the department | ranayilmazz | 5 |
+| [#20](https://github.com/rmz-oz/aculator/issues/20) | Average and threshold methods side by side | ranayilmazz | 3 |
+| [#96](https://github.com/rmz-oz/aculator/issues/96) | Optical reader export through the CSV import | esinsarialtin | 2 |
+
+### Planning (2026-12-17)
+
+- Goal: both printed reports are ready on Dec 24 and the demo has been run twice on the deployed app before Dec 29 (#37, #38, #39).
+- 25 points, at the average of 25: 12 already planned and 13 carried over (#36, #20, #55, #96).
+- Report text freezes on Dec 20; after that only figures, numbers and typos change.
