@@ -14,7 +14,7 @@ from django.db import OperationalError, transaction
 from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Prefetch, Value, When
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import Resolver404, resolve, reverse
 from django.utils.formats import number_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.module_loading import import_string
@@ -1090,6 +1090,26 @@ def demo_switch(request, role):
         raise Http404
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     return redirect("home")
+
+
+def csrf_failure(request, reason=""):
+    """A form sent from a page that went stale, usually because a sign in in another tab renewed the token.
+
+    Django's own page is a bare English error. This one says what happened, and for the demo switcher it
+    shows the same button again with a fresh token, so one more click signs in.
+    """
+    role = None
+    if settings.DEMO:
+        try:
+            match = resolve(request.path_info)
+        except Resolver404:
+            match = None
+        if match is not None and match.url_name == "demo_switch":
+            role = match.kwargs.get("role")
+    back = request.META.get("HTTP_REFERER", "")
+    if not url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        back = ""
+    return render(request, "403_csrf.html", {"retry_role": role, "back": back}, status=403)
 
 
 # Learning outcomes and LO-PO levels from the Bologna catalogue (#85, #86, #87)

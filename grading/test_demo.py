@@ -102,6 +102,28 @@ class DemoSwitchTests(TestCase):
         client = self.client_class(enforce_csrf_checks=True)
         self.assertEqual(client.post(reverse("demo_switch", args=["head"])).status_code, 403)
 
+    @override_settings(DEMO=True)
+    def test_stale_page_offers_a_fresh_button(self):
+        """A tab opened before a sign in elsewhere: the old token fails, the page explains and one click works."""
+        client = self.client_class(enforce_csrf_checks=True)
+        client.get(reverse("login"))
+        stale = client.cookies["csrftoken"].value
+        client.cookies["csrftoken"] = "x" * 32
+        page = client.post(reverse("demo_switch", args=["instructor"]), {"csrfmiddlewaretoken": stale})
+        self.assertEqual(page.status_code, 403)
+        self.assertContains(page, "This page was out of date", status_code=403)
+        self.assertNotIn("_auth_user_id", client.session)
+        token = page.context["csrf_token"]
+        client.post(reverse("demo_switch", args=["instructor"]), {"csrfmiddlewaretoken": str(token)})
+        self.assertIn("_auth_user_id", client.session)
+
+    def test_stale_form_elsewhere_links_back(self):
+        client = self.client_class(enforce_csrf_checks=True)
+        page = client.post(reverse("logout"), HTTP_REFERER="http://testserver/how/")
+        self.assertContains(page, 'href="http://testserver/how/"', status_code=403)
+        page = client.post(reverse("logout"), HTTP_REFERER="https://evil.example/")
+        self.assertNotContains(page, "evil.example", status_code=403)
+
 
     @override_settings(DEMO=True)
     def test_shut_on_a_database_with_real_students(self):
