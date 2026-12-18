@@ -190,6 +190,36 @@ POAction: {
   }
 }
 
+ScanSession: {
+  shape: class
+  "token": "str(40) unique"
+  "question_max": "JSONField"
+  "created_at": "DateTimeField"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+ScanSheet: {
+  shape: class
+  "student_number": "str(150)"
+  "scores": "JSONField"
+  "written_total": "int"
+  "confidence": "JSONField"
+  "crops": "JSONField"
+  "edited": "JSONField"
+  "updated_at": "DateTimeField"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
 User: {
   shape: class
   "username": "str (django.contrib.auth)"
@@ -289,6 +319,21 @@ POAction -> ProgramOutcome: "program_outcome" {
 POAction -> User: "updated_by" {
   source-arrowhead.label: "*"
   target-arrowhead.label: "0..1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+ScanSession -> Assessment: "assessment" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+ScanSession -> User: "created_by" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+ScanSheet -> ScanSession: "session" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
   style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
 }
 CourseOffering -> User: "instructors" {

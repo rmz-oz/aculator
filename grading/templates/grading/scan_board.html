@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Reading cover sheets" %}, {{ assessment.offering.course.code }} {{ assessment.name }}{% endblock %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'grade_import' assessment.pk %}">{{ assessment.offering.course.code }} {{ assessment.name }}</a>, {{ assessment.offering.term }}</p>
+<h1>{% trans "Reading cover sheets" %}</h1>
+<div class="scan-pair">
+  <div class="scan-qr">{{ phone_qr|safe }}</div>
+  <ol class="scan-steps">
+    <li><a href="{% url 'scan_sheets' session.token %}" target="_blank" rel="noopener">{% trans "Print the cover sheets" %}</a>{% blocktrans count counter=assessment.offering.enrollments.count %}, one for {{ counter }} student{% plural %}, one for each of {{ counter }} students{% endblocktrans %}. {% trans "Write the points of each question in its two boxes, one digit per box, and the total in the last three." %}</li>
+    <li>{% trans "Point your phone's camera at this code and open the link. Allow the camera." %}</li>
+    <li>{% trans "Show the sheets one by one. The phone reads a sheet when both codes of its strip are in view, and the row appears below." %}</li>
+  </ol>
+</div>
+<p class="muted">{% blocktrans with until=expires|date:"j F H:i" %}The phone link works until {{ until }}.{% endblocktrans %} <span class="scan-link">{{ phone_url }}</span></p>
+
+<section aria-labelledby="scan-table-title">
+  <h2 id="scan-table-title">{% trans "What the phone read" %}</h2>
+  <p id="scan-summary" aria-live="polite"></p>
+  <div class="scroll"><table class="scan-table" id="scan-table">
+    <thead><tr><th>{% trans "Student" %}</th>{% for m in session.question_max %}<th>Q{{ forloop.counter }} <span class="muted">/{{ m }}</span></th>{% endfor %}<th>{% trans "Sum" %}</th><th>{% trans "Written total" %}</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="actions">
+    <a class="action" href="{% url 'scan_export' session.token %}">{% trans "Download for Excel" %}</a>
+    <form id="scan-import" method="post" action="{% url 'grade_import' assessment.pk %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="file" name="csv_file" hidden>
+      <button class="action" type="submit" name="action" value="preview">{% trans "Send the sums to the import preview" %}</button>
+    </form>
+  </div>
+  <p class="muted">{% trans "Marked cells: the model was unsure, the box was empty, or the points are over the maximum. Type over a cell to correct it." %}</p>
+</section>
+{{ board|json_script:"scan-board" }}
+<script src="{% static 'grading/scan_board.js' %}" defer></script>
+{% endblock %}

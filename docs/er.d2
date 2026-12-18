@@ -234,6 +234,41 @@ grading_programoutcome: {
   }
 }
 
+grading_scansession: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  token: varchar
+  question_max: jsonb
+  created_at: timestamptz
+  assessment_id: bigint {constraint: [foreign_key]}
+  created_by_id: integer {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+grading_scansheet: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  student_number: varchar
+  scores: jsonb
+  written_total: integer
+  confidence: jsonb
+  crops: jsonb
+  edited: jsonb
+  updated_at: timestamptz
+  session_id: bigint {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
 grading_seenscores: {
   shape: sql_table
   id: bigint {constraint: [primary_key]}
@@ -309,4 +344,7 @@ grading_lopoweight.learning_outcome_id -> grading_learningoutcome.id
 grading_poaction.program_outcome_id -> grading_programoutcome.id
 grading_poaction.updated_by_id -> auth_user.id
 grading_pocomponent.program_outcome_id -> grading_programoutcome.id
+grading_scansession.assessment_id -> grading_assessment.id
+grading_scansession.created_by_id -> auth_user.id
+grading_scansheet.session_id -> grading_scansession.id
 grading_seenscores.student_id -> auth_user.id

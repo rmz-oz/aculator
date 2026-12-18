@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: aculator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 16:01+0300\n"
+"POT-Creation-Date: 2026-12-18 12:25+0300\n"
 "PO-Revision-Date: 2026-11-28 08:48+0300\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
@@ -15,38 +15,177 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#: grading/admin.py:144 grading/templates/grading/po_detail.html:22
+#: grading/templates/grading/po_detail.html:39 grading/views.py:745
 msgid "Score"
 msgstr "Puan"
 
+#: grading/alms.py:23 grading/alms.py:26
+msgid "The ALMS course mapping is invalid."
+msgstr "ALMS ders eşlemesi geçersiz."
+
+#: grading/alms.py:30
+msgid "This course offering has no ALMS course configured."
+msgstr "Bu ders için ALMS'de bir ders tanımlanmamış."
+
+#: grading/alms.py:40 grading/alms.py:72
+msgid "The ALMS URL is invalid."
+msgstr "ALMS adresi geçersiz."
+
+#: grading/alms.py:56
 msgid ""
-"This page has no learning outcomes table. Is it a course page of the Bologna "
-"catalogue?"
+"ALMS requires a token and an HTTPS URL. Local HTTP is allowed in debug mode."
+msgstr ""
+"ALMS için bir anahtar ve HTTPS adresi gerekir. Yerel HTTP yalnız hata "
+"ayıklama modunda çalışır."
+
+#: grading/alms.py:86
+msgid "ALMS did not return a gradebook. Check the service settings."
+msgstr "ALMS not defterini göndermedi. Servis ayarlarını kontrol edin."
+
+#: grading/alms.py:89
+msgid "Could not connect to ALMS. Try again."
+msgstr "ALMS'ye bağlanılamadı. Tekrar deneyin."
+
+#: grading/alms.py:94
+msgid "The ALMS gradebook response is too large."
+msgstr "ALMS'den gelen not defteri çok büyük."
+
+#: grading/alms.py:99
+msgid "ALMS returned an unreadable gradebook."
+msgstr "ALMS'den gelen not defteri okunamadı."
+
+#: grading/alms.py:105 grading/alms.py:113 grading/alms.py:163
+msgid "ALMS returned an unexpected gradebook."
+msgstr "ALMS beklenmeyen biçimde bir not defteri gönderdi."
+
+#: grading/alms.py:107
+msgid ""
+"ALMS rejected the gradebook request. Check the token and course access."
+msgstr ""
+"ALMS not defteri isteğini reddetti. Anahtarı ve ders erişimini kontrol edin."
+
+#: grading/alms.py:109
+msgid ""
+"ALMS returned warnings for this gradebook. Check the course and service "
+"access."
+msgstr ""
+"ALMS bu not defteri için uyarı verdi. Ders ve servis erişimini kontrol edin."
+
+#: grading/alms.py:121
+msgid "ALMS returned grades for a different course."
+msgstr "ALMS başka bir dersin notlarını gönderdi."
+
+#: grading/alms.py:127
+msgid "Multiple ALMS users share the same student number."
+msgstr "ALMS'de birden fazla kullanıcı aynı öğrenci numarasını taşıyor."
+
+#: grading/alms.py:135
+msgid "ALMS reports grades that still need recalculation."
+msgstr "ALMS'deki bazı notların yeniden hesaplanması gerekiyor."
+
+#: grading/alms.py:143
+msgid "ALMS returned an invalid grade range."
+msgstr "ALMS geçersiz bir not aralığı gönderdi."
+
+#: grading/alms.py:155
+msgid "An ALMS grade item has inconsistent maximum scores."
+msgstr "Bir ALMS not öğesinin en yüksek puanı öğrenciden öğrenciye farklı."
+
+#: grading/alms_import.py:31
+msgid "New"
+msgstr "Yeni"
+
+#: grading/alms_import.py:32
+msgid "Changed"
+msgstr "Değişiyor"
+
+#: grading/alms_import.py:33
+msgid "Unchanged"
+msgstr "Aynı"
+
+#: grading/alms_import.py:34
+msgid "Skipped"
+msgstr "Atlandı"
+
+#: grading/alms_import.py:35
+msgid "Unmatched"
+msgstr "Eşleşmedi"
+
+#: grading/alms_import.py:36
+msgid "Invalid"
+msgstr "Geçersiz"
+
+#: grading/alms_import.py:67
+msgid "Select an assessment in this course."
+msgstr "Bu dersten bir değerlendirme seçin."
+
+#: grading/alms_import.py:70
+msgid "Each assessment can be matched to only one ALMS item."
+msgstr "Her değerlendirme yalnız bir ALMS öğesiyle eşleşebilir."
+
+#: grading/alms_import.py:76
+#, python-format
+msgid "%(item)s and %(assessment)s have different maximum scores."
+msgstr "%(item)s ile %(assessment)s farklı puan üzerinden."
+
+#: grading/alms_import.py:97 grading/grade_import.py:266
+msgid "Student is not enrolled in this course."
+msgstr "Öğrenci bu derse kayıtlı değil."
+
+#: grading/alms_import.py:99
+msgid "No grade in ALMS."
+msgstr "ALMS'de notu yok."
+
+#: grading/alms_import.py:101 grading/grade_import.py:268
+msgid "Student appears more than once."
+msgstr "Öğrenci birden fazla kez görünüyor."
+
+#: grading/alms_import.py:102
+#, python-format
+msgid "%(item)s, %(student)s: Student appears more than once."
+msgstr "%(item)s, %(student)s: Öğrenci birden fazla kez geçiyor."
+
+#: grading/alms_import.py:118 grading/models.py:264
+msgid "Absent"
+msgstr "Devamsız"
+
+#: grading/bologna.py:106
+msgid ""
+"This page has no learning outcomes table. Is it a course page of the Bologna"
+" catalogue?"
 msgstr ""
 "Bu sayfada öğrenme çıktıları tablosu yok. Bologna kataloğundaki bir ders "
 "sayfası mı?"
 
+#: grading/bologna.py:116
 msgid "The catalogue lists no learning outcomes for this course."
 msgstr "Katalogda bu dersin öğrenme çıktıları yok."
 
+#: grading/bologna.py:120
 msgid "The catalogue has no LO-PO table for this course."
 msgstr "Katalogda bu dersin ÖÇ-PÇ tablosu yok."
 
+#: grading/bologna.py:129
 msgid ""
 "The LO-PO table has no PO numbers in its header, so its levels could not be "
 "read."
 msgstr ""
 "ÖÇ-PÇ tablosunun başlığında PÇ numarası yok, bu yüzden düzeyleri okunamadı."
 
+#: grading/bologna.py:131
 #, python-format
 msgid "P%(n)s appears twice in the LO-PO table; the later column is used."
 msgstr "P%(n)s ÖÇ-PÇ tablosunda iki kez geçiyor; sonraki sütun alındı."
 
+#: grading/bologna.py:154
 #, python-format
 msgid "%(row)s, P%(po)s: \"%(raw)s\" is not a level from 1 to 5, left empty."
 msgstr ""
 "%(row)s, P%(po)s: \"%(raw)s\" 1 ile 5 arasında bir düzey değil, boş "
 "bırakıldı."
 
+#: grading/bologna.py:161
 #, python-format
 msgid ""
 "The LO-PO table has rows for learning outcomes the course does not list "
@@ -55,16 +194,19 @@ msgstr ""
 "ÖÇ-PÇ tablosunda derste listelenmeyen öğrenme çıktıları için satırlar var "
 "(%(rows)s); bunlar alınmadı."
 
+#: grading/bologna.py:175
 msgid ""
-"The catalogue gives the levels for the whole course only, so every LO starts "
-"with the same levels. Adjust them per LO."
+"The catalogue gives the levels for the whole course only, so every LO starts"
+" with the same levels. Adjust them per LO."
 msgstr ""
 "Katalog düzeyleri yalnız dersin tamamı için veriyor, bu yüzden her ÖÇ aynı "
 "düzeylerle başlıyor. Her ÖÇ için ayrı ayrı düzeltin."
 
+#: grading/bologna.py:178
 msgid "The LO-PO table in the catalogue is empty. Enter the levels below."
 msgstr "Katalogdaki ÖÇ-PÇ tablosu boş. Düzeyleri aşağıya girin."
 
+#: grading/bologna.py:181
 msgid ""
 "Every LO has the same row in the catalogue, which is usually copied, not "
 "measured. Check the levels."
@@ -72,37 +214,45 @@ msgstr ""
 "Katalogda her ÖÇ'nin satırı aynı; bu çoğunlukla ölçülmüş değil kopyalanmış "
 "demektir. Düzeyleri kontrol edin."
 
+#: grading/bologna.py:194
 msgid "The course catalogue did not answer. Try again later."
 msgstr "Ders kataloğu yanıt vermedi. Daha sonra tekrar deneyin."
 
+#: grading/bologna.py:226
 msgid "The course catalogue did not list any course. Try again later."
 msgstr "Ders kataloğu hiçbir ders listelemedi. Daha sonra tekrar deneyin."
 
+#: grading/bologna.py:236
 #, python-format
 msgid "%(code)s is not in the course catalogue of this program."
 msgstr "%(code)s bu programın ders kataloğunda yok."
 
+#: grading/grade_import.py:57
 #, python-format
 msgid "%(name)s: File is larger than 1 MB."
 msgstr "%(name)s: Dosya 1 MB'tan büyük."
 
+#: grading/grade_import.py:63
 #, python-format
 msgid ""
 "%(name)s: This file is an Excel workbook. Open it in Excel and use Save As "
 "to export it as \"CSV UTF-8\"."
 msgstr ""
-"%(name)s: Bu dosya bir Excel çalışma kitabı. Excel'de açıp Farklı Kaydet ile "
-"\"CSV UTF-8\" olarak kaydedin."
+"%(name)s: Bu dosya bir Excel çalışma kitabı. Excel'de açıp Farklı Kaydet ile"
+" \"CSV UTF-8\" olarak kaydedin."
 
+#: grading/grade_import.py:73
 #, python-format
 msgid "%(name)s: File is not UTF-8. Save it as \"CSV UTF-8\" and try again."
 msgstr ""
 "%(name)s: Dosya UTF-8 değil. \"CSV UTF-8\" olarak kaydedip tekrar deneyin."
 
+#: grading/grade_import.py:79
 #, python-format
 msgid "%(name)s: File could not be read (%(error)s)."
 msgstr "%(name)s: Dosya okunamadı (%(error)s)."
 
+#: grading/grade_import.py:93
 msgid ""
 "This file is tab-separated. Keep only the student number and score columns, "
 "name them student_number and score, and export as a comma- or semicolon-"
@@ -112,16 +262,19 @@ msgstr ""
 "bırakın, adlarını student_number ve score yapın ve virgül ya da noktalı "
 "virgülle ayrılmış CSV UTF-8 olarak kaydedin."
 
+#: grading/grade_import.py:100
 msgid ""
-"The header has trailing empty columns. Delete the empty columns on the right "
-"and export the file again with only student_number and score."
+"The header has trailing empty columns. Delete the empty columns on the right"
+" and export the file again with only student_number and score."
 msgstr ""
 "Başlık satırının sonunda boş sütunlar var. Sağdaki boş sütunları silin ve "
 "dosyayı yalnız student_number ve score sütunlarıyla yeniden kaydedin."
 
+#: grading/grade_import.py:104
 msgid "The first row must be student_number,score."
 msgstr "İlk satır student_number,score olmalı."
 
+#: grading/grade_import.py:134
 #, python-format
 msgid ""
 "Student number %(number)s is in scientific notation. Set the student number "
@@ -132,32 +285,45 @@ msgstr ""
 "sütununu Metin yapın, numarayı sınıf listesinden yeniden girin ve CSV'yi "
 "tekrar kaydedin."
 
+#: grading/grade_import.py:146
 #, python-format
 msgid ""
-"Student number %(number)s is missing one or more leading zeros. Restore them "
-"from the class list and keep the student number column formatted as Text "
+"Student number %(number)s is missing one or more leading zeros. Restore them"
+" from the class list and keep the student number column formatted as Text "
 "when exporting the CSV."
 msgstr ""
 "%(number)s öğrenci numarasının başındaki sıfırlar düşmüş. Sınıf listesinden "
 "düzeltin ve CSV'yi kaydederken öğrenci numarası sütununu Metin biçiminde "
 "tutun."
 
+#: grading/grade_import.py:151
 #, python-format
 msgid "%(number)s is not enrolled in this course."
 msgstr "%(number)s bu derse kayıtlı değil."
 
+#: grading/grade_import.py:155
 #, python-format
 msgid "%(name)s: File is empty."
 msgstr "%(name)s: Dosya boş."
 
+#: grading/grade_import.py:169
 #, python-format
 msgid "%(name)s: %(error)s"
 msgstr "%(name)s: %(error)s"
 
+#: grading/grade_import.py:179
 #, python-format
 msgid "%(name)s, line %(line)s"
 msgstr "%(name)s, satır %(line)s"
 
+#: grading/grade_import.py:182
+#, python-format
+msgid ""
+"%(location)s: Expected %(n)s columns as in the header, found %(found)s."
+msgstr ""
+"%(location)s: Başlıktaki gibi %(n)s sütun bekleniyordu, %(found)s bulundu."
+
+#: grading/grade_import.py:189
 #, python-format
 msgid ""
 "%(location)s: This row has trailing empty columns. Remove the extra "
@@ -166,409 +332,512 @@ msgstr ""
 "%(location)s: Bu satırın sonunda boş sütunlar var. Satır sonundaki fazla "
 "ayırıcıları silin."
 
+#: grading/grade_import.py:193
 #, python-format
 msgid "%(location)s: Expected 2 columns, found %(n)s."
 msgstr "%(location)s: 2 sütun bekleniyordu, %(n)s bulundu."
 
+#: grading/grade_import.py:201
 #, python-format
 msgid "%(location)s: Student number is empty."
 msgstr "%(location)s: Öğrenci numarası boş."
 
+#: grading/grade_import.py:203 grading/grade_import.py:228
 #, python-format
 msgid "%(location)s: %(error)s"
 msgstr "%(location)s: %(error)s"
 
+#: grading/grade_import.py:207
 #, python-format
 msgid "%(location)s: %(number)s appears again, first at %(first)s."
 msgstr ""
 "%(location)s: %(number)s tekrar görünüyor, ilk olarak %(first)s içinde."
 
+#: grading/grade_import.py:218
 #, python-format
 msgid ""
-"%(location)s: Score %(score)s uses a decimal comma in a comma-separated CSV. "
-"Use a decimal point (%(dot)s) or export the whole file with semicolon "
+"%(location)s: Score %(score)s uses a decimal comma in a comma-separated CSV."
+" Use a decimal point (%(dot)s) or export the whole file with semicolon "
 "separators."
 msgstr ""
 "%(location)s: %(score)s puanında virgülle ayrılmış bir CSV içinde ondalık "
-"virgül kullanılmış. Ondalık nokta kullanın (%(dot)s) ya da dosyanın tamamını "
-"noktalı virgülle ayrılmış olarak kaydedin."
+"virgül kullanılmış. Ondalık nokta kullanın (%(dot)s) ya da dosyanın tamamını"
+" noktalı virgülle ayrılmış olarak kaydedin."
 
+#: grading/grade_import.py:233
 #, python-format
 msgid "%(name)s: File has no grade rows."
 msgstr "%(name)s: Dosyada not satırı yok."
 
+#: grading/grade_import.py:240
 msgid "Score must be a number."
 msgstr "Puan bir sayı olmalı."
 
+#: grading/grade_import.py:242
 #, python-format
 msgid "Score must be between 0 and %(max)s."
 msgstr "Puan 0 ile %(max)s arasında olmalı."
 
+#: grading/grade_import.py:244
 msgid "Score can have at most two decimal places."
 msgstr "Puan en fazla iki ondalık basamak içerebilir."
 
+#: grading/grade_import.py:264
 msgid "Student number is empty."
 msgstr "Öğrenci numarası boş."
 
-msgid "Student is not enrolled in this course."
-msgstr "Öğrenci bu derse kayıtlı değil."
-
-msgid "Student appears more than once."
-msgstr "Öğrenci birden fazla kez görünüyor."
-
+#: grading/models.py:14
 msgid "Fall"
 msgstr "Güz"
 
+#: grading/models.py:15
 msgid "Spring"
 msgstr "Bahar"
 
+#: grading/models.py:16
 msgid "Summer"
 msgstr "Yaz"
 
+#: grading/models.py:263
 msgid "Graded"
 msgstr "Notlandırıldı"
 
-msgid "Absent"
-msgstr "Devamsız"
-
+#: grading/models.py:436
 msgid "Created"
 msgstr "Oluşturuldu"
 
+#: grading/models.py:437
 msgid "Updated"
 msgstr "Güncellendi"
 
+#: grading/models.py:438
 msgid "Deleted"
 msgstr "Silindi"
 
+#: grading/palette.py:37
+#, python-format
+msgid "class report, %(term)s"
+msgstr "sınıf raporu, %(term)s"
+
+#: grading/palette.py:57
+#, python-format
+msgid "profile, %(number)s"
+msgstr "profil, %(number)s"
+
+#: grading/scan.py:110
+#, python-format
+msgid "Give the points of 1 to %(n)s questions."
+msgstr "1 ile %(n)s arasında sorunun puanını yazın."
+
+#: grading/scan.py:114
+msgid "Write whole numbers separated by commas, such as 15, 17, 16."
+msgstr "Virgülle ayrılmış tam sayılar yazın, örneğin 15, 17, 16."
+
+#: grading/scan.py:116
+#, python-format
+msgid "Each question can have 1 to %(n)s points: two boxes per question."
+msgstr "Bir soru 1 ile %(n)s puan arasında olabilir: her soruya iki kutu."
+
+#: grading/scan.py:157 grading/scan.py:212
+msgid "check"
+msgstr "bakın"
+
+#: grading/scan.py:157
+msgid "empty"
+msgstr "boş"
+
+#: grading/scan.py:157
+msgid "over the maximum"
+msgstr "en yüksek puanın üstünde"
+
+#: grading/scan.py:158
+msgid "written total differs"
+msgstr "yazılan toplam farklı"
+
+#: grading/scan.py:158
+msgid "Waiting for the first sheet."
+msgstr "İlk kâğıt bekleniyor."
+
+#: grading/scan.py:159 grading/templates/grading/scan_start.html:18
+msgid "sheets read"
+msgstr "kâğıt okundu"
+
+#: grading/scan.py:159
+msgid "cells to check"
+msgstr "hücreye bakılmalı"
+
+#: grading/scan.py:205 grading/templates/grading/scan_phone.html:13
+msgid "Start the camera"
+msgstr "Kamerayı aç"
+
+#: grading/scan.py:205
+msgid "Put an aculator cover sheet in the frame."
+msgstr "Bir aculator kapağını çerçeveye getirin."
+
+#: grading/scan.py:206
+msgid "I see one QR code. Show the whole strip, both codes."
+msgstr "Bir QR kod görüyorum. Şeridin tamamını, iki kodu da gösterin."
+
+#: grading/scan.py:207
+msgid "This QR code is not from an aculator cover sheet."
+msgstr "Bu QR kod bir aculator kapağına ait değil."
+
+#: grading/scan.py:208
+msgid "This sheet belongs to another assessment or layout."
+msgstr "Bu kâğıt başka bir sınavın ya da başka bir düzenin."
+
+#: grading/scan.py:209
+msgid "This student is not in the course."
+msgstr "Öğrenci bu derse kayıtlı değil."
+
+#: grading/scan.py:210
+msgid "Read"
+msgstr "Okundu"
+
+#: grading/scan.py:210
+msgid "sent"
+msgstr "gönderildi"
+
+#: grading/scan.py:210
+msgid "Not sent, it will try again."
+msgstr "Gönderilemedi, yeniden denenecek."
+
+#: grading/scan.py:211
+msgid "The camera did not open. Take a photo instead."
+msgstr "Kamera açılmadı. Bunun yerine fotoğraf çekin."
+
+#: grading/scan.py:212
+msgid "the sum is not the written total"
+msgstr "toplam yazılan toplamı tutmuyor"
+
+#: grading/scan.py:213
+msgid "Already read. Show the next sheet."
+msgstr "Bu okundu. Sonraki kâğıdı gösterin."
+
+#: grading/scan.py:213
+msgid "No cover sheet found in this photo."
+msgstr "Bu fotoğrafta kapak sayfası bulunamadı."
+
+#: grading/score_changes.py:108
+#: grading/templates/grading/student_profile.html:15
+#, python-format
+msgid "%(code)s up %(delta)s, from %(old)s to %(new)s"
+msgstr "%(code)s %(delta)s puan yükseldi, %(old)s iken %(new)s oldu"
+
+#: grading/score_changes.py:109
+#: grading/templates/grading/student_profile.html:15
+#, python-format
+msgid "%(code)s down %(delta)s, from %(old)s to %(new)s"
+msgstr "%(code)s %(delta)s puan düştü, %(old)s iken %(new)s oldu"
+
+#: grading/score_changes.py:137
+msgid "Your program outcome scores changed"
+msgstr "Program çıktısı puanlarınız değişti"
+
+#: grading/score_changes.py:139
+#, python-format
+msgid "New grades in %(courses)s moved your program outcome scores:"
+msgstr ""
+"%(courses)s dersine giren yeni notlar program çıktısı puanlarınızı "
+"değiştirdi:"
+
+#: grading/score_changes.py:141
+msgid "New grades moved your program outcome scores:"
+msgstr "Yeni notlar program çıktısı puanlarınızı değiştirdi:"
+
+#: grading/templates/404.html:3
 msgid "Not found"
 msgstr "Bulunamadı"
 
+#: grading/templates/404.html:5
 msgid "Page not found"
 msgstr "Sayfa bulunamadı"
 
+#: grading/templates/404.html:6
 msgid "This page does not exist, or your account cannot open it."
 msgstr "Bu sayfa yok, ya da hesabınız bu sayfayı açamaz."
 
+#: grading/templates/404.html:7
 msgid "Back to your start page"
 msgstr "Başlangıç sayfanıza dönün"
 
+#: grading/templates/base.html:13
 msgid "Skip to content"
 msgstr "İçeriğe geç"
 
+#: grading/templates/base.html:17 grading/templates/base.html:29
 msgid "Main"
 msgstr "Ana gezinme"
 
+#: grading/templates/base.html:18
 msgid "My outcomes"
 msgstr "Çıktılarım"
 
+#: grading/templates/base.html:18 grading/templates/grading/home.html:3
+#: grading/templates/grading/home.html:14
 msgid "Courses"
 msgstr "Dersler"
 
+#: grading/templates/base.html:19 grading/templates/base.html:30
+msgid "How it works"
+msgstr "Nasıl çalışır"
+
+#: grading/templates/base.html:20
+msgid "Search"
+msgstr "Ara"
+
+#: grading/templates/base.html:23
 msgid "View as"
 msgstr "Görünüm"
 
+#: grading/templates/base.html:25
 msgid "student"
 msgstr "öğrenci"
 
+#: grading/templates/base.html:25
 msgid "instructor"
 msgstr "öğretim üyesi"
 
+#: grading/templates/base.html:25
 msgid "head of department"
 msgstr "bölüm başkanı"
 
+#: grading/templates/base.html:26
 msgid "Sign out"
 msgstr "Çıkış yap"
 
+#: grading/templates/base.html:42
+msgid "Find one of your program outcomes"
+msgstr "Program çıktılarınızdan birini bulun"
+
+#: grading/templates/base.html:42
+msgid "Find a course or a student"
+msgstr "Bir ders ya da öğrenci bulun"
+
+#: grading/templates/base.html:45
+msgid "Nothing found."
+msgstr "Bir şey bulunamadı."
+
+#: grading/templates/base.html:46
+msgid ""
+"Ctrl K opens this on any page. Up and down arrows to choose, Enter to open, "
+"Esc to close."
+msgstr ""
+"Her sayfada Ctrl K ile açılır. Seçmek için yukarı ve aşağı oklar, açmak için"
+" Enter, kapatmak için Esc."
+
+#: grading/templates/base.html:48
+msgid "1 result"
+msgstr "1 sonuç"
+
+#: grading/templates/base.html:49
+#, python-format
+msgid "%(count)s results"
+msgstr "%(count)s sonuç"
+
+#: grading/templates/base.html:50
+msgid "Search is not available right now. Try again in a moment."
+msgstr "Arama şu an çalışmıyor. Biraz sonra tekrar deneyin."
+
+#: grading/templates/base.html:51
+msgid "You are signed out. Reload the page to sign in again."
+msgstr "Oturumunuz kapandı. Yeniden giriş yapmak için sayfayı yenileyin."
+
+#: grading/templates/grading/_course.html:7
 #, python-format
 msgid "%(counter)s student"
 msgid_plural "%(counter)s students"
 msgstr[0] "%(counter)s öğrenci"
 msgstr[1] "%(counter)s öğrenci"
 
+#: grading/templates/grading/_course.html:12
 #, python-format
 msgid "Class report, %(code)s %(term)s"
 msgstr "Ders raporu, %(code)s %(term)s"
 
+#: grading/templates/grading/_course.html:12
 msgid "Class report"
 msgstr "Ders raporu"
 
+#: grading/templates/grading/_course.html:13
 msgid "LO and PO scores"
 msgstr "ÖÇ ve PÇ puanları"
 
+#: grading/templates/grading/_course.html:18
 #, python-format
 msgid "out of %(max_score)s"
 msgstr "%(max_score)s üzerinden"
 
+#: grading/templates/grading/_course.html:19
 #, python-format
 msgid "%(graded)s of %(students)s graded"
 msgstr "%(students)s öğrenciden %(graded)s notlandırıldı"
 
+#: grading/templates/grading/_course.html:20
 #, python-format
 msgid "Import grades for %(code)s %(name)s"
 msgstr "%(code)s %(name)s notlarını içe aktar"
 
+#: grading/templates/grading/_course.html:20
+#: grading/templates/grading/grade_import.html:3
+#: grading/templates/grading/grade_import.html:6
 msgid "Import grades"
 msgstr "Notları içe aktar"
 
+#: grading/templates/grading/_course.html:23
 msgid "No assessments yet. Add them in the admin."
 msgstr "Henüz değerlendirme yok. Yönetim panelinden ekleyin."
 
+#: grading/templates/grading/_department.html:4
+#: grading/templates/grading/student_profile.html:5
+msgid "Program outcomes"
+msgstr "Program çıktıları"
+
+#: grading/templates/grading/_department.html:5
 #, python-format
-msgid "%(code)s assessment weights"
-msgstr "%(code)s değerlendirme ağırlıkları"
-
-msgid "Which assessment measures which learning outcome"
-msgstr "Hangi değerlendirme hangi öğrenme çıktısını ölçüyor"
-
 msgid ""
-"Each LO score is the weighted mean of the assessments that measure it. "
-"Weights are relative within an LO: 30 and 70 count the same as 3 and 7. "
-"Leave a cell empty when the assessment does not measure that LO."
-msgstr "Her ÖÇ puanı, onu ölçen değerlendirmelerin ağırlıklı ortalamasıdır. Ağırlıklar bir ÖÇ içinde görelidir: 30 ve 70, 3 ve 7 ile aynı sayılır. Değerlendirme o ÖÇ'yü ölçmüyorsa hücreyi boş bırakın."
-
-msgid "Nothing was saved"
-msgstr "Hiçbir şey kaydedilmedi"
-
-msgid "Weights saved."
-msgstr "Ağırlıklar kaydedildi."
-
-msgid "Open the class report"
-msgstr "Ders raporunu aç"
-
-msgid "This course has no learning outcomes yet."
-msgstr "Bu dersin henüz öğrenme çıktısı yok."
-
-msgid "Set them up from the catalogue"
-msgstr "Katalogdan kurun"
-
-msgid "This course has no assessments yet. They are added in the admin."
-msgstr "Bu dersin henüz değerlendirmesi yok. Yönetim panelinden eklenir."
-
-#, python-format
-msgid "No assessment measures %(codes)s yet, so those LOs have no score."
-msgstr "%(codes)s için henüz ölçen bir değerlendirme yok, bu yüzden bu ÖÇ'lerin puanı yok."
-
-msgid "Assessment"
-msgstr "Değerlendirme"
-
-#, python-format
-msgid "replaces %(name)s"
-msgstr "%(name)s yerine"
-
-msgid "Save weights"
-msgstr "Ağırlıkları kaydet"
-
-#, python-format
-msgid "%(code)s class report"
-msgstr "%(code)s ders raporu"
-
-#, python-format
-msgid "%(term)s, class report"
-msgstr "%(term)s, ders raporu"
-
-#, python-format
-msgid "%(counter)s student."
-msgid_plural "%(counter)s students."
-msgstr[0] "%(counter)s öğrenci."
-msgstr[1] "%(counter)s öğrenci."
-
-msgid ""
-"Learning outcomes come from the weighted assessments, program outcomes "
-"(blue) from the learning outcomes."
+"Department mean of every student, counting each course once by its latest "
+"attempt. Then each term: the class reports' means, averaged, every course "
+"counting once. Red is below %(target)s; a term with fewer than five scored "
+"students shows no number."
 msgstr ""
-"Öğrenme çıktıları ağırlıklı değerlendirmelerden, program çıktıları (mavi) "
-"öğrenme çıktılarından gelir."
+"Bütün öğrencilerin bölüm ortalaması; her ders, son denemesiyle bir kez "
+"sayılır. Sonra her dönem: sınıf raporlarının ortalamaları, her ders bir kez "
+"sayılarak. Kırmızı %(target)s altıdır; beşten az puanlı öğrencisi olan "
+"dönemde sayı gösterilmez."
 
-msgid ""
-"Hatched cells have no graded evidence yet; \"1 grade\" means a single "
-"assessment so far, too thin to show as a score or to count in the class "
-"average."
-msgstr ""
-"Taralı hücrelerde henüz notlandırılmış kanıt yok; \"1 not\" tek bir "
-"değerlendirme olduğu, bir puan olarak gösterilemeyecek veya sınıf "
-"ortalamasına katılamayacak kadar az olduğu anlamına gelir."
+#: grading/templates/grading/_department.html:10
+#: grading/templates/grading/student_profile.html:57
+msgid "PO"
+msgstr "PÇ"
 
+#: grading/templates/grading/_department.html:11
+#: grading/templates/grading/student_profile.html:57
+msgid "Department"
+msgstr "Bölüm"
+
+#: grading/templates/grading/_department.html:13
+msgid "Trend"
+msgstr "Eğilim"
+
+#: grading/templates/grading/_department.html:14
+#: grading/templates/grading/_department.html:48
+msgid "Planned action"
+msgstr "Planlanan iyileştirme"
+
+#: grading/templates/grading/_department.html:21
+#: grading/templates/grading/course_report.html:50
+#: grading/templates/grading/course_report.html:53
 #, python-format
-msgid "Import %(name)s grades"
-msgstr "%(name)s notlarını içe aktar"
+msgid "below %(target)s"
+msgstr "%(target)s altında"
 
-#, python-format
-msgid "Add a makeup exam for the %(name)s"
-msgstr "%(name)s için bütünleme sınavı ekle"
+#: grading/templates/grading/_department.html:21
+msgid "no course measures it"
+msgstr "ölçen ders yok"
 
-msgid "Learning outcomes from the catalogue"
-msgstr "Katalogdan öğrenme çıktıları"
-
-msgid "Set up learning outcomes from the catalogue"
-msgstr "Öğrenme çıktılarını katalogdan kur"
-
-msgid "Which assessment measures which LO"
-msgstr "Hangi değerlendirme hangi ÖÇ'yü ölçüyor"
-
-#, python-format
-msgid ""
-"No learning outcomes are defined for this course in %(term)s yet, so its "
-"grades give no LO or PO score."
-msgstr ""
-"Bu ders için %(term)s döneminde henüz öğrenme çıktısı tanımlanmamış, bu "
-"yüzden notları bir ÖÇ veya PÇ puanı üretmiyor."
-
-msgid "Set them up from the course catalogue above."
-msgstr "Yukarıdaki düğmeyle ders kataloğundan kurabilirsiniz."
-
-msgid "They can be added in the admin."
-msgstr "Yönetim panelinden eklenebilirler."
-
-msgid "Students"
-msgstr "Öğrenciler"
-
-#, python-format
-msgid ""
-"Learning outcome and program outcome scores for every student in %(code)s, "
-"%(term)s."
-msgstr ""
-"%(code)s, %(term)s dersindeki her öğrenci için öğrenme çıktısı ve program "
-"çıktısı puanları."
-
-msgid "Student"
-msgstr "Öğrenci"
-
-#, python-format
-msgid "Only %(counter)s graded assessment so far"
-msgid_plural "Only %(counter)s graded assessments so far"
-msgstr[0] "Şimdiye kadar sadece %(counter)s notlandırılmış değerlendirme"
-msgstr[1] "Şimdiye kadar sadece %(counter)s notlandırılmış değerlendirme"
-
-msgid "1 grade"
-msgstr "1 not"
-
-msgid "No graded evidence"
-msgstr "Notlandırılmış kanıt yok"
-
-msgid "no evidence"
-msgstr "kanıt yok"
-
-msgid "Class average"
-msgstr "Sınıf ortalaması"
-
+#: grading/templates/grading/_department.html:22
+#: grading/templates/grading/course_report.html:62
+#: grading/templates/grading/course_report.html:65
+#: grading/templates/grading/student_profile.html:30
+#: grading/templates/grading/student_profile.html:62
+#: grading/templates/grading/student_profile.html:63
 msgid "Not enough evidence"
 msgstr "Yeterli kanıt yok"
 
-msgid "No students enrolled yet."
-msgstr "Henüz kayıtlı öğrenci yok."
+#: grading/templates/grading/_department.html:22
+#: grading/templates/grading/course_report.html:50
+#: grading/templates/grading/course_report.html:53
+#: grading/templates/grading/course_report.html:62
+#: grading/templates/grading/course_report.html:65
+#: grading/templates/grading/student_profile.html:30
+#: grading/templates/grading/student_profile.html:62
+#: grading/templates/grading/student_profile.html:63
+#: grading/templates/grading/student_profile.html:64
+msgid "no evidence"
+msgstr "kanıt yok"
 
-msgid "Instructor"
-msgstr "Öğretim Üyesi"
-
-msgid "Head of department"
-msgstr "Bölüm Başkanı"
-
+#: grading/templates/grading/_department.html:23
 #, python-format
-msgid ""
-"Scores out of %(max_score)s. Preview first to see what changes and to mark "
-"students who missed the assessment; nothing is saved until you confirm."
+msgid "%(code)s from %(first)s in %(first_term)s to %(last)s in %(last_term)s"
 msgstr ""
-"Puanlar %(max_score)s üzerinden. Neyin değiştiğini görmek ve değerlendirmeye "
-"girmeyen öğrencileri işaretlemek için önce önizleyin; siz onaylayana kadar "
-"hiçbir şey kaydedilmez."
+"%(code)s, %(first_term)s döneminde %(first)s, %(last_term)s döneminde "
+"%(last)s"
 
+#: grading/templates/grading/_department.html:28
+msgid "yes"
+msgstr "var"
+
+#: grading/templates/grading/_department.html:28
+msgid "none yet"
+msgstr "henüz yok"
+
+#: grading/templates/grading/_department.html:36
 #, python-format
-msgid ""
-"A grade here replaces the student's %(name)s in every score, even when it is "
-"lower. Students without a grade here keep their %(name)s; a student marked "
-"absent here keeps it too."
-msgstr "Buraya girilen not, daha düşük olsa bile öğrencinin %(name)s notunun yerine her puanda geçer. Burada notu olmayan öğrencinin %(name)s notu kalır; burada girmedi olarak işaretlenen öğrencinin de kalır."
+msgid "%(counter)s PO below %(target)s"
+msgid_plural "%(counter)s POs below %(target)s"
+msgstr[0] "%(target)s altında %(counter)s PÇ"
+msgstr[1] "%(target)s altında %(counter)s PÇ"
 
-msgid "Paste grades from Excel"
-msgstr "Excel'den not yapıştırın"
+#: grading/templates/grading/_department.html:39
+msgid "action planned"
+msgstr "iyileştirme planlandı"
 
+#: grading/templates/grading/_department.html:39
+msgid "no planned action yet"
+msgstr "henüz planlanan iyileştirme yok"
+
+#: grading/templates/grading/_department.html:42
+#, python-format
+msgid "Lowest in %(term)s:"
+msgstr "%(term)s döneminde en düşük:"
+
+#: grading/templates/grading/_department.html:49
 msgid ""
-"For one column, check that Excel follows the student order shown here; the "
-"name and current grade help you check.\n"
-"    Click the first score cell and paste. For two columns, paste student\n"
-"    numbers and scores into the first student number cell. Leave a score\n"
-"    blank to keep that student's grade unchanged."
+"For example: a second project milestone in CSE301, checked again next term"
 msgstr ""
-"Tek sütun için, Excel'in burada gösterilen öğrenci sırasını izlediğinden "
-"emin olun; ad ve mevcut not kontrol etmenize yardımcı olur.\n"
-"    İlk puan hücresine tıklayıp yapıştırın. İki sütun için, öğrenci\n"
-"    numaralarını ve puanları ilk öğrenci numarası hücresine yapıştırın. Bir "
-"öğrencinin notunu değiştirmeden bırakmak için puanı boş bırakın."
+"Örneğin: CSE301'e ikinci bir proje teslimi, gelecek dönem yeniden bakılır"
 
-msgid "Save pasted grades"
-msgstr "Yapıştırılan notları kaydet"
-
+#: grading/templates/grading/_department.html:50
 #, python-format
-msgid "%(counter)s grade saved"
-msgid_plural "%(counter)s grades saved"
-msgstr[0] "%(counter)s not kaydedildi"
-msgstr[1] "%(counter)s not kaydedildi"
+msgid "Written by %(who)s on %(when)s."
+msgstr "%(when)s tarihinde %(who)s yazdı."
 
+#: grading/templates/grading/_department.html:50
 #, python-format
-msgid "%(counter)s student marked absent"
-msgid_plural "%(counter)s students marked absent"
-msgstr[0] "%(counter)s öğrenci devamsız işaretlendi"
-msgstr[1] "%(counter)s öğrenci devamsız işaretlendi"
+msgid "Written on %(when)s."
+msgstr "%(when)s tarihinde yazıldı."
 
-msgid ""
-"These grades were already saved, most likely by a first click. Nothing "
-"changed."
-msgstr ""
-"Bu notlar muhtemelen ilk tıklamayla zaten kaydedildi. Hiçbir şey değişmedi."
-
-msgid "Preview"
-msgstr "Önizleme"
-
+#: grading/templates/grading/_department.html:50
 #, python-format
-msgid "%(counter)s grade will be saved"
-msgid_plural "%(counter)s grades will be saved"
-msgstr[0] "%(counter)s not kaydedilecek"
-msgstr[1] "%(counter)s not kaydedilecek"
+msgid "The mean was %(then)s then."
+msgstr "O gün ortalama %(then)s idi."
 
-#, python-format
-msgid "%(counter)s of them replacing an existing grade"
-msgid_plural "%(counter)s of them replacing an existing grade"
-msgstr[0] "bunlardan %(counter)s tanesi mevcut bir notun yerini alıyor"
-msgstr[1] "bunlardan %(counter)s tanesi mevcut bir notun yerini alıyor"
+#: grading/templates/grading/_department.html:51
+msgid "Saved."
+msgstr "Kaydedildi."
 
-msgid "Replaced grades"
-msgstr "Yerine geçen notlar"
+#: grading/templates/grading/_department.html:52
+msgid "Save"
+msgstr "Kaydet"
 
-msgid "In no file"
-msgstr "Hiçbir dosyada yok"
-
-msgid ""
-"Tick the students who missed the assessment. They count as 0. Leave the rest "
-"without a grade."
-msgstr ""
-"Değerlendirmeye girmeyen öğrencileri işaretleyin. Onlar 0 olarak sayılır. "
-"Gerisini notsuz bırakın."
-
-#, python-format
-msgid "%(number)s was absent"
-msgstr "%(number)s devamsızdı"
-
-msgid "Kept as they are"
-msgstr "Oldukları gibi bırakıldı"
-
-msgid "In no file, but already graded."
-msgstr "Hiçbir dosyada yok, ama zaten notlandırılmış."
-
-msgid "Confirm and save"
-msgstr "Onayla ve kaydet"
-
+#: grading/templates/grading/_import_files.html:2
 msgid "Different files"
 msgstr "Farklı dosyalar"
 
+#: grading/templates/grading/_import_files.html:2
 msgid "Files"
 msgstr "Dosyalar"
 
+#: grading/templates/grading/_import_files.html:6
 msgid "CSV files"
 msgstr "CSV dosyaları"
 
+#: grading/templates/grading/_import_files.html:7
 msgid "Drop CSV files here or <strong>choose files</strong>"
 msgstr "CSV dosyalarını buraya bırakın ya da <strong>dosya seçin</strong>"
 
+#: grading/templates/grading/_import_files.html:8
 msgid ""
 "A header row <span class=\"num\">student_number,score</span>, then one row "
 "per student. Semicolons and a decimal comma also work. A student may appear "
@@ -578,766 +847,228 @@ msgstr ""
 "öğrenci başına bir satır. Noktalı virgül ve ondalık virgül de çalışır. Bir "
 "öğrenci tüm dosyalar genelinde yalnızca bir kez görünebilir."
 
+#: grading/templates/grading/_import_files.html:9
+msgid "Optical reader lists"
+msgstr "Optik okuyucu listeleri"
+
+#: grading/templates/grading/_import_files.html:9
+msgid ""
+"can be uploaded as they are. The Öğrenci No and Not columns are read, the "
+"other columns are skipped."
+msgstr ""
+"olduğu gibi yüklenebilir. Öğrenci No ve Not sütunları okunur, diğer sütunlar"
+" atlanır."
+
+#: grading/templates/grading/_import_files.html:13
+#: grading/templates/grading/alms_grade_import.html:27
+#: grading/templates/grading/grade_import.html:40
+msgid "Preview"
+msgstr "Önizleme"
+
+#: grading/templates/grading/_import_files.html:14
 msgid "Import without preview"
 msgstr "Önizlemeden içe aktar"
 
-msgid "Every course in the department"
-msgstr "Bölümdeki her ders"
+#: grading/templates/grading/_import_paste.html:2
+msgid "Paste grades from Excel"
+msgstr "Excel'den not yapıştırın"
 
-msgid "Your courses"
-msgstr "Dersleriniz"
-
+#: grading/templates/grading/_import_paste.html:4
 msgid ""
-"Open a class report to see learning and program outcome scores for every "
-"student."
+"For one column, check that Excel follows the student order shown here; the name and current grade help you check.\n"
+"    Click the first score cell and paste. For two columns, paste student\n"
+"    numbers and scores into the first student number cell. Leave a score\n"
+"    blank to keep that student's grade unchanged."
 msgstr ""
-"Her öğrenci için öğrenme çıktısı ve program çıktısı puanlarını görmek üzere "
-"bir ders raporu açın."
-
-msgid ""
-"Import an assessment's grades from CSV, then read the class report. Scores "
-"update as soon as grades are saved."
-msgstr ""
-"Bir değerlendirmenin notlarını CSV'den içe aktarın, sonra ders raporunu "
-"okuyun. Notlar kaydedilir kaydedilmez puanlar güncellenir."
-
-#, python-format
-msgid "%(counter)s course"
-msgid_plural "%(counter)s courses"
-msgstr[0] "%(counter)s ders"
-msgstr[1] "%(counter)s ders"
-
-msgid "No course offerings yet. Add them in the admin."
-msgstr "Henüz ders açılışı yok. Yönetim panelinden ekleyin."
-
-msgid "You are not listed as an instructor of any course yet."
-msgstr "Henüz hiçbir dersin öğretim üyesi olarak listelenmiyorsunuz."
-
-msgid ""
-"Your account has no role yet. Ask the department to add you as an instructor "
-"or student."
-msgstr ""
-"Hesabınızın henüz bir rolü yok. Bölümden sizi öğretim üyesi veya öğrenci "
-"olarak eklemesini isteyin."
-
-msgid "Language"
-msgstr "Dil"
-
-msgid "how the score was computed"
-msgstr "puanın nasıl hesaplandığı"
-
-msgid ""
-"Only one assessment so far. The profile shows this as thin evidence, not as "
-"a score, until a second one is graded."
-msgstr ""
-"Şimdiye kadar yalnızca bir değerlendirme var. İkincisi notlandırılana kadar "
-"profil bunu bir puan olarak değil, zayıf kanıt olarak gösterir."
-
-msgid ""
-"Each grade, as a percentage of its maximum, counts with the weight it "
-"reaches the PO with: through the learning outcomes it feeds, the PO "
-"components, and the ECTS of its course. Rounded here for reading; the sum is "
-"exact before rounding."
-msgstr ""
-"Her not, maksimumunun yüzdesi olarak, PÇ'ye ulaştığı ağırlıkla sayılır: "
-"beslediği öğrenme çıktıları, PÇ bileşenleri ve dersinin AKTS'si üzerinden. "
-"Burada okunması için yuvarlanmıştır; toplam yuvarlamadan önce tamdır."
-
-#, python-format
-msgid "From grades to %(po)s"
-msgstr "Notlardan çıktıya: %(po)s"
-
-msgid "The chart needs a wider screen. The tables below show the same numbers."
-msgstr ""
-"Grafik daha geniş bir ekran gerektirir. Aşağıdaki tablolar aynı sayıları "
-"gösterir."
-
-#, python-format
-msgid ""
-"Left, every grade that counts; middle, the learning outcomes; right, %(po)s. "
-"Height is the score, line width the weight that flows along it."
-msgstr ""
-"Solda, sayılan her not; ortada, öğrenme çıktıları; sağda, %(po)s. Yükseklik "
-"puanı, çizgi kalınlığı o çizgi boyunca akan ağırlığı gösterir."
-
-msgid "What each grade contributed"
-msgstr "Her notun katkısı"
-
-#, python-format
-msgid ""
-"Grades that feed %(po)s, with their weight in the PO and their contribution."
-msgstr ""
-"Bu çıktıyı (%(po)s) besleyen notlar, PÇ'deki ağırlıkları ve katkılarıyla."
-
-msgid "Grade"
-msgstr "Not"
-
-#, python-format
-msgid "Weight in %(po)s"
-msgstr "%(po)s içindeki ağırlık"
-
-msgid "Contribution"
-msgstr "Katkı"
-
-#, python-format
-msgid ""
-"%(course)s %(name)s %(percent)s is not counted: the %(makeup)s "
-"(%(makeup_percent)s) replaces it, as the regulation says (article 32/9)."
-msgstr "%(course)s %(name)s %(percent)s sayılmıyor: yönetmelik gereği (madde 32/9) yerine %(makeup)s (%(makeup_percent)s) geçiyor."
-
-msgid "Learning outcomes"
-msgstr "Öğrenme çıktıları"
-
-#, python-format
-msgid "Learning outcomes that feed %(po)s."
-msgstr "Bu çıktıyı (%(po)s) besleyen öğrenme çıktıları."
-
-msgid "Learning outcome"
-msgstr "Öğrenme çıktısı"
-
-msgid "program outcomes"
-msgstr "program çıktıları"
-
-#, python-format
-msgid "%(code)s, %(term)s class report"
-msgstr "%(code)s, %(term)s ders raporu"
-
-msgid "Your program outcomes"
-msgstr "Program çıktılarınız"
-
-msgid "Program outcomes"
-msgstr "Program çıktıları"
-
-#, python-format
-msgid ""
-"Each score is weighted by ECTS across every course you have taken.\n"
-"  A PO is met when each of its components reaches %(target)s. The department "
-"figure is the mean of all students, shown once at least %(min_students)s "
-"have a score, so no one else's score can be worked out."
-msgstr ""
-"Her puan, aldığınız tüm dersler genelinde AKTS ile ağırlıklandırılır.\n"
-"  Bir PÇ, her bileşeni %(target)s puana ulaştığında karşılanmış sayılır. "
-"Bölüm değeri, başka hiç kimsenin puanı çıkarılamayacak şekilde, en az "
-"%(min_students)s öğrencinin puanı olduğunda gösterilen tüm öğrencilerin "
-"ortalamasıdır."
-
-#, python-format
-msgid ""
-"Each score is weighted by ECTS across every course the student has taken.\n"
-"  A PO is met when each of its components reaches %(target)s. The department "
-"figure is the mean of all students, shown once at least %(min_students)s "
-"have a score, so no one else's score can be worked out."
-msgstr ""
-"Her puan, öğrencinin aldığı tüm dersler genelinde AKTS ile "
-"ağırlıklandırılır.\n"
-"  Bir PÇ, her bileşeni %(target)s puana ulaştığında karşılanmış sayılır. "
-"Bölüm değeri, başka hiç kimsenin puanı çıkarılamayacak şekilde, en az "
-"%(min_students)s öğrencinin puanı olduğunda gösterilen tüm öğrencilerin "
-"ortalamasıdır."
-
-#, python-format
-msgid ""
-"Each score is weighted by ECTS across the courses you teach this student; "
-"their other courses are not included.\n"
-"  A PO is met when each of its components reaches %(target)s. The department "
-"figure is the mean of all students, shown once at least %(min_students)s "
-"have a score, so no one else's score can be worked out."
-msgstr ""
-"Her puan, bu öğrenciye verdiğiniz dersler genelinde AKTS ile "
-"ağırlıklandırılır; öğrencinin diğer dersleri dahil değildir.\n"
-"  Bir PÇ, her bileşeni %(target)s puana ulaştığında karşılanmış sayılır. "
-"Bölüm değeri, başka hiç kimsenin puanı çıkarılamayacak şekilde, en az "
-"%(min_students)s öğrencinin puanı olduğunda gösterilen tüm öğrencilerin "
-"ortalamasıdır."
-
-#, python-format
-msgid "%(code)s, one graded assessment so far, see it"
-msgstr "%(code)s, şimdiye kadar bir notlandırılmış değerlendirme, görüntüle"
-
-#, python-format
-msgid "%(code)s %(own)s, how it was computed"
-msgstr "%(code)s %(own)s, nasıl hesaplandığı"
-
-msgid "one assessment so far, too thin for a score"
-msgstr "şimdiye kadar bir değerlendirme, bir puan için çok az"
-
-#, python-format
-msgid "%(components)s below %(target)s"
-msgstr "%(components)s, %(target)s altında"
-
-#, python-format
-msgid "%(components)s no evidence yet"
-msgstr "%(components)s henüz kanıt yok"
-
-#, python-format
-msgid "department %(department)s"
-msgstr "bölüm %(department)s"
-
-msgid "no department figure, too few students"
-msgstr "bölüm değeri yok, çok az öğrenci"
-
-msgid "not enough graded evidence"
-msgstr "yeterli notlandırılmış kanıt yok"
-
-msgid "Blue"
-msgstr "Mavi"
-
-msgid "target met, at or above the department mean"
-msgstr "hedef karşılandı, bölüm ortalamasında veya üzerinde"
-
-msgid "Black"
-msgstr "Siyah"
-
-msgid "target met, below the department mean"
-msgstr "hedef karşılandı, bölüm ortalamasının altında"
-
-msgid "Red"
-msgstr "Kırmızı"
-
-#, python-format
-msgid "a component below %(target)s"
-msgstr "%(target)s altında bir bileşen"
-
-msgid "a single assessment so far"
-msgstr "şimdiye kadar tek bir değerlendirme"
-
-msgid "no graded evidence yet"
-msgstr "henüz notlandırılmış kanıt yok"
-
-msgid "Select a score to see what each grade contributed."
-msgstr "Her notun katkısını görmek için bir puan seçin."
-
-msgid "As a table"
-msgstr "Tablo olarak"
-
-msgid "The same scores for screen readers and printing."
-msgstr "Ekran okuyucular ve yazdırma için aynı puanlar."
-
-msgid "PO"
-msgstr "PÇ"
-
-msgid "You"
-msgstr "Siz"
-
-msgid "Department"
-msgstr "Bölüm"
-
-#, python-format
-msgid "Target %(target)s"
-msgstr "Hedef %(target)s"
-
-msgid "not yet"
-msgstr "henüz değil"
-
-msgid "not met"
-msgstr "karşılanmadı"
-
-msgid "met"
-msgstr "karşılandı"
-
-msgid "No attempt shown here counts in the scores."
-msgstr "Burada görünen denemelerin hiçbiri puanlara girmiyor."
-
-msgid "No graded work yet, so there is nothing to show."
-msgstr ""
-"Henüz notlandırılmış bir çalışma yok, bu yüzden gösterilecek bir şey yok."
-
-msgid "Repeated courses"
-msgstr "Tekrar alınan dersler"
-
-msgid ""
-"A course taken more than once counts once in these scores: its latest "
-"attempt with grades, as the regulation counts the last grade."
-msgstr ""
-"Birden fazla alınan bir ders bu puanlarda bir kez sayılır: notu olan son "
-"denemesi, çünkü yönetmelik son notu esas alır."
-
-msgid "Course"
-msgstr "Ders"
-
-msgid "Term"
-msgstr "Dönem"
-
-msgid "In the scores"
-msgstr "Puanlarda"
-
-msgid "counts"
-msgstr "sayılıyor"
-
-msgid "replaced by a later attempt"
-msgstr "yerini sonraki deneme aldı"
-
-msgid "no grades yet"
-msgstr "henüz not yok"
-
-#, python-format
-msgid "%(code)s learning outcomes"
-msgstr "%(code)s öğrenme çıktıları"
-
-msgid "Learning outcomes from the course catalogue"
-msgstr "Ders kataloğundan öğrenme çıktıları"
-
-msgid ""
-"The learning outcomes and their contribution to each program outcome are "
-"read from the university's Bologna catalogue. Nothing is saved until you "
-"check them and select Save."
-msgstr ""
-"Öğrenme çıktıları ve her birinin program çıktılarına katkısı üniversitenin "
-"Bologna kataloğundan okunur. Siz kontrol edip Kaydet'i seçene kadar hiçbir "
-"şey kaydedilmez."
-
-#, python-format
-msgid "%(counter)s learning outcome saved"
-msgid_plural "%(counter)s learning outcomes saved"
-msgstr[0] "%(counter)s öğrenme çıktısı kaydedildi"
-msgstr[1] "%(counter)s öğrenme çıktısı kaydedildi"
-
-#, python-format
-msgid "%(counter)s level"
-msgid_plural "%(counter)s levels"
-msgstr[0] "%(counter)s düzey"
-msgstr[1] "%(counter)s düzey"
-
-msgid "Next: which assessment measures which LO"
-msgstr "Sıradaki adım: hangi değerlendirme hangi ÖÇ'yü ölçüyor"
-
-msgid "Check before saving"
-msgstr "Kaydetmeden önce kontrol edin"
-
-#, python-format
-msgid "%(code)s in the catalogue"
-msgstr "Katalogda %(code)s"
-
-msgid ""
-"Level 1 is a very low contribution, 5 a very high one; empty means none. A "
-"level for a PO counts for each of its components."
-msgstr ""
-"1 çok düşük, 5 çok yüksek katkı demektir; boş, katkı yok demektir. Bir PÇ "
-"için girilen düzey o PÇ'nin her bileşenine sayılır."
-
-#, python-format
-msgid "Now: %(text)s"
-msgstr "Şu an: %(text)s"
-
-#, python-format
-msgid "%(codes)s stay as they are."
-msgstr "%(codes)s olduğu gibi kalıyor."
-
-msgid "Save learning outcomes and levels"
-msgstr "Öğrenme çıktılarını ve düzeyleri kaydet"
-
-#, python-format
-msgid "Read %(code)s from the catalogue"
-msgstr "%(code)s dersini katalogdan oku"
-
-msgid "Or upload the course's catalogue page, saved from the browser as HTML:"
-msgstr ""
-"Ya da dersin katalog sayfasını tarayıcıdan HTML olarak kaydedip yükleyin:"
-
-msgid "Read the saved page"
-msgstr "Kaydedilen sayfayı oku"
-
-msgid "Now"
-msgstr "Şu an"
-
-msgid "no PO levels"
-msgstr "PÇ düzeyi yok"
-
-msgid "Sign in"
-msgstr "Giriş yap"
-
-msgid "Program outcomes, from every grade."
-msgstr "Her nottan, program çıktılarına."
-
-msgid ""
-"Instructors import assessment grades. Every learning outcome and program "
-"outcome score follows from them, with no rounding until the number is shown."
-msgstr ""
-"Öğretim üyeleri değerlendirme notlarını içe aktarır. Her öğrenme çıktısı ve "
-"program çıktısı puanı bunlardan türer, sayı gösterilene kadar hiç yuvarlama "
-"yapılmaz."
-
-msgid "Wrong username or password."
-msgstr "Kullanıcı adı veya şifre yanlış."
-
-msgid "Username"
-msgstr "Kullanıcı adı"
-
-msgid "Password"
-msgstr "Şifre"
-
-msgid "Demo, sign in as"
-msgstr "Demo, şu rolle giriş yap"
-
-msgid "Grades"
-msgstr "Notlar"
-
-#, python-format
-msgid "%(from)s to %(to)s: %(percent)s%% of %(po)s"
-msgstr "%(from)s, %(to)s içinde: %(po)s ağırlığının %%%(percent)s kadarı"
-
-msgid "Grades changed while you were saving. Reload the page and try again."
-msgstr "Siz kaydederken notlar değişti. Sayfayı yenileyip tekrar deneyin."
-
-msgid ""
-"Someone changed these grades at the same time, so nothing was saved. Choose "
-"the files again."
-msgstr ""
-"Başka bir kullanıcı bu notları aynı anda değiştirdi, bu yüzden hiçbir şey "
-"kaydedilmedi. Dosyaları tekrar seçin."
-
-msgid "absent"
-msgstr "devamsız"
-
-msgid "The grade grid could not load."
-msgstr "Not tablosu yüklenemedi."
-
-msgid "Student number"
-msgstr "Öğrenci numarası"
-
-msgid "Name"
-msgstr "Ad"
-
-msgid "Current"
-msgstr "Mevcut"
-
-msgid "Click or Tab to the cell where the paste should start."
-msgstr "Yapıştırmanın başlayacağı hücreye tıklayın veya Tab ile gidin."
-
-msgid "Paste one score column into a score cell."
-msgstr "Tek bir puan sütununu bir puan hücresine yapıştırın."
-
-msgid "Paste student numbers and scores into a student number cell."
-msgstr ""
-"Öğrenci numaralarını ve puanları bir öğrenci numarası hücresine yapıştırın."
-
-msgid "The pasted rows do not fit below the selected cell."
-msgstr "Yapıştırılan satırlar seçilen hücrenin altına sığmıyor."
-
-#, python-format
-msgid "%(n)s rows pasted. Check the student numbers before saving."
-msgstr ""
-"%(n)s satır yapıştırıldı. Kaydetmeden önce öğrenci numaralarını kontrol edin."
-
-msgid "Saving…"
-msgstr "Kaydediliyor…"
-
-#, python-format
-msgid "%(n)s grade saved."
-msgstr "%(n)s not kaydedildi."
-
-#, python-format
-msgid "%(n)s grades saved."
-msgstr "%(n)s not kaydedildi."
-
-msgid "Nothing was saved. Fix the highlighted cells and try again."
-msgstr "Hiçbir şey kaydedilmedi. Vurgulanan hücreleri düzeltip tekrar deneyin."
-
-msgid "The save could not be confirmed. Check the grades before retrying."
-msgstr "Kayıt onaylanamadı. Tekrar denemeden önce notları kontrol edin."
-
-msgid "Choose at least one CSV file."
-msgstr "En az bir CSV dosyası seçin."
-
-msgid "Invalid grade grid data."
-msgstr "Geçersiz not tablosu verisi."
-
-msgid "Enter at least one score."
-msgstr "En az bir puan girin."
-
-#, python-format
-msgid "%(username)s: %(old)s to %(new)s"
-msgstr "%(username)s: %(old)s, yeni değer %(new)s"
-
-msgid "The preview is invalid or has expired. Preview the files again."
-msgstr "Önizleme geçersiz veya süresi dolmuş. Dosyaları tekrar önizleyin."
-
-msgid "The maximum score of this assessment changed. Preview the files again."
-msgstr ""
-"Bu değerlendirmenin maksimum puanı değişti. Dosyaları tekrar önizleyin."
-
-msgid "Enrollments in this course changed. Preview the files again."
-msgstr "Bu dersteki kayıtlar değişti. Dosyaları tekrar önizleyin."
-
-msgid ""
-"Grades for this assessment changed after the preview, or it was already "
-"saved. Preview again."
-msgstr ""
-"Bu değerlendirmenin notları önizlemeden sonra değişti, ya da zaten "
-"kaydedildi. Tekrar önizleyin."
-
-msgid "Only students suggested in the preview can be marked absent."
-msgstr "Yalnızca önizlemede önerilen öğrenciler devamsız işaretlenebilir."
-
-msgid "Choose the saved course page first."
-msgstr "Önce kaydedilen ders sayfasını seçin."
-
-msgid "The file is larger than 10 MB."
-msgstr "Dosya 10 MB'tan büyük."
-
-#, python-format
-msgid "Only the first %(n)s learning outcomes are shown."
-msgstr "Yalnız ilk %(n)s öğrenme çıktısı gösteriliyor."
-
-#, python-format
-msgid ""
-"%(po)s has no components yet, so its levels cannot be saved. Add them in the "
-"admin."
-msgstr ""
-"%(po)s için henüz bileşen yok, bu yüzden düzeyleri kaydedilemez. Yönetim "
-"panelinden ekleyin."
-
-#, python-format
-msgid ""
-"The catalogue has P%(n)s, which is not a program outcome here; its levels "
-"are left out."
-msgstr ""
-"Katalogda P%(n)s var ama burada böyle bir program çıktısı yok; düzeyleri "
-"alınmadı."
-
-#, python-format
-msgid ""
-"This page is for %(page)s, not %(course)s. Check it is the right course "
-"before saving."
-msgstr ""
-"Bu sayfa %(course)s için değil, %(page)s için. Kaydetmeden önce doğru ders "
-"olduğunu kontrol edin."
-
-#, python-format
-msgid ""
-"The catalogue calls this course %(page)s, here it is %(course)s. Check it is "
-"the same course before saving."
-msgstr ""
-"Katalogda bu dersin adı %(page)s, burada %(course)s. Kaydetmeden önce aynı "
-"ders olduğunu kontrol edin."
-
-msgid "The preview is invalid or has expired. Read the catalogue again."
-msgstr "Önizleme geçersiz veya süresi dolmuş. Kataloğu tekrar okuyun."
-
-#, python-format
-msgid "LO%(n)s has no text."
-msgstr "ÖÇ%(n)s boş."
-
-#, python-format
-msgid "LO%(n)s, %(po)s: the level must be 1 to 5."
-msgstr "ÖÇ%(n)s, %(po)s: düzey 1 ile 5 arasında olmalı."
-
-msgid "There is no learning outcome to save."
-msgstr "Kaydedilecek öğrenme çıktısı yok."
-
-msgid ""
-"The learning outcomes of this course changed after the preview. Read the "
-"catalogue again."
-msgstr ""
-"Bu dersin öğrenme çıktıları önizlemeden sonra değişti. Kataloğu tekrar "
-"okuyun."
-
-#, python-format
-msgid "%(assessment)s, %(lo)s: enter a weight from 0 to 100."
-msgstr "%(assessment)s, %(lo)s: 0 ile 100 arasında bir ağırlık girin."
-
-msgid "The weights changed since this page was opened. Open it again."
-msgstr "Bu sayfa açıldıktan sonra ağırlıklar değişti. Sayfayı yeniden açın."
-
-msgid "The ALMS course mapping is invalid."
-msgstr "ALMS ders eşlemesi geçersiz."
-
-msgid "This course offering has no ALMS course configured."
-msgstr "Bu ders için ALMS'de bir ders tanımlanmamış."
-
-msgid "The ALMS URL is invalid."
-msgstr "ALMS adresi geçersiz."
-
-msgid "ALMS requires a token and an HTTPS URL. Local HTTP is allowed in debug mode."
-msgstr "ALMS için bir anahtar ve HTTPS adresi gerekir. Yerel HTTP yalnız hata ayıklama modunda çalışır."
-
-msgid "ALMS did not return a gradebook. Check the service settings."
-msgstr "ALMS not defterini göndermedi. Servis ayarlarını kontrol edin."
-
-msgid "Could not connect to ALMS. Try again."
-msgstr "ALMS'ye bağlanılamadı. Tekrar deneyin."
-
-msgid "The ALMS gradebook response is too large."
-msgstr "ALMS'den gelen not defteri çok büyük."
-
-msgid "ALMS returned an unreadable gradebook."
-msgstr "ALMS'den gelen not defteri okunamadı."
-
-msgid "ALMS returned an unexpected gradebook."
-msgstr "ALMS beklenmeyen biçimde bir not defteri gönderdi."
-
-msgid "ALMS rejected the gradebook request. Check the token and course access."
-msgstr "ALMS not defteri isteğini reddetti. Anahtarı ve ders erişimini kontrol edin."
-
-msgid "ALMS returned warnings for this gradebook. Check the course and service access."
-msgstr "ALMS bu not defteri için uyarı verdi. Ders ve servis erişimini kontrol edin."
-
-msgid "ALMS returned grades for a different course."
-msgstr "ALMS başka bir dersin notlarını gönderdi."
-
-msgid "Multiple ALMS users share the same student number."
-msgstr "ALMS'de birden fazla kullanıcı aynı öğrenci numarasını taşıyor."
-
-msgid "ALMS reports grades that still need recalculation."
-msgstr "ALMS'deki bazı notların yeniden hesaplanması gerekiyor."
-
-msgid "ALMS returned an invalid grade range."
-msgstr "ALMS geçersiz bir not aralığı gönderdi."
-
-msgid "An ALMS grade item has inconsistent maximum scores."
-msgstr "Bir ALMS not öğesinin en yüksek puanı öğrenciden öğrenciye farklı."
-
-msgid "Select an assessment in this course."
-msgstr "Bu dersten bir değerlendirme seçin."
-
-msgid "Each assessment can be matched to only one ALMS item."
-msgstr "Her değerlendirme yalnız bir ALMS öğesiyle eşleşebilir."
-
-msgid "%(item)s and %(assessment)s have different maximum scores."
-msgstr "%(item)s ile %(assessment)s farklı puan üzerinden."
-
-msgid "No grade in ALMS."
-msgstr "ALMS'de notu yok."
-
-msgid "%(item)s, %(student)s: Student appears more than once."
-msgstr "%(item)s, %(student)s: Öğrenci birden fazla kez geçiyor."
-
+"Tek sütun için, Excel'in burada gösterilen öğrenci sırasını izlediğinden emin olun; ad ve mevcut not kontrol etmenize yardımcı olur.\n"
+"    İlk puan hücresine tıklayıp yapıştırın. İki sütun için, öğrenci\n"
+"    numaralarını ve puanları ilk öğrenci numarası hücresine yapıştırın. Bir öğrencinin notunu değiştirmeden bırakmak için puanı boş bırakın."
+
+#: grading/templates/grading/_import_paste.html:14
+msgid "Save pasted grades"
+msgstr "Yapıştırılan notları kaydet"
+
+#: grading/templates/grading/alms_grade_import.html:3
+#: grading/templates/grading/alms_grade_import.html:6
+#: grading/templates/grading/course_report.html:14
 msgid "Import grades from ALMS"
 msgstr "Notları ALMS'den al"
 
-msgid "Match each ALMS grade item to an assessment and preview the changes. Nothing is saved until you confirm."
-msgstr "Her ALMS not öğesini bir değerlendirmeyle eşleştirin ve değişiklikleri önizleyin. Siz onaylayana kadar hiçbir şey kaydedilmez."
+#: grading/templates/grading/alms_grade_import.html:7
+msgid ""
+"Match each ALMS grade item to an assessment and preview the changes. Nothing"
+" is saved until you confirm."
+msgstr ""
+"Her ALMS not öğesini bir değerlendirmeyle eşleştirin ve değişiklikleri "
+"önizleyin. Siz onaylayana kadar hiçbir şey kaydedilmez."
 
+#: grading/templates/grading/alms_grade_import.html:11
+#: grading/templates/grading/assessment_weights.html:11
+#: grading/templates/grading/grade_import.html:24
+#: grading/templates/grading/syllabus_import.html:11
+msgid "Nothing was saved"
+msgstr "Hiçbir şey kaydedilmedi"
+
+#: grading/templates/grading/alms_grade_import.html:17
+#: grading/templates/grading/grade_import.html:30
+#, python-format
+msgid "%(counter)s grade saved"
+msgid_plural "%(counter)s grades saved"
+msgstr[0] "%(counter)s not kaydedildi"
+msgstr[1] "%(counter)s not kaydedildi"
+
+#: grading/templates/grading/alms_grade_import.html:18
+#: grading/templates/grading/alms_grade_import.html:23
+#: grading/templates/grading/assessment_weights.html:16
+#: grading/templates/grading/grade_import.html:31
+#: grading/templates/grading/grade_import.html:36
+msgid "Open the class report"
+msgstr "Ders raporunu aç"
+
+#: grading/templates/grading/alms_grade_import.html:22
+#: grading/templates/grading/grade_import.html:35
+msgid ""
+"These grades were already saved, most likely by a first click. Nothing "
+"changed."
+msgstr ""
+"Bu notlar muhtemelen ilk tıklamayla zaten kaydedildi. Hiçbir şey değişmedi."
+
+#: grading/templates/grading/alms_grade_import.html:28
+#: grading/templates/grading/grade_import.html:41
+#, python-format
+msgid "%(counter)s grade will be saved"
+msgid_plural "%(counter)s grades will be saved"
+msgstr[0] "%(counter)s not kaydedilecek"
+msgstr[1] "%(counter)s not kaydedilecek"
+
+#: grading/templates/grading/alms_grade_import.html:28
+#: grading/templates/grading/grade_import.html:41
+#, python-format
+msgid "%(counter)s of them replacing an existing grade"
+msgid_plural "%(counter)s of them replacing an existing grade"
+msgstr[0] "bunlardan %(counter)s tanesi mevcut bir notun yerini alıyor"
+msgstr[1] "bunlardan %(counter)s tanesi mevcut bir notun yerini alıyor"
+
+#: grading/templates/grading/alms_grade_import.html:32
+#: grading/templates/grading/grade_import.html:70
+msgid "Confirm and save"
+msgstr "Onayla ve kaydet"
+
+#: grading/templates/grading/alms_grade_import.html:35
 msgid "ALMS has no new or changed grades for the matched items."
 msgstr "Eşleştirilen öğelerde ALMS'de yeni ya da değişen not yok."
 
-msgid "Left unmatched:"
-msgstr "Eşleştirilmeyen:"
-
-msgid "Grades that change or need a look"
-msgstr "Değişen ya da bakılması gereken notlar"
-
-msgid "ALMS item"
-msgstr "ALMS öğesi"
-
-msgid "Current score"
-msgstr "Şimdiki puan"
-
-msgid "ALMS score"
-msgstr "ALMS puanı"
-
-msgid "Status"
-msgstr "Durum"
-
-msgid "Change the matching"
-msgstr "Eşleştirmeyi değiştir"
-
-msgid "Match ALMS items"
-msgstr "ALMS öğelerini eşleştir"
-
-msgid "%(name)s, out of %(max_score)s"
-msgstr "%(name)s, %(max_score)s üzerinden"
-
-msgid "Leave unmatched"
-msgstr "Eşleştirmeden bırak"
-
-msgid "Preview changes"
-msgstr "Değişiklikleri önizle"
-
-msgid "ALMS gradebook access has not been configured."
-msgstr "ALMS not defteri erişimi ayarlanmamış."
-
-msgid "ALMS returned no supported grade items for this course."
-msgstr "ALMS bu ders için alınabilecek bir not öğesi göndermedi."
-
-msgid "The preview is invalid or has expired. Preview again."
-msgstr "Önizleme geçersiz ya da süresi dolmuş. Tekrar önizleyin."
-
-msgid "Grades, enrollments, or assessments changed. Preview again."
-msgstr "Notlar, kayıtlar ya da değerlendirmeler değişti. Tekrar önizleyin."
-
-msgid "Grades changed while saving. Nothing was saved. Preview again."
-msgstr "Kaydederken notlar değişti. Hiçbir şey kaydedilmedi. Tekrar önizleyin."
-
-msgid "New"
-msgstr "Yeni"
-
-msgid "Changed"
-msgstr "Değişiyor"
-
-msgid "Unchanged"
-msgstr "Aynı"
-
-msgid "Skipped"
-msgstr "Atlandı"
-
-msgid "Unmatched"
-msgstr "Eşleşmedi"
-
-msgid "Invalid"
-msgstr "Geçersiz"
-
+#: grading/templates/grading/alms_grade_import.html:41
+#, python-format
 msgid "%(counter)s grade is the same in ALMS"
 msgid_plural "%(counter)s grades are the same in ALMS"
 msgstr[0] "%(counter)s not ALMS'de de aynı"
 msgstr[1] "%(counter)s not ALMS'de de aynı"
 
+#: grading/templates/grading/alms_grade_import.html:42
+#, python-format
 msgid "%(counter)s student has no grade in ALMS and keeps their grade here"
-msgid_plural "%(counter)s students have no grade in ALMS and keep their grade here"
+msgid_plural ""
+"%(counter)s students have no grade in ALMS and keep their grade here"
 msgstr[0] "%(counter)s öğrencinin ALMS'de notu yok, buradaki notu kalıyor"
 msgstr[1] "%(counter)s öğrencinin ALMS'de notu yok, buradaki notu kalıyor"
-msgid "Since your last visit:"
-msgstr "Son ziyaretinizden bu yana:"
 
+#: grading/templates/grading/alms_grade_import.html:43
+msgid "Left unmatched:"
+msgstr "Eşleştirilmeyen:"
+
+#: grading/templates/grading/alms_grade_import.html:50
+msgid "Grades that change or need a look"
+msgstr "Değişen ya da bakılması gereken notlar"
+
+#: grading/templates/grading/alms_grade_import.html:53
+msgid "ALMS item"
+msgstr "ALMS öğesi"
+
+#: grading/templates/grading/alms_grade_import.html:54
+#: grading/templates/grading/assessment_weights.html:31
+msgid "Assessment"
+msgstr "Değerlendirme"
+
+#: grading/templates/grading/alms_grade_import.html:55 grading/views.py:742
+msgid "Student number"
+msgstr "Öğrenci numarası"
+
+#: grading/templates/grading/alms_grade_import.html:56
+msgid "Current score"
+msgstr "Şimdiki puan"
+
+#: grading/templates/grading/alms_grade_import.html:57
+msgid "ALMS score"
+msgstr "ALMS puanı"
+
+#: grading/templates/grading/alms_grade_import.html:58
+msgid "Status"
+msgstr "Durum"
+
+#: grading/templates/grading/alms_grade_import.html:79
+msgid "Change the matching"
+msgstr "Eşleştirmeyi değiştir"
+
+#: grading/templates/grading/alms_grade_import.html:79
+msgid "Match ALMS items"
+msgstr "ALMS öğelerini eşleştir"
+
+#: grading/templates/grading/alms_grade_import.html:84
+#: grading/templates/grading/alms_grade_import.html:89
 #, python-format
-msgid "%(code)s up %(delta)s, from %(old)s to %(new)s"
-msgstr "%(code)s %(delta)s puan yükseldi, %(old)s iken %(new)s oldu"
+msgid "%(name)s, out of %(max_score)s"
+msgstr "%(name)s, %(max_score)s üzerinden"
 
+#: grading/templates/grading/alms_grade_import.html:86
+msgid "Leave unmatched"
+msgstr "Eşleştirmeden bırak"
+
+#: grading/templates/grading/alms_grade_import.html:95
+msgid "Preview changes"
+msgstr "Değişiklikleri önizle"
+
+#: grading/templates/grading/assessment_weights.html:3
 #, python-format
-msgid "%(code)s down %(delta)s, from %(old)s to %(new)s"
-msgstr "%(code)s %(delta)s puan düştü, %(old)s iken %(new)s oldu"
+msgid "%(code)s assessment weights"
+msgstr "%(code)s değerlendirme ağırlıkları"
 
-msgid "New grades moved your program outcome scores:"
-msgstr "Yeni notlar program çıktısı puanlarınızı değiştirdi:"
+#: grading/templates/grading/assessment_weights.html:6
+msgid "Which assessment measures which learning outcome"
+msgstr "Hangi değerlendirme hangi öğrenme çıktısını ölçüyor"
 
-msgid "Your program outcome scores changed"
-msgstr "Program çıktısı puanlarınız değişti"
+#: grading/templates/grading/assessment_weights.html:7
+msgid ""
+"Each LO score is the weighted mean of the assessments that measure it. "
+"Weights are relative within an LO: 30 and 70 count the same as 3 and 7. "
+"Leave a cell empty when the assessment does not measure that LO."
+msgstr ""
+"Her ÖÇ puanı, onu ölçen değerlendirmelerin ağırlıklı ortalamasıdır. "
+"Ağırlıklar bir ÖÇ içinde görelidir: 30 ve 70, 3 ve 7 ile aynı sayılır. "
+"Değerlendirme o ÖÇ'yü ölçmüyorsa hücreyi boş bırakın."
 
-msgid "Search"
-msgstr "Ara"
+#: grading/templates/grading/assessment_weights.html:16
+msgid "Weights saved."
+msgstr "Ağırlıklar kaydedildi."
 
-msgid "Find one of your program outcomes"
-msgstr "Program çıktılarınızdan birini bulun"
+#: grading/templates/grading/assessment_weights.html:20
+msgid "This course has no learning outcomes yet."
+msgstr "Bu dersin henüz öğrenme çıktısı yok."
 
-msgid "Find a course or a student"
-msgstr "Bir ders ya da öğrenci bulun"
+#: grading/templates/grading/assessment_weights.html:20
+msgid "Set them up from the catalogue"
+msgstr "Katalogdan kurun"
 
-msgid "Nothing found."
-msgstr "Bir şey bulunamadı."
+#: grading/templates/grading/assessment_weights.html:22
+msgid "This course has no assessments yet. They are added in the admin."
+msgstr "Bu dersin henüz değerlendirmesi yok. Yönetim panelinden eklenir."
 
-msgid "Ctrl K opens this on any page. Up and down arrows to choose, Enter to open, Esc to close."
-msgstr "Her sayfada Ctrl K ile açılır. Seçmek için yukarı ve aşağı oklar, açmak için Enter, kapatmak için Esc."
-
+#: grading/templates/grading/assessment_weights.html:24
 #, python-format
-msgid "%(count)s results"
-msgstr "%(count)s sonuç"
-
-#, python-format
-msgid "class report, %(term)s"
-msgstr "sınıf raporu, %(term)s"
-
-#, python-format
-msgid "profile, %(number)s"
-msgstr "profil, %(number)s"
-
-msgid "1 result"
-msgstr "1 sonuç"
-
-msgid "Search is not available right now. Try again in a moment."
-msgstr "Arama şu an çalışmıyor. Biraz sonra tekrar deneyin."
-
-msgid "You are signed out. Reload the page to sign in again."
-msgstr "Oturumunuz kapandı. Yeniden giriş yapmak için sayfayı yenileyin."
+msgid "No assessment measures %(codes)s yet, so those LOs have no score."
+msgstr ""
+"%(codes)s için henüz ölçen bir değerlendirme yok, bu yüzden bu ÖÇ'lerin "
+"puanı yok."
 
 #: grading/templates/grading/assessment_weights.html:25
 #, python-format
@@ -1345,8 +1076,83 @@ msgid ""
 "%(codes)s are measured in the same proportions, so their scores are always "
 "equal. Give them different weights or assessments to tell them apart."
 msgstr ""
-"%(codes)s aynı oranlarla ölçülüyor, bu yüzden puanları hep eşit çıkar. "
-"Ayırt etmek için farklı ağırlıklar ya da değerlendirmeler verin."
+"%(codes)s aynı oranlarla ölçülüyor, bu yüzden puanları hep eşit çıkar. Ayırt"
+" etmek için farklı ağırlıklar ya da değerlendirmeler verin."
+
+#: grading/templates/grading/assessment_weights.html:34
+#, python-format
+msgid "replaces %(name)s"
+msgstr "%(name)s yerine"
+
+#: grading/templates/grading/assessment_weights.html:41
+msgid "Save weights"
+msgstr "Ağırlıkları kaydet"
+
+#: grading/templates/grading/closed_term.html:3
+#: grading/templates/grading/closed_term.html:6
+#: grading/templates/grading/grade_import.html:12
+#, python-format
+msgid "%(term)s is closed"
+msgstr "%(term)s kapandı"
+
+#: grading/templates/grading/closed_term.html:7
+#: grading/templates/grading/grade_import.html:13
+msgid ""
+"Its grades are final and the students have seen them. A change here moves "
+"their program outcome scores and, if score emails are on, tells them so."
+msgstr ""
+"Notları kesinleşti ve öğrenciler gördü. Buradaki bir değişiklik program "
+"çıktısı puanlarını değiştirir; puan e-postaları açıksa öğrencilere de "
+"bildirilir."
+
+#: grading/templates/grading/closed_term.html:8
+msgid "Nothing was saved."
+msgstr "Hiçbir şey kaydedilmedi."
+
+#: grading/templates/grading/closed_term.html:12
+#: grading/templates/grading/grade_import.html:17
+#, python-format
+msgid "Edit %(term)s anyway"
+msgstr "%(term)s dönemini yine de düzenle"
+
+#: grading/templates/grading/closed_term.html:14
+msgid "Then go back and save again."
+msgstr "Sonra geri dönüp yeniden kaydedin."
+
+#: grading/templates/grading/course_report.html:3
+#, python-format
+msgid "%(code)s class report"
+msgstr "%(code)s ders raporu"
+
+#: grading/templates/grading/course_report.html:5
+#, python-format
+msgid "%(term)s, class report"
+msgstr "%(term)s, ders raporu"
+
+#: grading/templates/grading/course_report.html:7
+#, python-format
+msgid "%(counter)s student."
+msgid_plural "%(counter)s students."
+msgstr[0] "%(counter)s öğrenci."
+msgstr[1] "%(counter)s öğrenci."
+
+#: grading/templates/grading/course_report.html:8
+msgid ""
+"Learning outcomes come from the weighted assessments, program outcomes "
+"(blue) from the learning outcomes."
+msgstr ""
+"Öğrenme çıktıları ağırlıklı değerlendirmelerden, program çıktıları (mavi) "
+"öğrenme çıktılarından gelir."
+
+#: grading/templates/grading/course_report.html:9
+msgid ""
+"Hatched cells have no graded evidence yet; \"1 grade\" means a single "
+"assessment so far, too thin to show as a score or to count in the class "
+"average."
+msgstr ""
+"Taralı hücrelerde henüz notlandırılmış kanıt yok; \"1 not\" tek bir "
+"değerlendirme olduğu, bir puan olarak gösterilemeyecek veya sınıf "
+"ortalamasına katılamayacak kadar az olduğu anlamına gelir."
 
 #: grading/templates/grading/course_report.html:10
 #, python-format
@@ -1357,120 +1163,98 @@ msgstr "Kırmızı, %(target)s altı demek."
 msgid "Click a column heading to sort by it."
 msgstr "Bir sütuna göre sıralamak için başlığına tıklayın."
 
-#: grading/templates/grading/course_report.html:45
+#: grading/templates/grading/course_report.html:15
+#: grading/templates/grading/grade_import.html:6
 #, python-format
-msgid "below %(target)s"
-msgstr "%(target)s altında"
+msgid "Import %(name)s grades"
+msgstr "%(name)s notlarını içe aktar"
 
-#: grading/templates/grading/student_profile.html:27
+#: grading/templates/grading/course_report.html:19
 #, python-format
-msgid "%(code)s %(own)s, below target, how it was computed"
-msgstr "%(code)s %(own)s, hedefin altında, nasıl hesaplandığı"
+msgid "Add a makeup exam for the %(name)s"
+msgstr "%(name)s için bütünleme sınavı ekle"
 
-#: grading/templates/grading/student_profile.html:27
-#, python-format
-msgid "%(code)s %(own)s, below the department mean, how it was computed"
-msgstr "%(code)s %(own)s, bölüm ortalamasının altında, nasıl hesaplandığı"
+#: grading/templates/grading/course_report.html:25
+msgid "Learning outcomes from the catalogue"
+msgstr "Katalogdan öğrenme çıktıları"
 
-#, python-format
-msgid "New grades in %(courses)s moved your program outcome scores:"
-msgstr "%(courses)s dersine giren yeni notlar program çıktısı puanlarınızı değiştirdi:"
+#: grading/templates/grading/course_report.html:25
+msgid "Set up learning outcomes from the catalogue"
+msgstr "Öğrenme çıktılarını katalogdan kur"
 
-msgid "This term is closed. Open it for editing on this page first."
-msgstr "Bu dönem kapandı. Önce bu sayfada düzenlemeye açın."
+#: grading/templates/grading/course_report.html:26
+msgid "Which assessment measures which LO"
+msgstr "Hangi değerlendirme hangi ÖÇ'yü ölçüyor"
 
-#, python-format
-msgid "%(term)s is closed"
-msgstr "%(term)s kapandı"
-
-msgid ""
-"Its grades are final and the students have seen them. A change here moves "
-"their program outcome scores and, if score emails are on, tells them so."
-msgstr ""
-"Notları kesinleşti ve öğrenciler gördü. Buradaki bir değişiklik program "
-"çıktısı puanlarını değiştirir; puan e-postaları açıksa öğrencilere de bildirilir."
-
-#, python-format
-msgid "Edit %(term)s anyway"
-msgstr "%(term)s dönemini yine de düzenle"
-
-msgid "Nothing was saved."
-msgstr "Hiçbir şey kaydedilmedi."
-
-msgid "Then go back and save again."
-msgstr "Sonra geri dönüp yeniden kaydedin."
-#: grading/templates/grading/_department.html
-msgid "Planned action"
-msgstr "Planlanan iyileştirme"
-
-msgid "yes"
-msgstr "var"
-
-msgid "none yet"
-msgstr "henüz yok"
-
-msgid "Saved."
-msgstr "Kaydedildi."
-
-msgid "Save"
-msgstr "Kaydet"
-
-msgid "no course measures it"
-msgstr "ölçen ders yok"
-
-msgid "action planned"
-msgstr "iyileştirme planlandı"
-
-msgid "no planned action yet"
-msgstr "henüz planlanan iyileştirme yok"
-
+#: grading/templates/grading/course_report.html:30
 #, python-format
 msgid ""
-"Department mean of every student, counting each course once by its latest "
-"attempt. Then each term: the class reports' means, averaged, every course "
-"counting once. Red is below %(target)s; a term with fewer than five scored "
-"students shows no number."
+"No learning outcomes are defined for this course in %(term)s yet, so its "
+"grades give no LO or PO score."
 msgstr ""
-"Bütün öğrencilerin bölüm ortalaması; her ders, son denemesiyle bir kez sayılır. "
-"Sonra her dönem: sınıf raporlarının ortalamaları, her ders bir kez sayılarak. "
-"Kırmızı %(target)s altıdır; beşten az puanlı öğrencisi olan dönemde sayı "
-"gösterilmez."
+"Bu ders için %(term)s döneminde henüz öğrenme çıktısı tanımlanmamış, bu "
+"yüzden notları bir ÖÇ veya PÇ puanı üretmiyor."
 
+#: grading/templates/grading/course_report.html:30
+msgid "Set them up from the course catalogue above."
+msgstr "Yukarıdaki düğmeyle ders kataloğundan kurabilirsiniz."
+
+#: grading/templates/grading/course_report.html:30
+msgid "They can be added in the admin."
+msgstr "Yönetim panelinden eklenebilirler."
+
+#: grading/templates/grading/course_report.html:34
+msgid "Students"
+msgstr "Öğrenciler"
+
+#: grading/templates/grading/course_report.html:37
 #, python-format
-msgid "%(counter)s PO below %(target)s"
-msgid_plural "%(counter)s POs below %(target)s"
-msgstr[0] "%(target)s altında %(counter)s PÇ"
-msgstr[1] "%(target)s altında %(counter)s PÇ"
+msgid ""
+"Learning outcome and program outcome scores for every student in %(code)s, "
+"%(term)s."
+msgstr ""
+"%(code)s, %(term)s dersindeki her öğrenci için öğrenme çıktısı ve program "
+"çıktısı puanları."
 
+#: grading/templates/grading/course_report.html:40
+#: grading/templates/grading/course_report.html:80
+#: grading/templates/grading/demo_switch.html:6
+#: grading/templates/grading/scan_board.html:21
+#: grading/templates/grading/student_profile.html:57
+msgid "Student"
+msgstr "Öğrenci"
+
+#: grading/templates/grading/course_report.html:50
+#: grading/templates/grading/course_report.html:53
 #, python-format
-msgid "Lowest in %(term)s:"
-msgstr "%(term)s döneminde en düşük:"
+msgid "Only %(counter)s graded assessment so far"
+msgid_plural "Only %(counter)s graded assessments so far"
+msgstr[0] "Şimdiye kadar sadece %(counter)s notlandırılmış değerlendirme"
+msgstr[1] "Şimdiye kadar sadece %(counter)s notlandırılmış değerlendirme"
 
-msgid "For example: a second project milestone in CSE301, checked again next term"
-msgstr "Örneğin: CSE301'e ikinci bir proje teslimi, gelecek dönem yeniden bakılır"
+#: grading/templates/grading/course_report.html:50
+#: grading/templates/grading/course_report.html:53
+#: grading/templates/grading/student_profile.html:25
+#: grading/templates/grading/student_profile.html:48
+#: grading/templates/grading/student_profile.html:62
+msgid "1 grade"
+msgstr "1 not"
 
-#, python-format
-msgid "Written by %(who)s on %(when)s."
-msgstr "%(when)s tarihinde %(who)s yazdı."
+#: grading/templates/grading/course_report.html:50
+#: grading/templates/grading/course_report.html:53
+msgid "No graded evidence"
+msgstr "Notlandırılmış kanıt yok"
 
-#, python-format
-msgid "Written on %(when)s."
-msgstr "%(when)s tarihinde yazıldı."
+#: grading/templates/grading/course_report.html:60
+#: grading/templates/grading/course_report.html:97
+msgid "Class average"
+msgstr "Sınıf ortalaması"
 
-#, python-format
-msgid "The mean was %(then)s then."
-msgstr "O gün ortalama %(then)s idi."
-
-msgid "Trend"
-msgstr "Eğilim"
-
-#, python-format
-msgid "%(code)s from %(first)s in %(first_term)s to %(last)s in %(last_term)s"
-msgstr "%(code)s, %(first_term)s döneminde %(first)s, %(last_term)s döneminde %(last)s"
-
+#: grading/templates/grading/course_report.html:73
 msgid "Raw scores"
 msgstr "Ham puanlar"
 
+#: grading/templates/grading/course_report.html:74
 msgid ""
 "Each assessment as a percentage of its full marks, before any weights. "
 "Absent counts as 0. A final replaced by the student's makeup is struck "
@@ -1480,6 +1264,7 @@ msgstr ""
 "girmeyen 0 sayılır. Öğrencinin bütünlemesiyle yerine geçen final notunun "
 "üstü çizilidir ve ortalamaya katılmaz."
 
+#: grading/templates/grading/course_report.html:77
 #, python-format
 msgid ""
 "Every student's score on each assessment of %(code)s, %(term)s, as a "
@@ -1488,27 +1273,160 @@ msgstr ""
 "%(code)s, %(term)s: her öğrencinin her değerlendirmedeki puanı, tam puanın "
 "yüzdesi olarak."
 
+#: grading/templates/grading/course_report.html:89
+#: grading/templates/grading/course_report.html:98
 msgid "Not graded yet"
 msgstr "Henüz notlanmadı"
 
+#: grading/templates/grading/course_report.html:89
+#: grading/templates/grading/course_report.html:98
 msgid "not graded yet"
 msgstr "henüz notlanmadı"
 
+#: grading/templates/grading/course_report.html:90
 msgid "Replaced by the makeup"
 msgstr "Bütünleme notu yerine geçti"
 
+#: grading/templates/grading/course_report.html:90 grading/views.py:704
+#: grading/views.py:810
+msgid "absent"
+msgstr "devamsız"
+
+#: grading/templates/grading/course_report.html:90
 msgid "replaced by the makeup"
 msgstr "bütünleme notu yerine geçti"
 
-msgid "How it works"
-msgstr "Nasıl çalışır"
+#: grading/templates/grading/course_report.html:105
+msgid "No students enrolled yet."
+msgstr "Henüz kayıtlı öğrenci yok."
 
+#: grading/templates/grading/demo_switch.html:6
+msgid "Instructor"
+msgstr "Öğretim Üyesi"
+
+#: grading/templates/grading/demo_switch.html:6
+msgid "Head of department"
+msgstr "Bölüm Başkanı"
+
+#: grading/templates/grading/grade_import.html:7
+#, python-format
+msgid ""
+"Scores out of %(max_score)s. Preview first to see what changes and to mark "
+"students who missed the assessment; nothing is saved until you confirm."
+msgstr ""
+"Puanlar %(max_score)s üzerinden. Neyin değiştiğini görmek ve değerlendirmeye"
+" girmeyen öğrencileri işaretlemek için önce önizleyin; siz onaylayana kadar "
+"hiçbir şey kaydedilmez."
+
+#: grading/templates/grading/grade_import.html:8
+#: grading/templates/grading/scan_start.html:6
+msgid "Read cover sheets with your phone"
+msgstr "Kapak sayfalarını telefonla okutun"
+
+#: grading/templates/grading/grade_import.html:9
+#, python-format
+msgid ""
+"A grade here replaces the student's %(name)s in every score, even when it is"
+" lower. Students without a grade here keep their %(name)s; a student marked "
+"absent here keeps it too."
+msgstr ""
+"Buraya girilen not, daha düşük olsa bile öğrencinin %(name)s notunun yerine "
+"her puanda geçer. Burada notu olmayan öğrencinin %(name)s notu kalır; burada"
+" girmedi olarak işaretlenen öğrencinin de kalır."
+
+#: grading/templates/grading/grade_import.html:30
+#, python-format
+msgid "%(counter)s student marked absent"
+msgid_plural "%(counter)s students marked absent"
+msgstr[0] "%(counter)s öğrenci devamsız işaretlendi"
+msgstr[1] "%(counter)s öğrenci devamsız işaretlendi"
+
+#: grading/templates/grading/grade_import.html:49
+msgid "Replaced grades"
+msgstr "Yerine geçen notlar"
+
+#: grading/templates/grading/grade_import.html:55
+msgid "In no file"
+msgstr "Hiçbir dosyada yok"
+
+#: grading/templates/grading/grade_import.html:56
+msgid ""
+"Tick the students who missed the assessment. They count as 0. Leave the rest"
+" without a grade."
+msgstr ""
+"Değerlendirmeye girmeyen öğrencileri işaretleyin. Onlar 0 olarak sayılır. "
+"Gerisini notsuz bırakın."
+
+#: grading/templates/grading/grade_import.html:58
+#, python-format
+msgid "%(number)s was absent"
+msgstr "%(number)s devamsızdı"
+
+#: grading/templates/grading/grade_import.html:64
+msgid "Kept as they are"
+msgstr "Oldukları gibi bırakıldı"
+
+#: grading/templates/grading/grade_import.html:65
+msgid "In no file, but already graded."
+msgstr "Hiçbir dosyada yok, ama zaten notlandırılmış."
+
+#: grading/templates/grading/home.html:5
+msgid "Every course in the department"
+msgstr "Bölümdeki her ders"
+
+#: grading/templates/grading/home.html:5
+msgid "Your courses"
+msgstr "Dersleriniz"
+
+#: grading/templates/grading/home.html:7
+msgid ""
+"Open a class report to see learning and program outcome scores for every "
+"student."
+msgstr ""
+"Her öğrenci için öğrenme çıktısı ve program çıktısı puanlarını görmek üzere "
+"bir ders raporu açın."
+
+#: grading/templates/grading/home.html:8
+msgid ""
+"Import an assessment's grades from CSV, then read the class report. Scores "
+"update as soon as grades are saved."
+msgstr ""
+"Bir değerlendirmenin notlarını CSV'den içe aktarın, sonra ders raporunu "
+"okuyun. Notlar kaydedilir kaydedilmez puanlar güncellenir."
+
+#: grading/templates/grading/home.html:23
+#, python-format
+msgid "%(counter)s course"
+msgid_plural "%(counter)s courses"
+msgstr[0] "%(counter)s ders"
+msgstr[1] "%(counter)s ders"
+
+#: grading/templates/grading/home.html:31
+msgid "No course offerings yet. Add them in the admin."
+msgstr "Henüz ders açılışı yok. Yönetim panelinden ekleyin."
+
+#: grading/templates/grading/home.html:31
+msgid "You are not listed as an instructor of any course yet."
+msgstr "Henüz hiçbir dersin öğretim üyesi olarak listelenmiyorsunuz."
+
+#: grading/templates/grading/home.html:31
+msgid ""
+"Your account has no role yet. Ask the department to add you as an instructor"
+" or student."
+msgstr ""
+"Hesabınızın henüz bir rolü yok. Bölümden sizi öğretim üyesi veya öğrenci "
+"olarak eklemesini isteyin."
+
+#: grading/templates/grading/how_it_works.html:3
+#: grading/templates/grading/how_it_works.html:6
 msgid "How aculator works"
 msgstr "aculator nasıl çalışır"
 
+#: grading/templates/grading/how_it_works.html:7
 msgid "From two grades to a program outcome."
 msgstr "İki nottan bir program çıktısına."
 
+#: grading/templates/grading/how_it_works.html:8
 msgid ""
 "Elif is the student in the project guidelines' example. Follow her two "
 "grades through her learning outcomes (LO) to the program outcomes (PO) on "
@@ -1520,16 +1438,23 @@ msgstr ""
 "izleyin. Bu sayfadaki her sayıyı, her öğrencinin puanını hesaplayan kodun "
 "kendisi hesaplıyor."
 
+#: grading/templates/grading/how_it_works.html:33
+#: grading/templates/grading/how_it_works.html:83
 msgid "Midterm"
 msgstr "Ara sınav"
 
-msgid "Project"
-msgstr "Proje"
-
+#: grading/templates/grading/how_it_works.html:35
+#: grading/templates/grading/how_it_works.html:38
 #, python-format
 msgid "%(value)s to PO1"
 msgstr "PO1'e %(value)s"
 
+#: grading/templates/grading/how_it_works.html:36
+#: grading/templates/grading/how_it_works.html:83
+msgid "Project"
+msgstr "Proje"
+
+#: grading/templates/grading/how_it_works.html:51
 msgid ""
 "Grades, learning outcomes, program outcomes. A thicker line carries more "
 "weight."
@@ -1537,9 +1462,11 @@ msgstr ""
 "Notlar, öğrenme çıktıları, program çıktıları. Kalın çizgi daha çok ağırlık "
 "taşır."
 
+#: grading/templates/grading/how_it_works.html:56
 msgid "Two grades"
 msgstr "İki not"
 
+#: grading/templates/grading/how_it_works.html:57
 #, python-format
 msgid ""
 "Elif scores %(midterm)s on the midterm and %(project)s on the project, both "
@@ -1551,12 +1478,11 @@ msgstr ""
 "yapıştırır ya da ALMS'den çeker. Her not, alınabilecek en yüksek puanın "
 "yüzdesine çevrilir."
 
+#: grading/templates/grading/how_it_works.html:60
 msgid "Learning outcome 1"
 msgstr "Öğrenme çıktısı 1"
 
-msgid "Learning outcome 2"
-msgstr "Öğrenme çıktısı 2"
-
+#: grading/templates/grading/how_it_works.html:61
 #, python-format
 msgid ""
 "The instructor decides how much each assessment measures each learning "
@@ -1565,6 +1491,11 @@ msgstr ""
 "Her değerlendirmenin her öğrenme çıktısını ne kadar ölçtüğüne öğretim üyesi "
 "karar verir. LO1'de ara sınavın ağırlığı %(a)s, projeninki %(b)s."
 
+#: grading/templates/grading/how_it_works.html:65
+msgid "Learning outcome 2"
+msgstr "Öğrenme çıktısı 2"
+
+#: grading/templates/grading/how_it_works.html:66
 #, python-format
 msgid ""
 "LO2 leans on the project: %(a)s for the midterm, %(b)s for the project. "
@@ -1573,17 +1504,17 @@ msgstr ""
 "LO2 daha çok projeye dayanır: ara sınav %(a)s, proje %(b)s. Toplam ağırlığa "
 "bölmek puanı 100 üzerinden tutar."
 
+#: grading/templates/grading/how_it_works.html:68
 #, python-format
 msgid "On screen this is %(shown)s; underneath, aculator keeps every digit."
 msgstr ""
 "Ekranda %(shown)s görünür; arka planda aculator bütün basamakları saklar."
 
+#: grading/templates/grading/how_it_works.html:71
 msgid "Program outcome 1"
 msgstr "Program çıktısı 1"
 
-msgid "Program outcome 2"
-msgstr "Program çıktısı 2"
-
+#: grading/templates/grading/how_it_works.html:72
 #, python-format
 msgid ""
 "Each learning outcome supports the department's program outcomes at a level "
@@ -1594,6 +1525,7 @@ msgstr ""
 " destekler; düzey, ağırlık gibi çalışır. LO1, PO1'i %(a)s. düzeyde, LO2 ise "
 "%(b)s. düzeyde destekler."
 
+#: grading/templates/grading/how_it_works.html:74
 #, python-format
 msgid ""
 "Rounding LO2 down to %(lo2)s first, as the project brief does, gives "
@@ -1604,6 +1536,11 @@ msgstr ""
 "çıkar. aculator bütün basamakları saklar ve kılavuzdaki gibi %(right)s "
 "bulur."
 
+#: grading/templates/grading/how_it_works.html:77
+msgid "Program outcome 2"
+msgstr "Program çıktısı 2"
+
+#: grading/templates/grading/how_it_works.html:78
 #, python-format
 msgid ""
 "Only LO2 supports PO2, so PO2 is LO2: %(po2)s. The midterm still reaches it,"
@@ -1612,9 +1549,11 @@ msgstr ""
 "PO2'yi yalnız LO2 destekler, bu yüzden PO2, LO2'ye eşittir: %(po2)s. Ara "
 "sınav da ona LO2 üzerinden ulaşır."
 
+#: grading/templates/grading/how_it_works.html:81
 msgid "Back to the grades"
 msgstr "Notlara dönüş"
 
+#: grading/templates/grading/how_it_works.html:82
 msgid ""
 "Every step is a weighted mean. So a program outcome splits exactly into what"
 " each grade gave it, and selecting a score on a profile shows this split."
@@ -1623,9 +1562,11 @@ msgstr ""
 " ona kattığı paylara tam olarak ayrılır. Profilde bir puanı seçtiğinizde bu "
 "dağılım görünür."
 
+#: grading/templates/grading/how_it_works.html:86
 msgid "Every course she takes"
 msgstr "Aldığı tüm dersler"
 
+#: grading/templates/grading/how_it_works.html:87
 msgid ""
 "A program outcome collects evidence from every course that supports it, each"
 " counted by its ECTS."
@@ -1633,6 +1574,7 @@ msgstr ""
 "Bir program çıktısı, onu destekleyen her dersten kanıt toplar ve her ders "
 "AKTS'si kadar sayılır."
 
+#: grading/templates/grading/how_it_works.html:88
 #, python-format
 msgid ""
 "For example: Elif's course has %(ects)s ECTS and gives her PO1 %(po1)s. A "
@@ -1643,6 +1585,7 @@ msgstr ""
 "%(second_ects)s AKTS'lik ikinci bir ders %(second)s veriyor. PO1'i %(both)s "
 "olur."
 
+#: grading/templates/grading/how_it_works.html:89
 #, python-format
 msgid ""
 "The department splits each program outcome into components. The outcome is "
@@ -1651,9 +1594,11 @@ msgstr ""
 "Bölüm her program çıktısını bileşenlere ayırır. Çıktı, her bileşeni "
 "%(target)s puana ulaştığında karşılanmış sayılır."
 
+#: grading/templates/grading/how_it_works.html:94
 msgid "What Elif sees"
 msgstr "Elif ne görür"
 
+#: grading/templates/grading/how_it_works.html:95
 msgid ""
 "Her profile: one number per program outcome, red when a component is below "
 "the target. The real profile also compares each score with the department "
@@ -1663,38 +1608,442 @@ msgstr ""
 "kırmızı. Gerçek profil, yeterince öğrencinin puanı olduğunda her puanı bölüm"
 " ortalamasıyla da karşılaştırır."
 
+#: grading/templates/grading/how_it_works.html:100
+#: grading/templates/grading/how_it_works.html:105
 #, python-format
 msgid "target %(target)s, met"
 msgstr "hedef %(target)s, karşılandı"
 
+#: grading/templates/grading/how_it_works.html:100
+#: grading/templates/grading/how_it_works.html:105
 #, python-format
 msgid "target %(target)s, not met"
 msgstr "hedef %(target)s, karşılanmadı"
 
+#: grading/templates/grading/how_it_works.html:108
 msgid "Open your outcomes"
 msgstr "Çıktılarınızı açın"
 
+#: grading/templates/grading/how_it_works.html:108
 msgid "Open your courses"
 msgstr "Derslerinizi açın"
 
+#: grading/templates/grading/how_it_works.html:108
 msgid "Sign in to see your own"
 msgstr "Kendi puanlarınızı görmek için giriş yapın"
 
-#: grading/templates/grading/_import_files.html
-msgid "Optical reader lists"
-msgstr "Optik okuyucu listeleri"
+#: grading/templates/grading/language_switch.html:3
+msgid "Language"
+msgstr "Dil"
 
-#: grading/templates/grading/_import_files.html
+#: grading/templates/grading/po_detail.html:5
+msgid "how the score was computed"
+msgstr "puanın nasıl hesaplandığı"
+
+#: grading/templates/grading/po_detail.html:8
 msgid ""
-"can be uploaded as they are. The Öğrenci No and Not columns are read, the "
-"other columns are skipped."
+"Only one assessment so far. The profile shows this as thin evidence, not as "
+"a score, until a second one is graded."
 msgstr ""
-"olduğu gibi yüklenebilir. Öğrenci No ve Not sütunları okunur, diğer "
-"sütunlar atlanır."
+"Şimdiye kadar yalnızca bir değerlendirme var. İkincisi notlandırılana kadar "
+"profil bunu bir puan olarak değil, zayıf kanıt olarak gösterir."
 
+#: grading/templates/grading/po_detail.html:9
+msgid ""
+"Each grade, as a percentage of its maximum, counts with the weight it "
+"reaches the PO with: through the learning outcomes it feeds, the PO "
+"components, and the ECTS of its course. Rounded here for reading; the sum is"
+" exact before rounding."
+msgstr ""
+"Her not, maksimumunun yüzdesi olarak, PÇ'ye ulaştığı ağırlıkla sayılır: "
+"beslediği öğrenme çıktıları, PÇ bileşenleri ve dersinin AKTS'si üzerinden. "
+"Burada okunması için yuvarlanmıştır; toplam yuvarlamadan önce tamdır."
+
+#: grading/templates/grading/po_detail.html:11
 #, python-format
-msgid "%(location)s: Expected %(n)s columns as in the header, found %(found)s."
-msgstr "%(location)s: Başlıktaki gibi %(n)s sütun bekleniyordu, %(found)s bulundu."
+msgid "From grades to %(po)s"
+msgstr "Notlardan çıktıya: %(po)s"
+
+#: grading/templates/grading/po_detail.html:12
+msgid ""
+"The chart needs a wider screen. The tables below show the same numbers."
+msgstr ""
+"Grafik daha geniş bir ekran gerektirir. Aşağıdaki tablolar aynı sayıları "
+"gösterir."
+
+#: grading/templates/grading/po_detail.html:15
+#, python-format
+msgid ""
+"Left, every grade that counts; middle, the learning outcomes; right, %(po)s."
+" Height is the score, line width the weight that flows along it."
+msgstr ""
+"Solda, sayılan her not; ortada, öğrenme çıktıları; sağda, %(po)s. Yükseklik "
+"puanı, çizgi kalınlığı o çizgi boyunca akan ağırlığı gösterir."
+
+#: grading/templates/grading/po_detail.html:18
+msgid "What each grade contributed"
+msgstr "Her notun katkısı"
+
+#: grading/templates/grading/po_detail.html:21
+#, python-format
+msgid ""
+"Grades that feed %(po)s, with their weight in the PO and their contribution."
+msgstr ""
+"Bu çıktıyı (%(po)s) besleyen notlar, PÇ'deki ağırlıkları ve katkılarıyla."
+
+#: grading/templates/grading/po_detail.html:22
+msgid "Grade"
+msgstr "Not"
+
+#: grading/templates/grading/po_detail.html:22
+#: grading/templates/grading/po_detail.html:39
+#, python-format
+msgid "Weight in %(po)s"
+msgstr "%(po)s içindeki ağırlık"
+
+#: grading/templates/grading/po_detail.html:22
+msgid "Contribution"
+msgstr "Katkı"
+
+#: grading/templates/grading/po_detail.html:32
+#, python-format
+msgid ""
+"%(course)s %(name)s %(percent)s is not counted: the %(makeup)s "
+"(%(makeup_percent)s) replaces it, as the regulation says (article 32/9)."
+msgstr ""
+"%(course)s %(name)s %(percent)s sayılmıyor: yönetmelik gereği (madde 32/9) "
+"yerine %(makeup)s (%(makeup_percent)s) geçiyor."
+
+#: grading/templates/grading/po_detail.html:35 grading/views.py:499
+msgid "Learning outcomes"
+msgstr "Öğrenme çıktıları"
+
+#: grading/templates/grading/po_detail.html:38
+#, python-format
+msgid "Learning outcomes that feed %(po)s."
+msgstr "Bu çıktıyı (%(po)s) besleyen öğrenme çıktıları."
+
+#: grading/templates/grading/po_detail.html:39
+#: grading/templates/grading/syllabus_import.html:36
+msgid "Learning outcome"
+msgstr "Öğrenme çıktısı"
+
+#: grading/templates/grading/scan_board.html:3
+#: grading/templates/grading/scan_board.html:6
+msgid "Reading cover sheets"
+msgstr "Kapak sayfaları okunuyor"
+
+#: grading/templates/grading/scan_board.html:10
+msgid "Print the cover sheets"
+msgstr "Kapak sayfalarını yazdırın"
+
+#: grading/templates/grading/scan_board.html:10
+#, python-format
+msgid ", one for %(counter)s student"
+msgid_plural ", one for each of %(counter)s students"
+msgstr[0] ", %(counter)s öğrenci için birer tane"
+msgstr[1] ", %(counter)s öğrencinin her biri için bir tane"
+
+#: grading/templates/grading/scan_board.html:10
+msgid ""
+"Write the points of each question in its two boxes, one digit per box, and "
+"the total in the last three."
+msgstr ""
+"Her sorunun puanını iki kutusuna, her kutuya bir rakam olacak şekilde, "
+"toplamı da son üç kutuya yazın."
+
+#: grading/templates/grading/scan_board.html:11
+msgid ""
+"Point your phone's camera at this code and open the link. Allow the camera."
+msgstr ""
+"Telefonunuzun kamerasını bu koda tutun ve bağlantıyı açın. Kameraya izin "
+"verin."
+
+#: grading/templates/grading/scan_board.html:12
+msgid ""
+"Show the sheets one by one. The phone reads a sheet when both codes of its "
+"strip are in view, and the row appears below."
+msgstr ""
+"Kâğıtları tek tek gösterin. Şeridin iki kodu da göründüğünde telefon kâğıdı "
+"okur, satır aşağıda belirir."
+
+#: grading/templates/grading/scan_board.html:15
+#, python-format
+msgid "The phone link works until %(until)s."
+msgstr "Telefon bağlantısı %(until)s saatine dek geçerli."
+
+#: grading/templates/grading/scan_board.html:18
+msgid "What the phone read"
+msgstr "Telefonun okudukları"
+
+#: grading/templates/grading/scan_board.html:21
+msgid "Sum"
+msgstr "Toplam"
+
+#: grading/templates/grading/scan_board.html:21
+msgid "Written total"
+msgstr "Yazılan toplam"
+
+#: grading/templates/grading/scan_board.html:25
+msgid "Download for Excel"
+msgstr "Excel için indir"
+
+#: grading/templates/grading/scan_board.html:29
+msgid "Send the sums to the import preview"
+msgstr "Toplamları içe aktarma önizlemesine gönder"
+
+#: grading/templates/grading/scan_board.html:32
+msgid ""
+"Marked cells: the model was unsure, the box was empty, or the points are "
+"over the maximum. Type over a cell to correct it."
+msgstr ""
+"İşaretli hücreler: model emin değil, kutu boş ya da puan en yüksek puanın "
+"üstünde. Düzeltmek için hücreye yazın."
+
+#: grading/templates/grading/scan_phone.html:3
+msgid "Scan"
+msgstr "Tara"
+
+#: grading/templates/grading/scan_phone.html:14
+msgid "Take a photo instead"
+msgstr "Fotoğraf çek"
+
+#: grading/templates/grading/scan_sheets.html:6
+msgid "Cover sheets"
+msgstr "Kapak sayfaları"
+
+#: grading/templates/grading/scan_sheets.html:30
+msgid "Print"
+msgstr "Yazdır"
+
+#: grading/templates/grading/scan_sheets.html:30
+#, python-format
+msgid "%(counter)s sheet"
+msgid_plural "%(counter)s sheets"
+msgstr[0] "%(counter)s kâğıt"
+msgstr[1] "%(counter)s kâğıt"
+
+#: grading/templates/grading/scan_sheets.html:36
+msgid ""
+"For the grader: one digit per box, 7 as 0 7. Keep the strip flat and both "
+"codes visible when you scan."
+msgstr ""
+"Değerlendiren için: her kutuya bir rakam, 7 için 0 7. Tararken şerit düz "
+"dursun, iki kod da görünsün."
+
+#: grading/templates/grading/scan_sheets.html:41
+msgid "Total"
+msgstr "Toplam"
+
+#: grading/templates/grading/scan_sheets.html:45
+msgid "Exam pages follow."
+msgstr "Sınav sayfaları bundan sonra gelir."
+
+#: grading/templates/grading/scan_start.html:3
+msgid "Read cover sheets"
+msgstr "Kapak sayfalarını oku"
+
+#: grading/templates/grading/scan_start.html:7
+msgid ""
+"aculator prints a cover sheet for each student with a box for every "
+"question. You write the points in the boxes while grading, then show the "
+"sheets to your phone's camera: no app to install, and the photos stay on the"
+" phone. The table fills in on this computer, you correct it, take it to "
+"Excel or send the totals to the import preview."
+msgstr ""
+"aculator her öğrenci için, her soruya bir kutusu olan bir kapak sayfası "
+"basar. Değerlendirirken puanları kutulara yazarsınız, sonra kâğıtları "
+"telefonunuzun kamerasına gösterirsiniz: yüklenecek uygulama yok, fotoğraflar"
+" telefonda kalır. Tablo bu bilgisayarda dolar; düzeltir, Excel'e alır ya da "
+"toplamları içe aktarma önizlemesine gönderirsiniz."
+
+#: grading/templates/grading/scan_start.html:11
+#, python-format
+msgid "Points of each question, at most %(max_questions)s questions"
+msgstr "Her sorunun puanı, en çok %(max_questions)s soru"
+
+#: grading/templates/grading/scan_start.html:13
+#, python-format
+msgid ""
+"For example 15, 17, 16, 18, 17, 17. The total goes to the import out of "
+"%(max_score)s."
+msgstr ""
+"Örneğin 15, 17, 16, 18, 17, 17. Toplam, %(max_score)s üzerinden içe "
+"aktarılır."
+
+#: grading/templates/grading/scan_start.html:14
+msgid "Start reading"
+msgstr "Okumaya başla"
+
+#: grading/templates/grading/scan_start.html:17
+msgid "Earlier sessions"
+msgstr "Önceki oturumlar"
+
+#: grading/templates/grading/student_profile.html:3
+msgid "program outcomes"
+msgstr "program çıktıları"
+
+#: grading/templates/grading/student_profile.html:5
+#, python-format
+msgid "%(code)s, %(term)s class report"
+msgstr "%(code)s, %(term)s ders raporu"
+
+#: grading/templates/grading/student_profile.html:5
+msgid "Your program outcomes"
+msgstr "Program çıktılarınız"
+
+#: grading/templates/grading/student_profile.html:7
+#, python-format
+msgid ""
+"Each score is weighted by ECTS across every course you have taken.\n"
+"  A PO is met when each of its components reaches %(target)s. The department figure is the mean of all students, shown once at least %(min_students)s have a score, so no one else's score can be worked out."
+msgstr ""
+"Her puan, aldığınız tüm dersler genelinde AKTS ile ağırlıklandırılır.\n"
+"  Bir PÇ, her bileşeni %(target)s puana ulaştığında karşılanmış sayılır. Bölüm değeri, başka hiç kimsenin puanı çıkarılamayacak şekilde, en az %(min_students)s öğrencinin puanı olduğunda gösterilen tüm öğrencilerin ortalamasıdır."
+
+#: grading/templates/grading/student_profile.html:9
+#, python-format
+msgid ""
+"Each score is weighted by ECTS across every course the student has taken.\n"
+"  A PO is met when each of its components reaches %(target)s. The department figure is the mean of all students, shown once at least %(min_students)s have a score, so no one else's score can be worked out."
+msgstr ""
+"Her puan, öğrencinin aldığı tüm dersler genelinde AKTS ile ağırlıklandırılır.\n"
+"  Bir PÇ, her bileşeni %(target)s puana ulaştığında karşılanmış sayılır. Bölüm değeri, başka hiç kimsenin puanı çıkarılamayacak şekilde, en az %(min_students)s öğrencinin puanı olduğunda gösterilen tüm öğrencilerin ortalamasıdır."
+
+#: grading/templates/grading/student_profile.html:11
+#, python-format
+msgid ""
+"Each score is weighted by ECTS across the courses you teach this student; their other courses are not included.\n"
+"  A PO is met when each of its components reaches %(target)s. The department figure is the mean of all students, shown once at least %(min_students)s have a score, so no one else's score can be worked out."
+msgstr ""
+"Her puan, bu öğrenciye verdiğiniz dersler genelinde AKTS ile ağırlıklandırılır; öğrencinin diğer dersleri dahil değildir.\n"
+"  Bir PÇ, her bileşeni %(target)s puana ulaştığında karşılanmış sayılır. Bölüm değeri, başka hiç kimsenin puanı çıkarılamayacak şekilde, en az %(min_students)s öğrencinin puanı olduğunda gösterilen tüm öğrencilerin ortalamasıdır."
+
+#: grading/templates/grading/student_profile.html:15
+msgid "Since your last visit:"
+msgstr "Son ziyaretinizden bu yana:"
+
+#: grading/templates/grading/student_profile.html:25
+#, python-format
+msgid "%(code)s, one graded assessment so far, see it"
+msgstr "%(code)s, şimdiye kadar bir notlandırılmış değerlendirme, görüntüle"
+
+#: grading/templates/grading/student_profile.html:27
+#, python-format
+msgid "%(code)s %(own)s, below target, how it was computed"
+msgstr "%(code)s %(own)s, hedefin altında, nasıl hesaplandığı"
+
+#: grading/templates/grading/student_profile.html:27
+#, python-format
+msgid "%(code)s %(own)s, below the department mean, how it was computed"
+msgstr "%(code)s %(own)s, bölüm ortalamasının altında, nasıl hesaplandığı"
+
+#: grading/templates/grading/student_profile.html:27
+#, python-format
+msgid "%(code)s %(own)s, how it was computed"
+msgstr "%(code)s %(own)s, nasıl hesaplandığı"
+
+#: grading/templates/grading/student_profile.html:34
+msgid "one assessment so far, too thin for a score"
+msgstr "şimdiye kadar bir değerlendirme, bir puan için çok az"
+
+#: grading/templates/grading/student_profile.html:35
+#, python-format
+msgid "%(components)s below %(target)s"
+msgstr "%(components)s, %(target)s altında"
+
+#: grading/templates/grading/student_profile.html:36
+#, python-format
+msgid "%(components)s no evidence yet"
+msgstr "%(components)s henüz kanıt yok"
+
+#: grading/templates/grading/student_profile.html:37
+#, python-format
+msgid "department %(department)s"
+msgstr "bölüm %(department)s"
+
+#: grading/templates/grading/student_profile.html:37
+msgid "no department figure, too few students"
+msgstr "bölüm değeri yok, çok az öğrenci"
+
+#: grading/templates/grading/student_profile.html:38
+msgid "not enough graded evidence"
+msgstr "yeterli notlandırılmış kanıt yok"
+
+#: grading/templates/grading/student_profile.html:45
+msgid "Blue"
+msgstr "Mavi"
+
+#: grading/templates/grading/student_profile.html:45
+msgid "target met, at or above the department mean"
+msgstr "hedef karşılandı, bölüm ortalamasında veya üzerinde"
+
+#: grading/templates/grading/student_profile.html:46
+msgid "Black"
+msgstr "Siyah"
+
+#: grading/templates/grading/student_profile.html:46
+msgid "target met, below the department mean"
+msgstr "hedef karşılandı, bölüm ortalamasının altında"
+
+#: grading/templates/grading/student_profile.html:47
+msgid "Red"
+msgstr "Kırmızı"
+
+#: grading/templates/grading/student_profile.html:47
+#, python-format
+msgid "a component below %(target)s"
+msgstr "%(target)s altında bir bileşen"
+
+#: grading/templates/grading/student_profile.html:48
+msgid "a single assessment so far"
+msgstr "şimdiye kadar tek bir değerlendirme"
+
+#: grading/templates/grading/student_profile.html:49
+msgid "no graded evidence yet"
+msgstr "henüz notlandırılmış kanıt yok"
+
+#: grading/templates/grading/student_profile.html:51
+msgid "Select a score to see what each grade contributed."
+msgstr "Her notun katkısını görmek için bir puan seçin."
+
+#: grading/templates/grading/student_profile.html:53
+msgid "As a table"
+msgstr "Tablo olarak"
+
+#: grading/templates/grading/student_profile.html:56
+msgid "The same scores for screen readers and printing."
+msgstr "Ekran okuyucular ve yazdırma için aynı puanlar."
+
+#: grading/templates/grading/student_profile.html:57
+msgid "You"
+msgstr "Siz"
+
+#: grading/templates/grading/student_profile.html:57
+#, python-format
+msgid "Target %(target)s"
+msgstr "Hedef %(target)s"
+
+#: grading/templates/grading/student_profile.html:64
+msgid "not yet"
+msgstr "henüz değil"
+
+#: grading/templates/grading/student_profile.html:64
+msgid "not met"
+msgstr "karşılanmadı"
+
+#: grading/templates/grading/student_profile.html:64
+msgid "met"
+msgstr "karşılandı"
+
+#: grading/templates/grading/student_profile.html:71
+msgid "No attempt shown here counts in the scores."
+msgstr "Burada görünen denemelerin hiçbiri puanlara girmiyor."
+
+#: grading/templates/grading/student_profile.html:71
+msgid "No graded work yet, so there is nothing to show."
+msgstr ""
+"Henüz notlandırılmış bir çalışma yok, bu yüzden gösterilecek bir şey yok."
 
 #: grading/templates/grading/student_profile.html:75
 msgid "Elective course suggestions"
@@ -1706,9 +2055,9 @@ msgid ""
 "using the latest recorded offering. These are not predicted grades or a "
 "guarantee of availability."
 msgstr ""
-"Dersin kayıtlı en güncel açıldığı dönem esas alınarak, hedefin altında kalan "
-"bileşenlere yönelik katkı düzeylerinin toplamına göre sıralanır. "
-"Bunlar not tahmini değildir ve dersin açılacağını garanti etmez."
+"Dersin kayıtlı en güncel açıldığı dönem esas alınarak, hedefin altında kalan"
+" bileşenlere yönelik katkı düzeylerinin toplamına göre sıralanır. Bunlar not"
+" tahmini değildir ve dersin açılacağını garanti etmez."
 
 #: grading/templates/grading/student_profile.html:82
 msgid "Contribution level total"
@@ -1718,16 +2067,406 @@ msgstr "Toplam katkı düzeyi"
 msgid "level"
 msgstr "düzey"
 
-#: grading/weak_po.py
+#: grading/templates/grading/student_profile.html:94
+msgid "Repeated courses"
+msgstr "Tekrar alınan dersler"
+
+#: grading/templates/grading/student_profile.html:95
+msgid ""
+"A course taken more than once counts once in these scores: its latest "
+"attempt with grades, as the regulation counts the last grade."
+msgstr ""
+"Birden fazla alınan bir ders bu puanlarda bir kez sayılır: notu olan son "
+"denemesi, çünkü yönetmelik son notu esas alır."
+
+#: grading/templates/grading/student_profile.html:98
+msgid "Course"
+msgstr "Ders"
+
+#: grading/templates/grading/student_profile.html:98
+msgid "Term"
+msgstr "Dönem"
+
+#: grading/templates/grading/student_profile.html:98
+msgid "In the scores"
+msgstr "Puanlarda"
+
+#: grading/templates/grading/student_profile.html:104
+msgid "counts"
+msgstr "sayılıyor"
+
+#: grading/templates/grading/student_profile.html:104
+msgid "replaced by a later attempt"
+msgstr "yerini sonraki deneme aldı"
+
+#: grading/templates/grading/student_profile.html:104
+msgid "no grades yet"
+msgstr "henüz not yok"
+
+#: grading/templates/grading/syllabus_import.html:3
+#, python-format
+msgid "%(code)s learning outcomes"
+msgstr "%(code)s öğrenme çıktıları"
+
+#: grading/templates/grading/syllabus_import.html:6
+msgid "Learning outcomes from the course catalogue"
+msgstr "Ders kataloğundan öğrenme çıktıları"
+
+#: grading/templates/grading/syllabus_import.html:7
+msgid ""
+"The learning outcomes and their contribution to each program outcome are "
+"read from the university's Bologna catalogue. Nothing is saved until you "
+"check them and select Save."
+msgstr ""
+"Öğrenme çıktıları ve her birinin program çıktılarına katkısı üniversitenin "
+"Bologna kataloğundan okunur. Siz kontrol edip Kaydet'i seçene kadar hiçbir "
+"şey kaydedilmez."
+
+#: grading/templates/grading/syllabus_import.html:17
+#, python-format
+msgid "%(counter)s learning outcome saved"
+msgid_plural "%(counter)s learning outcomes saved"
+msgstr[0] "%(counter)s öğrenme çıktısı kaydedildi"
+msgstr[1] "%(counter)s öğrenme çıktısı kaydedildi"
+
+#: grading/templates/grading/syllabus_import.html:17
+#, python-format
+msgid "%(counter)s level"
+msgid_plural "%(counter)s levels"
+msgstr[0] "%(counter)s düzey"
+msgstr[1] "%(counter)s düzey"
+
+#: grading/templates/grading/syllabus_import.html:18
+msgid "Next: which assessment measures which LO"
+msgstr "Sıradaki adım: hangi değerlendirme hangi ÖÇ'yü ölçüyor"
+
+#: grading/templates/grading/syllabus_import.html:24
+msgid "Check before saving"
+msgstr "Kaydetmeden önce kontrol edin"
+
+#: grading/templates/grading/syllabus_import.html:32
+#, python-format
+msgid "%(code)s in the catalogue"
+msgstr "Katalogda %(code)s"
+
+#: grading/templates/grading/syllabus_import.html:33
+msgid ""
+"Level 1 is a very low contribution, 5 a very high one; empty means none. A "
+"level for a PO counts for each of its components."
+msgstr ""
+"1 çok düşük, 5 çok yüksek katkı demektir; boş, katkı yok demektir. Bir PÇ "
+"için girilen düzey o PÇ'nin her bileşenine sayılır."
+
+#: grading/templates/grading/syllabus_import.html:43
+#, python-format
+msgid "Now: %(text)s"
+msgstr "Şu an: %(text)s"
+
+#: grading/templates/grading/syllabus_import.html:56
+#, python-format
+msgid "%(codes)s stay as they are."
+msgstr "%(codes)s olduğu gibi kalıyor."
+
+#: grading/templates/grading/syllabus_import.html:57
+msgid "Save learning outcomes and levels"
+msgstr "Öğrenme çıktılarını ve düzeyleri kaydet"
+
+#: grading/templates/grading/syllabus_import.html:63
+#, python-format
+msgid "Read %(code)s from the catalogue"
+msgstr "%(code)s dersini katalogdan oku"
+
+#: grading/templates/grading/syllabus_import.html:68
+msgid "Or upload the course's catalogue page, saved from the browser as HTML:"
+msgstr ""
+"Ya da dersin katalog sayfasını tarayıcıdan HTML olarak kaydedip yükleyin:"
+
+#: grading/templates/grading/syllabus_import.html:70
+msgid "Read the saved page"
+msgstr "Kaydedilen sayfayı oku"
+
+#: grading/templates/grading/syllabus_import.html:74
+msgid "Now"
+msgstr "Şu an"
+
+#: grading/templates/grading/syllabus_import.html:80
+msgid "no PO levels"
+msgstr "PÇ düzeyi yok"
+
+#: grading/templates/registration/login.html:3
+#: grading/templates/registration/login.html:26
+msgid "Sign in"
+msgstr "Giriş yap"
+
+#: grading/templates/registration/login.html:7
+msgid "Program outcomes, from every grade."
+msgstr "Her nottan, program çıktılarına."
+
+#: grading/templates/registration/login.html:8
+msgid ""
+"Instructors import assessment grades. Every learning outcome and program "
+"outcome score follows from them, with no rounding until the number is shown."
+msgstr ""
+"Öğretim üyeleri değerlendirme notlarını içe aktarır. Her öğrenme çıktısı ve "
+"program çıktısı puanı bunlardan türer, sayı gösterilene kadar hiç yuvarlama "
+"yapılmaz."
+
+#: grading/templates/registration/login.html:13
+msgid "Wrong username or password."
+msgstr "Kullanıcı adı veya şifre yanlış."
+
+#: grading/templates/registration/login.html:16
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+#: grading/templates/registration/login.html:21
+msgid "Password"
+msgstr "Şifre"
+
+#: grading/templates/registration/login.html:28
+msgid "Demo, sign in as"
+msgstr "Demo, şu rolle giriş yap"
+
+#: grading/views.py:499
+msgid "Grades"
+msgstr "Notlar"
+
+#: grading/views.py:534
+#, python-format
+msgid "%(from)s to %(to)s: %(percent)s%% of %(po)s"
+msgstr "%(from)s, %(to)s içinde: %(po)s ağırlığının %%%(percent)s kadarı"
+
+#: grading/views.py:576
+msgid "This term is closed. Open it for editing on this page first."
+msgstr "Bu dönem kapandı. Önce bu sayfada düzenlemeye açın."
+
+#: grading/views.py:606
+msgid "Grades changed while you were saving. Reload the page and try again."
+msgstr "Siz kaydederken notlar değişti. Sayfayı yenileyip tekrar deneyin."
+
+#: grading/views.py:616
+msgid ""
+"Someone changed these grades at the same time, so nothing was saved. Choose "
+"the files again."
+msgstr ""
+"Başka bir kullanıcı bu notları aynı anda değiştirdi, bu yüzden hiçbir şey "
+"kaydedilmedi. Dosyaları tekrar seçin."
+
+#: grading/views.py:741
+msgid "The grade grid could not load."
+msgstr "Not tablosu yüklenemedi."
+
+#: grading/views.py:743
+msgid "Name"
+msgstr "Ad"
+
+#: grading/views.py:744
+msgid "Current"
+msgstr "Mevcut"
+
+#: grading/views.py:746
+msgid "Click or Tab to the cell where the paste should start."
+msgstr "Yapıştırmanın başlayacağı hücreye tıklayın veya Tab ile gidin."
+
+#: grading/views.py:747
+msgid "Paste one score column into a score cell."
+msgstr "Tek bir puan sütununu bir puan hücresine yapıştırın."
+
+#: grading/views.py:748
+msgid "Paste student numbers and scores into a student number cell."
+msgstr ""
+"Öğrenci numaralarını ve puanları bir öğrenci numarası hücresine yapıştırın."
+
+#: grading/views.py:749
+msgid "The pasted rows do not fit below the selected cell."
+msgstr "Yapıştırılan satırlar seçilen hücrenin altına sığmıyor."
+
+#: grading/views.py:750
+#, python-format
+msgid "%(n)s rows pasted. Check the student numbers before saving."
+msgstr ""
+"%(n)s satır yapıştırıldı. Kaydetmeden önce öğrenci numaralarını kontrol "
+"edin."
+
+#: grading/views.py:751
+msgid "Saving…"
+msgstr "Kaydediliyor…"
+
+#: grading/views.py:752
+#, python-format
+msgid "%(n)s grade saved."
+msgstr "%(n)s not kaydedildi."
+
+#: grading/views.py:753
+#, python-format
+msgid "%(n)s grades saved."
+msgstr "%(n)s not kaydedildi."
+
+#: grading/views.py:754
+msgid "Nothing was saved. Fix the highlighted cells and try again."
+msgstr ""
+"Hiçbir şey kaydedilmedi. Vurgulanan hücreleri düzeltip tekrar deneyin."
+
+#: grading/views.py:755
+msgid "The save could not be confirmed. Check the grades before retrying."
+msgstr "Kayıt onaylanamadı. Tekrar denemeden önce notları kontrol edin."
+
+#: grading/views.py:761
+msgid "Choose at least one CSV file."
+msgstr "En az bir CSV dosyası seçin."
+
+#: grading/views.py:778 grading/views.py:787
+msgid "Invalid grade grid data."
+msgstr "Geçersiz not tablosu verisi."
+
+#: grading/views.py:798
+msgid "Enter at least one score."
+msgstr "En az bir puan girin."
+
+#: grading/views.py:811
+#, python-format
+msgid "%(username)s: %(old)s to %(new)s"
+msgstr "%(username)s: %(old)s, yeni değer %(new)s"
+
+#: grading/views.py:847 grading/views.py:865
+msgid "The preview is invalid or has expired. Preview the files again."
+msgstr "Önizleme geçersiz veya süresi dolmuş. Dosyaları tekrar önizleyin."
+
+#: grading/views.py:849
+msgid "The maximum score of this assessment changed. Preview the files again."
+msgstr ""
+"Bu değerlendirmenin maksimum puanı değişti. Dosyaları tekrar önizleyin."
+
+#: grading/views.py:851
+msgid "Enrollments in this course changed. Preview the files again."
+msgstr "Bu dersteki kayıtlar değişti. Dosyaları tekrar önizleyin."
+
+#: grading/views.py:853
+msgid ""
+"Grades for this assessment changed after the preview, or it was already "
+"saved. Preview again."
+msgstr ""
+"Bu değerlendirmenin notları önizlemeden sonra değişti, ya da zaten "
+"kaydedildi. Tekrar önizleyin."
+
+#: grading/views.py:855
+msgid "Only students suggested in the preview can be marked absent."
+msgstr "Yalnızca önizlemede önerilen öğrenciler devamsız işaretlenebilir."
+
+#: grading/views.py:918
+msgid "ALMS gradebook access has not been configured."
+msgstr "ALMS not defteri erişimi ayarlanmamış."
+
+#: grading/views.py:932
+msgid "ALMS returned no supported grade items for this course."
+msgstr "ALMS bu ders için alınabilecek bir not öğesi göndermedi."
+
+#: grading/views.py:1029
+msgid "The preview is invalid or has expired. Preview again."
+msgstr "Önizleme geçersiz ya da süresi dolmuş. Tekrar önizleyin."
+
+#: grading/views.py:1053
+msgid "Grades, enrollments, or assessments changed. Preview again."
+msgstr "Notlar, kayıtlar ya da değerlendirmeler değişti. Tekrar önizleyin."
+
+#: grading/views.py:1072
+msgid "Grades changed while saving. Nothing was saved. Preview again."
+msgstr ""
+"Kaydederken notlar değişti. Hiçbir şey kaydedilmedi. Tekrar önizleyin."
+
+#: grading/views.py:1147
+msgid "Choose the saved course page first."
+msgstr "Önce kaydedilen ders sayfasını seçin."
+
+#: grading/views.py:1149
+msgid "The file is larger than 10 MB."
+msgstr "Dosya 10 MB'tan büyük."
+
+#: grading/views.py:1156
+#, python-format
+msgid "Only the first %(n)s learning outcomes are shown."
+msgstr "Yalnız ilk %(n)s öğrenme çıktısı gösteriliyor."
+
+#: grading/views.py:1163
+#, python-format
+msgid ""
+"%(po)s has no components yet, so its levels cannot be saved. Add them in the"
+" admin."
+msgstr ""
+"%(po)s için henüz bileşen yok, bu yüzden düzeyleri kaydedilemez. Yönetim "
+"panelinden ekleyin."
+
+#: grading/views.py:1167
+#, python-format
+msgid ""
+"The catalogue has P%(n)s, which is not a program outcome here; its levels "
+"are left out."
+msgstr ""
+"Katalogda P%(n)s var ama burada böyle bir program çıktısı yok; düzeyleri "
+"alınmadı."
+
+#: grading/views.py:1171
+#, python-format
+msgid ""
+"This page is for %(page)s, not %(course)s. Check it is the right course "
+"before saving."
+msgstr ""
+"Bu sayfa %(course)s için değil, %(page)s için. Kaydetmeden önce doğru ders "
+"olduğunu kontrol edin."
+
+#: grading/views.py:1176
+#, python-format
+msgid ""
+"The catalogue calls this course %(page)s, here it is %(course)s. Check it is"
+" the same course before saving."
+msgstr ""
+"Katalogda bu dersin adı %(page)s, burada %(course)s. Kaydetmeden önce aynı "
+"ders olduğunu kontrol edin."
+
+#: grading/views.py:1214
+msgid "The preview is invalid or has expired. Read the catalogue again."
+msgstr "Önizleme geçersiz veya süresi dolmuş. Kataloğu tekrar okuyun."
+
+#: grading/views.py:1221
+#, python-format
+msgid "LO%(n)s has no text."
+msgstr "ÖÇ%(n)s boş."
+
+#: grading/views.py:1227
+#, python-format
+msgid "LO%(n)s, %(po)s: the level must be 1 to 5."
+msgstr "ÖÇ%(n)s, %(po)s: düzey 1 ile 5 arasında olmalı."
+
+#: grading/views.py:1231
+msgid "There is no learning outcome to save."
+msgstr "Kaydedilecek öğrenme çıktısı yok."
+
+#: grading/views.py:1240
+msgid ""
+"The learning outcomes of this course changed after the preview. Read the "
+"catalogue again."
+msgstr ""
+"Bu dersin öğrenme çıktıları önizlemeden sonra değişti. Kataloğu tekrar "
+"okuyun."
+
+#: grading/views.py:1356
+#, python-format
+msgid "%(assessment)s, %(lo)s: enter a weight from 0 to 100."
+msgstr "%(assessment)s, %(lo)s: 0 ile 100 arasında bir ağırlık girin."
+
+#: grading/views.py:1365
+msgid "The weights changed since this page was opened. Open it again."
+msgstr "Bu sayfa açıldıktan sonra ağırlıklar değişti. Sayfayı yeniden açın."
+
+#: grading/weak_po.py:72
 #, python-format
 msgid "%(code)s is below target"
 msgstr "%(code)s hedefin altında"
 
-#: grading/weak_po.py
+#: grading/weak_po.py:73
 #, python-format
 msgid ""
-"The department score of %(code)s fell from %(old)s to %(new)s; the target "
-"is %(target)s."
+"The department score of %(code)s fell from %(old)s to %(new)s; the target is"
+" %(target)s."
 msgstr ""
-"%(code)s bölüm puanı %(old)s puandan %(new)s puana düştü; hedef "
-"%(target)s."
+"%(code)s bölüm puanı %(old)s puandan %(new)s puana düştü; hedef %(target)s."

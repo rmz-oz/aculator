@@ -26,6 +26,7 @@ from .models import (
     LOPOWeight,
     POComponent,
     ProgramOutcome,
+    ScanSession,
     Term,
 )
 
@@ -43,7 +44,17 @@ ALLOWED = {
     "student_profile": ("get", {"student", "teacher", "head"}),
     "po_detail": ("get", {"student", "teacher", "head"}),
     "open_closed_term": ("post", {"teacher"}),
+    "scan_start": ("get", {"teacher"}),
+    "scan_board": ("get", {"teacher"}),
+    "scan_sheets": ("get", {"teacher"}),
+    "scan_rows": ("get", {"teacher"}),
+    "scan_export": ("get", {"teacher"}),
+    "scan_edit": ("post", {"teacher"}),
 }
+
+# The phone opens these without signing in: the token in the address is the
+# key, and it ends a day after the session starts (test_scan checks both).
+PHONE_LINKS = {"scan_phone", "scan_sheet_post"}
 
 
 class AccessMatrixTests(TestCase):
@@ -76,6 +87,7 @@ class AccessMatrixTests(TestCase):
         head.groups.add(groups[HEAD])
         cls.people["head"] = head
         offering, final, student = offerings[""]
+        token = ScanSession.objects.create(assessment=final, created_by=cls.people["teacher"], question_max=[50, 50]).token
         cls.urls = {
             "course_report": reverse("course_report", args=[offering.pk]),
             "syllabus_import": reverse("syllabus_import", args=[offering.pk]),
@@ -86,6 +98,8 @@ class AccessMatrixTests(TestCase):
             "student_profile": reverse("student_profile", args=[student.pk]),
             "po_detail": reverse("po_detail", args=[student.pk, "PO1"]),
             "open_closed_term": reverse("open_closed_term", args=[offering.pk]),
+            "scan_start": reverse("scan_start", args=[final.pk]),
+            **{name: reverse(name, args=[token]) for name in ("scan_board", "scan_sheets", "scan_rows", "scan_export", "scan_edit")},
         }
 
     def test_each_role_opens_only_its_own(self):
@@ -101,7 +115,7 @@ class AccessMatrixTests(TestCase):
                         self.assertIn(reverse("login"), response["Location"])
                     elif role in allowed:
                         # 503: ALMS is not set up in the tests, and the page says so.
-                        self.assertIn(response.status_code, (200, 302, 503) if name == "alms_grade_import" else (200, 302))
+                        self.assertIn(response.status_code, {"alms_grade_import": (200, 302, 503), "scan_edit": (400,)}.get(name, (200, 302)))
                         if response.status_code == 302:
                             self.assertNotIn(reverse("login"), response["Location"])
                     else:
@@ -112,4 +126,4 @@ class AccessMatrixTests(TestCase):
             pattern.name for pattern in get_resolver().url_patterns
             if getattr(pattern, "name", None) and "<" in str(pattern.pattern) and pattern.name != "demo_switch"
         }
-        self.assertEqual(with_ids, set(ALLOWED))
+        self.assertEqual(with_ids, set(ALLOWED) | PHONE_LINKS)

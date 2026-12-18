@@ -644,3 +644,31 @@ td.trend circle.below { fill: var(--red); }
 .po-action label { display: block; margin: 16px 0 6px; color: var(--muted); font-size: 15px; }
 .po-action textarea { width: 100%; font: inherit; resize: vertical; }
 .po-action .notice { margin: 8px 0 0; }
+
+/* Reading cover sheets with a phone (decision 0014) */
+.scan-start { display: grid; gap: 10px; max-width: 520px; margin-top: 24px; }
+.scan-start input { font: inherit; font-size: 18px; padding: 10px 12px; }
+.scan-pair { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 24px; }
+.scan-qr svg { width: 200px; height: 200px; display: block; }
+.scan-steps { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 10px; }
+.scan-link { overflow-wrap: anywhere; }
+.scan-table { border-collapse: collapse; margin-top: 12px; }
+.scan-table th, .scan-table td { padding: 6px 8px; text-align: start; vertical-align: top; }
+.scan-table tbody tr:nth-child(odd) { background: #F4F5F7; }
+.scan-table input { width: 3.2em; font: inherit; font-size: 16px; padding: 4px 6px; }
+.scan-table img { display: block; height: 30px; margin-top: 4px; image-rendering: pixelated; }
+.scan-table td.flag { background: #FDECEE; box-shadow: inset 3px 0 0 var(--red); }
+.scan-table td.edited input { color: var(--blue); }
+.scan-table .num { font-variant-numeric: tabular-nums; font-weight: 700; }
+.scan-recent { padding-inline-start: 1.2em; }
+.phone-scan .viewer { position: relative; background: #111; border-radius: 8px; overflow: hidden; aspect-ratio: 3 / 4; max-height: 70vh; }
+.phone-scan video, .phone-scan canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.phone-scan video { object-fit: contain; }
+.phone-scan canvas { object-fit: contain; }
+.scan-status { font-size: 18px; font-weight: 700; min-height: 2.6em; margin: 12px 0; }
+.scan-status[data-tone="ok"] { color: #1A7F37; }
+.scan-status[data-tone="warn"] { color: var(--red); }
+.scan-done { padding-inline-start: 1.4em; font-variant-numeric: tabular-nums; }
+.scan-done li[data-state="sending"], .scan-done li[data-state="retry"] { color: var(--muted); }
+.scan-done li[data-state="failed"] { color: var(--red); }
+@media (max-width: 760px) { .scan-pair { grid-template-columns: minmax(0, 1fr); } }
