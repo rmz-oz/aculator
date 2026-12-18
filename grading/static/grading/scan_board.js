@@ -70,6 +70,14 @@
 
   // The sums as student_number,score, put into the import form's file input.
   document.getElementById("scan-import").addEventListener("submit", (event) => {
+    const over = rows.filter((r) => sum(r) > cfg.max_score || r.scores.some((s, i) => s !== null && s > cfg.question_max[i]));
+    if (over.length) {
+      event.preventDefault();
+      summary.textContent = `${S.fix_first} ${over.map((r) => r.student).join(", ")}`;
+      summary.dataset.tone = "warn";
+      return;
+    }
+    summary.dataset.tone = "";
     const lines = ["student_number,score", ...rows.map((r) => `${r.student},${sum(r)}`)];
     const file = new File([lines.join("\n") + "\n"], "scanned_sheets.csv", { type: "text/csv" });
     const input = event.target.querySelector("input[type=file]");
