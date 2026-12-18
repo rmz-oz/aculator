@@ -17,7 +17,7 @@
   const fctx = frame.getContext("2d", { willReadFrequently: true });
   const modelReady = Digits.load(cfg.model);
   const queue = [];
-  let lastStudent = null, seenStudent = null, seenCount = 0, busy = false, running = false;
+  let lastStudent = null, seenStudent = null, seenCount = 0, emptyFrames = 0, busy = false, running = false;
 
   const say = (text, tone) => { status.textContent = text; status.dataset.tone = tone || ""; };
   say(S.looking);
@@ -179,7 +179,8 @@
     const ours = parsed.filter((c) => c.kind === "ours");
     if (!ours.length) return { message: parsed.some((c) => c.kind === "other") ? S.other_exam : S.not_ours };
     const left = ours.find((c) => c.side === "L"), right = ours.find((c) => c.side === "R");
-    if (!left || !right || left.student !== right.student) return { message: S.one_code, partial: ours };
+    if (left && right && left.student !== right.student) return { message: S.two_sheets };
+    if (!left || !right) return { message: S.one_code, partial: ours };
     if (!(left.student in cfg.students)) return { message: S.not_enrolled };
     const [qL, qR] = cfg.layout.qr;
     const pairs = [...finderPairs(left.code, qL), ...finderPairs(right.code, qR)];
@@ -239,7 +240,8 @@
       });
       if (response.status === 404) { item.li.dataset.state = "failed"; item.li.append(` ${S.not_enrolled}`); return true; }
       if (!response.ok) throw new Error(response.status);
-      item.li.dataset.state = "sent";
+      const answer = await response.json();
+      if (answer.already) { item.li.dataset.state = "kept"; item.li.append(`, ${S.kept}`); } else item.li.dataset.state = "sent";
       return true;
     } catch (e) {
       item.li.dataset.state = "retry";
@@ -279,8 +281,12 @@
         await modelReady;
         const image = grab(video, video.videoWidth, video.videoHeight);
         const codes = findCodes(image);
-        if (!codes.length) { seenStudent = null; seenCount = 0; say(S.looking); drawOverlay(null); }
-        else {
+        if (!codes.length) {
+          // After about two seconds with no sheet in view, the last sheet may be shown again.
+          if (++emptyFrames > 5) lastStudent = null;
+          seenStudent = null; seenCount = 0; say(S.looking); drawOverlay(null);
+        } else {
+          emptyFrames = 0;
           const result = readSheet(image, codes);
           drawOverlay(result);
           if (result.message) { say(result.message, "warn"); seenStudent = null; }

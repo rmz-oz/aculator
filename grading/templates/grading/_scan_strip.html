@@ -1,0 +1,8 @@
+{% load i18n l10n %}{% localize off %}<div class="strip">
+    <span class="qr-l">{{ p.qr_left|safe }}</span>
+    <span class="qr-r">{{ p.qr_right|safe }}</span>
+    {% for g in groups %}
+    <span class="label" style="left: {{ g.label.0 }}mm; top: {{ g.label.1 }}mm">{% if g.total %}{% trans "Total" %}{% else %}Q{{ g.number }} /{{ g.maximum }}{% endif %}</span>
+    {% for b in g.boxes %}<span class="box" style="left: {{ b.0 }}mm; top: {{ b.1 }}mm; width: {{ b.2 }}mm; height: {{ b.3 }}mm"></span>{% endfor %}
+    {% endfor %}
+  </div>{% endlocalize %}

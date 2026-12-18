@@ -671,5 +671,7 @@ td.trend circle.below { fill: var(--red); }
 .scan-status[data-tone="warn"] { color: var(--red); }
 .scan-done { padding-inline-start: 1.4em; font-variant-numeric: tabular-nums; }
 .scan-done li[data-state="sending"], .scan-done li[data-state="retry"] { color: var(--muted); }
-.scan-done li[data-state="failed"] { color: var(--red); }
+.scan-done li[data-state="failed"], .scan-done li[data-state="kept"] { color: var(--red); }
+.scan-table .reread { font: inherit; font-size: 14px; padding: 4px 8px; cursor: pointer; }
+.scan-missing { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .scan-pair { grid-template-columns: minmax(0, 1fr); } }

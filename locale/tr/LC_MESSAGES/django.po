@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: aculator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 12:58+0300\n"
+"POT-Creation-Date: 2026-12-18 14:11+0300\n"
 "PO-Revision-Date: 2026-11-28 08:48+0300\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
@@ -438,87 +438,113 @@ msgstr "Virgülle ayrılmış tam sayılar yazın, örneğin 15, 17, 16."
 msgid "Each question can have 1 to %(n)s points: two boxes per question."
 msgstr "Bir soru 1 ile %(n)s puan arasında olabilir: her soruya iki kutu."
 
-#: grading/scan.py:157 grading/scan.py:213
+#: grading/scan.py:158 grading/scan.py:222
 msgid "check"
 msgstr "bakın"
 
-#: grading/scan.py:157
+#: grading/scan.py:158
 msgid "empty"
 msgstr "boş"
 
-#: grading/scan.py:157
+#: grading/scan.py:158
 msgid "over the maximum"
 msgstr "en yüksek puanın üstünde"
 
-#: grading/scan.py:158
+#: grading/scan.py:159
 msgid "written total differs"
 msgstr "yazılan toplam farklı"
 
-#: grading/scan.py:158
+#: grading/scan.py:159
 msgid "Waiting for the first sheet."
 msgstr "İlk kâğıt bekleniyor."
 
-#: grading/scan.py:159 grading/templates/grading/scan_start.html:18
+#: grading/scan.py:160 grading/templates/grading/scan_start.html:18
 msgid "sheets read"
 msgstr "kâğıt okundu"
 
-#: grading/scan.py:159
+#: grading/scan.py:160
 msgid "cells to check"
 msgstr "hücreye bakılmalı"
 
-#: grading/scan.py:160
+#: grading/scan.py:161
 msgid "Correct the cells over the maximum first. Rows:"
 msgstr "Önce en yüksek puanı aşan hücreleri düzeltin. Satırlar:"
 
-#: grading/scan.py:206 grading/templates/grading/scan_phone.html:13
+#: grading/scan.py:162 grading/templates/grading/scan_board.html:22
+msgid "Read again"
+msgstr "Yeniden okut"
+
+#: grading/scan.py:163
+#, python-format
+msgid "%(read)s of %(enrolled)s students read."
+msgstr "%(enrolled)s öğrenciden %(read)s okundu."
+
+#: grading/scan.py:164
+msgid "Not read yet:"
+msgstr "Henüz okunmayanlar:"
+
+#: grading/scan.py:165
+msgid "Every student is read."
+msgstr "Bütün öğrenciler okundu."
+
+#: grading/scan.py:215 grading/templates/grading/scan_phone.html:13
 msgid "Start the camera"
 msgstr "Kamerayı aç"
 
-#: grading/scan.py:206
+#: grading/scan.py:215
 msgid "Put an aculator cover sheet in the frame."
 msgstr "Bir aculator kapağını çerçeveye getirin."
 
-#: grading/scan.py:207
+#: grading/scan.py:216
 msgid "I see one QR code. Show the whole strip, both codes."
 msgstr "Bir QR kod görüyorum. Şeridin tamamını, iki kodu da gösterin."
 
-#: grading/scan.py:208
+#: grading/scan.py:217
 msgid "This QR code is not from an aculator cover sheet."
 msgstr "Bu QR kod bir aculator kapağına ait değil."
 
-#: grading/scan.py:209
+#: grading/scan.py:218
 msgid "This sheet belongs to another assessment or layout."
 msgstr "Bu kâğıt başka bir sınavın ya da başka bir düzenin."
 
-#: grading/scan.py:210
+#: grading/scan.py:219
 msgid "This student is not in the course."
 msgstr "Öğrenci bu derse kayıtlı değil."
 
-#: grading/scan.py:211
+#: grading/scan.py:220
 msgid "Read"
 msgstr "Okundu"
 
-#: grading/scan.py:211
+#: grading/scan.py:220
 msgid "sent"
 msgstr "gönderildi"
 
-#: grading/scan.py:211
+#: grading/scan.py:220
 msgid "Not sent, it will try again."
 msgstr "Gönderilemedi, yeniden denenecek."
 
-#: grading/scan.py:212
+#: grading/scan.py:221
 msgid "The camera did not open. Take a photo instead."
 msgstr "Kamera açılmadı. Bunun yerine fotoğraf çekin."
 
-#: grading/scan.py:213
+#: grading/scan.py:222
 msgid "the sum is not the written total"
 msgstr "toplam yazılan toplamı tutmuyor"
 
-#: grading/scan.py:214
+#: grading/scan.py:223
 msgid "Already read. Show the next sheet."
 msgstr "Bu okundu. Sonraki kâğıdı gösterin."
 
-#: grading/scan.py:214
+#: grading/scan.py:224
+msgid "I see more than one sheet. Show one at a time."
+msgstr "Birden çok kâğıt görüyorum. Bir seferde tek kâğıt gösterin."
+
+#: grading/scan.py:225
+msgid "already in the table; to replace it, press Read again on the computer"
+msgstr ""
+"zaten tabloda; yenisiyle değiştirmek için bilgisayarda Yeniden okut'a basın"
+
+#: grading/scan.py:225
 msgid "No cover sheet found in this photo."
 msgstr "Bu fotoğrafta kapak sayfası bulunamadı."
 
@@ -892,6 +918,10 @@ msgstr ""
 msgid "Save pasted grades"
 msgstr "Yapıştırılan notları kaydet"
 
+#: grading/templates/grading/_scan_strip.html:5
+msgid "Total"
+msgstr "Toplam"
+
 #: grading/templates/grading/alms_grade_import.html:3
 #: grading/templates/grading/alms_grade_import.html:6
 #: grading/templates/grading/course_report.html:14
@@ -1223,7 +1253,7 @@ msgstr ""
 #: grading/templates/grading/course_report.html:40
 #: grading/templates/grading/course_report.html:80
 #: grading/templates/grading/demo_switch.html:6
-#: grading/templates/grading/scan_board.html:21
+#: grading/templates/grading/scan_board.html:22
 #: grading/templates/grading/student_profile.html:57
 msgid "Student"
 msgstr "Öğrenci"
@@ -1749,6 +1779,14 @@ msgstr[0] ", %(counter)s öğrenci için birer tane"
 msgstr[1] ", %(counter)s öğrencinin her biri için bir tane"
 
 #: grading/templates/grading/scan_board.html:10
+msgid "or"
+msgstr "ya da"
+
+#: grading/templates/grading/scan_board.html:10
+msgid "labels to stick on each exam's first page"
+msgstr "her sınavın ilk sayfasına yapıştırılacak etiketler"
+
+#: grading/templates/grading/scan_board.html:10
 msgid ""
 "Write the points of each question in its two boxes, one digit per box, and "
 "the total in the last three."
@@ -1780,29 +1818,36 @@ msgstr "Telefon bağlantısı %(until)s saatine dek geçerli."
 msgid "What the phone read"
 msgstr "Telefonun okudukları"
 
-#: grading/templates/grading/scan_board.html:21
+#: grading/templates/grading/scan_board.html:22
 msgid "Sum"
 msgstr "Toplam"
 
-#: grading/templates/grading/scan_board.html:21
+#: grading/templates/grading/scan_board.html:22
 msgid "Written total"
 msgstr "Yazılan toplam"
 
-#: grading/templates/grading/scan_board.html:25
+#: grading/templates/grading/scan_board.html:26
 msgid "Download for Excel"
 msgstr "Excel için indir"
 
-#: grading/templates/grading/scan_board.html:29
+#: grading/templates/grading/scan_board.html:30
 msgid "Send the sums to the import preview"
 msgstr "Toplamları içe aktarma önizlemesine gönder"
 
-#: grading/templates/grading/scan_board.html:32
+#: grading/templates/grading/scan_board.html:33
 msgid ""
 "Marked cells: the model was unsure, the box was empty, or the points are "
 "over the maximum. Type over a cell to correct it."
 msgstr ""
 "İşaretli hücreler: model emin değil, kutu boş ya da puan en yüksek puanın "
 "üstünde. Düzeltmek için hücreye yazın."
+
+#: grading/templates/grading/scan_board.html:33
+msgid ""
+"If the phone misread a sheet, press Read again and show the sheet once more."
+msgstr ""
+"Telefon bir kâğıdı yanlış okuduysa Yeniden okut'a basın ve kâğıdı bir kez "
+"daha gösterin."
 
 #: grading/templates/grading/scan_phone.html:3
 msgid "Scan"
@@ -1816,18 +1861,33 @@ msgstr "Fotoğraf çek"
 msgid "Cover sheets"
 msgstr "Kapak sayfaları"
 
-#: grading/templates/grading/scan_sheets.html:30
+#: grading/templates/grading/scan_sheets.html:35
 msgid "Print"
 msgstr "Yazdır"
 
-#: grading/templates/grading/scan_sheets.html:30
+#: grading/templates/grading/scan_sheets.html:35
+#, python-format
+msgid "%(counter)s label"
+msgid_plural "%(counter)s labels"
+msgstr[0] "%(counter)s etiket"
+msgstr[1] "%(counter)s etiket"
+
+#: grading/templates/grading/scan_sheets.html:35
 #, python-format
 msgid "%(counter)s sheet"
 msgid_plural "%(counter)s sheets"
 msgstr[0] "%(counter)s kâğıt"
 msgstr[1] "%(counter)s kâğıt"
 
-#: grading/templates/grading/scan_sheets.html:36
+#: grading/templates/grading/scan_sheets.html:35
+msgid "Whole cover sheets"
+msgstr "Tam kapak sayfaları"
+
+#: grading/templates/grading/scan_sheets.html:35
+msgid "Labels, six to a page"
+msgstr "Etiketler, sayfada altı tane"
+
+#: grading/templates/grading/scan_sheets.html:53
 msgid ""
 "For the grader: one digit per box, 7 as 0 7. Keep the strip flat and both "
 "codes visible when you scan."
@@ -1835,11 +1895,7 @@ msgstr ""
 "Değerlendiren için: her kutuya bir rakam, 7 için 0 7. Tararken şerit düz "
 "dursun, iki kod da görünsün."
 
-#: grading/templates/grading/scan_sheets.html:41
-msgid "Total"
-msgstr "Toplam"
-
-#: grading/templates/grading/scan_sheets.html:45
+#: grading/templates/grading/scan_sheets.html:55
 msgid "Exam pages follow."
 msgstr "Sınav sayfaları bundan sonra gelir."
 

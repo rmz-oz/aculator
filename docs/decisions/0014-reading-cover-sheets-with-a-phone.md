@@ -26,3 +26,15 @@ sheets for students enrolled in that offering. The board, sheets, table and expo
 
 Measured on 30 synthetic photos (MNIST test digits drawn into the boxes, rotation up to 12 degrees, perspective, uneven
 light, blur, noise): 168 of 180 questions right, 22 of 30 sheets fully right, and every wrong cell was marked.
+
+Later additions:
+
+- Labels: the sheets page with `?strips=1` prints six strips to an A4 page, to cut and stick on each exam's first
+  page instead of a separate cover sheet.
+- A sheet already in the table is kept: a second read does not overwrite the instructor's corrections. *Read again*
+  on the board removes the row, and the next read takes its place. The board shows how many students are read and
+  who is missing.
+- Fine tuning: `python manage.py scan_training_data scans.jsonl` writes the boxes with the points the instructor
+  kept; `train_from_scans.py` in aculator_model passes them through the same `Digits.prepare` the phone uses, holds
+  out a fifth of the students, and replaces `digits.json` only if the held out boxes are read better.
+- Demo flow: [demo-scan.md](../demo-scan.md).

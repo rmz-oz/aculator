@@ -8,7 +8,8 @@
   const body = document.querySelector("#scan-table tbody");
   const summary = document.getElementById("scan-summary");
   const csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
-  let rows = [], editing = false, signature = "";
+  const progress = document.getElementById("scan-progress");
+  let rows = [], missing = [], enrolled = 0, editing = false, signature = "";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const sum = (r) => r.scores.reduce((a, s) => a + (s || 0), 0);
@@ -36,17 +37,23 @@
       const differs = r.total !== null && r.total !== total;
       const totalCrop = r.crops[r.scores.length] ? `<img src="${esc(r.crops[r.scores.length])}" alt="">` : "";
       return `<tr><th scope="row">${esc(r.student)}<span class="muted"> ${esc(r.name)}</span></th>${cells}`
-        + `<td class="num">${total}</td><td class="${differs ? "flag" : ""}" title="${differs ? esc(S.total_differs) : ""}">${r.total ?? ""}${totalCrop}</td></tr>`;
+        + `<td class="num">${total}</td><td class="${differs ? "flag" : ""}" title="${differs ? esc(S.total_differs) : ""}">${r.total ?? ""}${totalCrop}</td>`
+        + `<td><button type="button" class="reread" data-student="${esc(r.student)}">${esc(S.reread)}</button></td></tr>`;
     }).join("");
     summary.textContent = rows.length ? `${rows.length} ${S.sheets}, ${toCheck} ${S.to_check}` : S.waiting;
+    if (enrolled) {
+      const head = S.progress.replace("%(read)s", enrolled - missing.length).replace("%(enrolled)s", enrolled);
+      const shown = missing.slice(0, 12).join(", ") + (missing.length > 12 ? ` +${missing.length - 12}` : "");
+      progress.textContent = missing.length ? `${head} ${S.missing} ${shown}` : `${head} ${S.all_read}`;
+    }
   }
 
   async function poll() {
     if (!editing) {
       try {
         const data = await (await fetch(cfg.rows, { credentials: "same-origin" })).json();
-        const next = JSON.stringify(data.rows);
-        if (next !== signature) { signature = next; rows = data.rows; render(); }
+        const next = JSON.stringify([data.rows, data.missing]);
+        if (next !== signature) { signature = next; rows = data.rows; missing = data.missing; enrolled = data.enrolled; render(); }
       } catch (e) { /* next poll */ }
     }
     setTimeout(poll, 2000);
@@ -64,6 +71,18 @@
       method: "POST", credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
       body: JSON.stringify({ student: input.dataset.student, question: Number(input.dataset.q), value: value === "" ? null : Number(value) }),
+    });
+    signature = "";
+  });
+
+  body.addEventListener("click", async (event) => {
+    const button = event.target.closest("button.reread");
+    if (!button) return;
+    button.disabled = true;
+    await fetch(cfg.reread, {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+      body: JSON.stringify({ student: button.dataset.student }),
     });
     signature = "";
   });

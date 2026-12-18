@@ -149,6 +149,7 @@ def scan_board(request, token):
         "board": {
             "rows": reverse("scan_rows", args=[session.token]),
             "edit": reverse("scan_edit", args=[session.token]),
+            "reread": reverse("scan_reread", args=[session.token]),
             "import": reverse("grade_import", args=[session.assessment.pk]),
             "question_max": session.question_max,
             "max_score": float(session.assessment.max_score),
@@ -158,6 +159,10 @@ def scan_board(request, token):
                 "total_differs": _("written total differs"), "waiting": _("Waiting for the first sheet."),
                 "sheets": _("sheets read"), "to_check": _("cells to check"),
                 "fix_first": _("Correct the cells over the maximum first. Rows:"),
+                "reread": _("Read again"),
+                "progress": _("%(read)s of %(enrolled)s students read."),
+                "missing": _("Not read yet:"),
+                "all_read": _("Every student is read."),
             },
         },
     })
@@ -185,8 +190,12 @@ def scan_sheets(request, token):
     for index, group in enumerate(layout["groups"]):
         maximum = None if group.get("total") else session.question_max[index]
         groups.append({**group, "maximum": maximum, "number": index + 1})
+    strips = request.GET.get("strips") == "1"
+    # Labels: six strips to a page, cut apart and stuck on each exam's first page.
+    sheets = [pages[i:i + 6] for i in range(0, len(pages), 6)] if strips else []
     return render(request, "grading/scan_sheets.html", {
         "session": session, "assessment": assessment, "pages": pages, "groups": groups,
+        "strips": strips, "strip_pages": sheets,
     })
 
 
@@ -211,7 +220,9 @@ def scan_phone(request, token):
                 "read": _("Read"), "sent": _("sent"), "failed": _("Not sent, it will try again."),
                 "no_camera": _("The camera did not open. Take a photo instead."),
                 "total_differs": _("the sum is not the written total"), "check": _("check"),
-                "same": _("Already read. Show the next sheet."), "photo_none": _("No cover sheet found in this photo."),
+                "same": _("Already read. Show the next sheet."),
+                "two_sheets": _("I see more than one sheet. Show one at a time."),
+                "kept": _("already in the table; to replace it, press Read again on the computer"), "photo_none": _("No cover sheet found in this photo."),
             },
         },
     })
@@ -237,11 +248,13 @@ def scan_sheet_post(request, token):
         return HttpResponseBadRequest("bad sheet")
     if not session.assessment.offering.enrollments.filter(student__username=number).exists():
         return JsonResponse({"error": "not_enrolled"}, status=404)
-    ScanSheet.objects.update_or_create(
+    # A sheet already in the table stays as read and corrected; the board's
+    # "read again" button removes the row so the next read replaces it.
+    _, created = ScanSheet.objects.get_or_create(
         session=session, student_number=number,
         defaults={"scores": scores, "confidence": confidence, "written_total": total, "crops": crops, "edited": []},
     )
-    return JsonResponse({"ok": True})
+    return JsonResponse({"ok": True, "already": not created})
 
 
 def _rows(session):
@@ -260,7 +273,24 @@ def _rows(session):
 @login_required
 def scan_rows(request, token):
     session = _instructor_session(request, token)
-    return JsonResponse({"rows": _rows(session), "enrolled": session.assessment.offering.enrollments.count()})
+    numbers = list(session.assessment.offering.enrollments.order_by("student__username")
+                   .values_list("student__username", flat=True))
+    read = set(session.sheets.values_list("student_number", flat=True))
+    return JsonResponse({"rows": _rows(session), "enrolled": len(numbers),
+                         "missing": [n for n in numbers if n not in read]})
+
+
+@login_required
+@require_POST
+def scan_reread(request, token):
+    """Remove a student's row so the phone reads the sheet again: {student}."""
+    session = _instructor_session(request, token)
+    try:
+        number = str(json.loads(request.body)["student"])
+    except (KeyError, TypeError, ValueError):
+        return HttpResponseBadRequest("bad row")
+    session.sheets.filter(student_number=number).delete()
+    return JsonResponse({"ok": True})
 
 
 @login_required
