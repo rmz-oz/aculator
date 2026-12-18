@@ -11,13 +11,12 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
-
 from django.db import transaction
 
 from . import weak_po
 from .demo_scenarios import CURRENT_TERM
-from .materialized_views import refresh_materialized_views
 from .grade_import import parse_grade_files
+from .materialized_views import refresh_materialized_views
 from .models import Assessment, Enrollment, Grade
 
 COURSE = "CSE301"

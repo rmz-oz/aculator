@@ -49,8 +49,8 @@ ASSESSMENTS = (("Midterm", 100), ("Final", 100), ("Quiz", 20), ("Project", 100))
 STRONGER = {"CSE302": 8, "CSE201": 4, "CSE102": 1}
 # The demo student missed most quizzes of one course: that assessment in percent of what it was.
 DEMO_STUDENT_WEAK = ("fake_student_0001", "CSE101", 2024, "fall", "Quiz", 15)
-PLANNED_ACTION = ("PO7", "CSE201 and CSE202 add a weekly lab on PO7 topics from 2027 Spring; "
-                  "the head checks the PO7 score at the end of that term.")
+PLANNED_ACTION = ("PO7", ("CSE201 and CSE202 add a weekly lab on PO7 topics from 2027 Spring; "
+                  "the head checks the PO7 score at the end of that term."))
 
 # Who teaches what. Course code -> instructors by year; a list is two people.
 FACULTY = {
