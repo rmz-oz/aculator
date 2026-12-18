@@ -66,6 +66,8 @@ PO_TARGET = os.environ.get('PO_TARGET', '70')
 SCORE_CHANGE_EMAIL = os.environ.get('SCORE_CHANGE_EMAIL', '0') == '1'
 WEAK_PO_EMAIL = os.environ.get('WEAK_PO_EMAIL', '0') == '1'
 SITE_URL = os.environ.get('SITE_URL', '')
+# Email of the demo instructor and head of department, so the presenter receives the weak PO alert.
+DEMO_EMAIL = os.environ.get('DEMO_EMAIL', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or 'aculator@localhost'
 EMAIL_HOST = os.environ.get('EMAIL_HOST') or 'localhost'
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT') or '25')

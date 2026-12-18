@@ -11,9 +11,12 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import transaction
 
+from . import weak_po
 from .demo_scenarios import CURRENT_TERM
 from .grade_import import parse_grade_files
+from .materialized_views import refresh_materialized_views
 from .models import Assessment, Enrollment, Grade
 
 COURSE = "CSE301"
@@ -97,6 +100,9 @@ def build(seed=42):
     out["10_duplicate_student_a.csv"] = _lines(rows[: half + 2])
     out["10_duplicate_student_b.csv"] = _lines(rows[half:])
     out["11_final_list_for_midterm.csv"] = _lines(rows)
+    # The same Final graded out of 20: every check passes, one PO falls under target.
+    out["12_final_out_of_20.csv"] = _lines([(number, (score / 5 * 2).quantize(Decimal(1), ROUND_HALF_UP) / 2)
+                                            for number, score in rows])
     return {name: data if isinstance(data, bytes) else data.encode() for name, data in out.items()}
 
 
@@ -127,6 +133,30 @@ def _parse(assessment_name, *names):
     return target, enrollments, parse_grade_files(files, target, enrollments)
 
 
+class _Undo(Exception):
+    pass
+
+
+def _weak_po_after(name):
+    """The POs that importing the file into the Final would pull under target. Saves nothing."""
+    final, _enrollments, parsed = _parse("Final", name)
+    before = weak_po.snapshot("default")
+    crossed = {}
+    try:
+        with transaction.atomic():
+            Grade.objects.bulk_create(
+                Grade(enrollment=enrollment, assessment=final, term_id=final.offering.term_id, score=score)
+                for enrollment, score in parsed.rows
+            )
+            refresh_materialized_views()
+            crossed = weak_po.crossings(before, weak_po.snapshot("default"), Decimal(settings.PO_TARGET))
+            raise _Undo
+    except _Undo:
+        pass
+    refresh_materialized_views()
+    return crossed
+
+
 def problems(seed=42):
     """Every way the committed files fail the demo, or [] when they are ready."""
     found = []
@@ -149,6 +179,10 @@ def problems(seed=42):
         errors = [str(error) for error in _parse("Final", *names)[2].errors]
         if not errors or not all(reason in error for error in errors):
             found.append(f"{names[0]} should be refused with \"{reason}\": {errors[:2]}")
+
+    crossed = _weak_po_after("12_final_out_of_20.csv")
+    if not crossed:
+        found.append("12 should pull a PO under target, so the demo shows the weak PO email (#19).")
 
     midterm, _enrollments, overwrite = _parse("Midterm", "11_final_list_for_midterm.csv")
     graded = Grade.objects.filter(assessment=midterm).count()

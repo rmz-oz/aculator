@@ -4,6 +4,7 @@ Three users from the fake data, one per role. They have no usable password, so
 the only way in is the switcher, and the switcher exists only with DEMO=1.
 """
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 
@@ -77,6 +78,10 @@ def ensure_demo_accounts():
             user.set_unusable_password()
             user.save(update_fields=["password"])
         user.groups.add(groups[group])
+        # The weak PO email of the demo goes to whoever presents it (DEMO_EMAIL), never to a real address in git.
+        if user.email != settings.DEMO_EMAIL:
+            user.email = settings.DEMO_EMAIL
+            user.save(update_fields=["email"])
         ready.append(username)
 
     instructor = User.objects.get(username=DEMO_INSTRUCTOR)

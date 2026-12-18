@@ -31,7 +31,9 @@ from .models import (
     Grade,
     LearningOutcome,
     LOPOWeight,
+    POAction,
     POComponent,
+    ProgramOutcome,
     Term,
 )
 
@@ -40,6 +42,15 @@ ELECTIVE = ("CSE491", "Selected Topics in Machine Learning", 5)
 CURRENT_TERM = (2026, "fall")
 UNMEASURED_PO = "PO11"
 ASSESSMENTS = (("Midterm", 100), ("Final", 100), ("Quiz", 20), ("Project", 100))
+
+# Courses graded higher than the rest, in percent of the maximum, so some POs meet the
+# target and some do not (the department is not all red). PO4 ends at 70.0, and
+# docs/demo_files/12_final_out_of_20.csv pulls it under: the weak PO email of the demo.
+STRONGER = {"CSE302": 8, "CSE201": 4, "CSE102": 1}
+# The demo student missed most quizzes of one course: that assessment in percent of what it was.
+DEMO_STUDENT_WEAK = ("fake_student_0001", "CSE101", 2024, "fall", "Quiz", 15)
+PLANNED_ACTION = ("PO7", ("CSE201 and CSE202 add a weekly lab on PO7 topics from 2027 Spring; "
+                  "the head checks the PO7 score at the end of that term."))
 
 # Who teaches what. Course code -> instructors by year; a list is two people.
 FACULTY = {
@@ -89,6 +100,7 @@ class _Scenarios:
         self.seed = seed
         self.report = []
         self.used = set()  # offerings a whole-class scenario already changed
+        self.touched = set()  # grades a mistake scenario wrote; nothing changes them again
         self.User = get_user_model()
         self.student_group = Group.objects.get_or_create(name=STUDENT)[0]
 
@@ -130,6 +142,10 @@ class _Scenarios:
         # Last, so the scenarios above pick the same students as before.
         self.retakes()
         self.makeups()
+        # After every mistake, and only on grades no scenario wrote, so the mistakes stay as listed.
+        self.strong_and_weak_pos()
+        self.demo_student_weak_pos()
+        self.planned_action()
         return self.report
 
     # People
@@ -387,6 +403,7 @@ class _Scenarios:
         for grade in marked:
             grade.score, grade.status = D(0), Grade.Status.ABSENT
         Grade.objects.bulk_update(picked, ["score", "status"])
+        self.touched |= {g.pk for g in picked}
         self.skip |= {g.enrollment_id for g in picked}
         self.note("Absent typed as 0", f"{len(typed)} Finals saved as a graded 0, e.g. "
                   f"{typed[0].enrollment.student.username} in {typed[0].assessment.offering}")
@@ -413,6 +430,7 @@ class _Scenarios:
             lines.append(f"{grade.enrollment.student.username} {grade.assessment.offering} "
                          f"{grade.assessment.name} {old} as {grade.score}")
         Grade.objects.bulk_update(picked, ["score"])
+        self.touched |= {g.pk for g in picked}
         self.typo_lines = lines
         self.note("Typing mistakes", "; ".join(lines))
 
@@ -468,3 +486,43 @@ class _Scenarios:
             lower = [g for g, f in zip(grades, failed) if g.status == Grade.Status.GRADED and g.score < f.score]
             self.note("Makeup exam", f"{offering}: {len(grades)} students took the Makeup, it replaces their Final"
                       + (f"; {lower[0].enrollment.student.username} scored lower and that counts" if lower else ""))
+
+    # The department picture: not every PO red, one PO on the line for the weak PO email (#19)
+
+    def strong_and_weak_pos(self):
+        """Some courses are graded higher, so their POs meet the target and the others do not."""
+        changed = 0
+        for code, percent in STRONGER.items():
+            grades = (Grade.objects.filter(assessment__offering__course__code=code, status=Grade.Status.GRADED,
+                                           score__gt=0)
+                      .exclude(assessment__offering__in=self.used).exclude(pk__in=self.touched)
+                      .exclude(assessment__name="Makeup").select_related("assessment"))
+            batch = []
+            for grade in grades:
+                top = grade.assessment.max_score
+                grade.score = min(grade.score + top * D(str(percent)) / 100, top).quantize(D("0.01"))
+                batch.append(grade)
+            Grade.objects.bulk_update(batch, ["score"])
+            changed += len(batch)
+        self.note("Strong and weak POs", ", ".join(f"{code} +{p}%" for code, p in STRONGER.items())
+                  + f" of the maximum on {changed} grades no other scenario wrote; PO4 ends at 70.0")
+
+    def demo_student_weak_pos(self):
+        """The demo student has POs under target, so the profile shows elective suggestions (#51)."""
+        username, code, year, season, name, percent = DEMO_STUDENT_WEAK
+        grades = list(Grade.objects.filter(
+            enrollment__student__username=username, assessment__offering__course__code=code,
+            assessment__offering__term__year=year, assessment__offering__term__season=season,
+            assessment__name=name,
+        ).exclude(pk__in=self.touched))
+        for grade in grades:
+            grade.score = (grade.score * percent / 100).quantize(D("0.01"))
+        Grade.objects.bulk_update(grades, ["score"])
+        self.touched |= {g.pk for g in grades}
+        self.note("Demo student's weak PO", f"{username} {code} {year} {season.title()} {name} at {percent}% "
+                  "of what it was: a PO under target and elective suggestions on the profile")
+
+    def planned_action(self):
+        code, text = PLANNED_ACTION
+        POAction.objects.create(program_outcome=ProgramOutcome.objects.get(code=code), text=text)
+        self.note("Planned action", f"{code}: the head wrote what the department will do about it")
