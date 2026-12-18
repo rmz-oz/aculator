@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: aculator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 12:25+0300\n"
+"POT-Creation-Date: 2026-12-18 12:58+0300\n"
 "PO-Revision-Date: 2026-11-28 08:48+0300\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
@@ -438,7 +438,7 @@ msgstr "Virgülle ayrılmış tam sayılar yazın, örneğin 15, 17, 16."
 msgid "Each question can have 1 to %(n)s points: two boxes per question."
 msgstr "Bir soru 1 ile %(n)s puan arasında olabilir: her soruya iki kutu."
 
-#: grading/scan.py:157 grading/scan.py:212
+#: grading/scan.py:157 grading/scan.py:213
 msgid "check"
 msgstr "bakın"
 
@@ -466,55 +466,59 @@ msgstr "kâğıt okundu"
 msgid "cells to check"
 msgstr "hücreye bakılmalı"
 
-#: grading/scan.py:205 grading/templates/grading/scan_phone.html:13
+#: grading/scan.py:160
+msgid "Correct the cells over the maximum first. Rows:"
+msgstr "Önce en yüksek puanı aşan hücreleri düzeltin. Satırlar:"
+
+#: grading/scan.py:206 grading/templates/grading/scan_phone.html:13
 msgid "Start the camera"
 msgstr "Kamerayı aç"
 
-#: grading/scan.py:205
+#: grading/scan.py:206
 msgid "Put an aculator cover sheet in the frame."
 msgstr "Bir aculator kapağını çerçeveye getirin."
 
-#: grading/scan.py:206
+#: grading/scan.py:207
 msgid "I see one QR code. Show the whole strip, both codes."
 msgstr "Bir QR kod görüyorum. Şeridin tamamını, iki kodu da gösterin."
 
-#: grading/scan.py:207
+#: grading/scan.py:208
 msgid "This QR code is not from an aculator cover sheet."
 msgstr "Bu QR kod bir aculator kapağına ait değil."
 
-#: grading/scan.py:208
+#: grading/scan.py:209
 msgid "This sheet belongs to another assessment or layout."
 msgstr "Bu kâğıt başka bir sınavın ya da başka bir düzenin."
 
-#: grading/scan.py:209
+#: grading/scan.py:210
 msgid "This student is not in the course."
 msgstr "Öğrenci bu derse kayıtlı değil."
 
-#: grading/scan.py:210
+#: grading/scan.py:211
 msgid "Read"
 msgstr "Okundu"
 
-#: grading/scan.py:210
+#: grading/scan.py:211
 msgid "sent"
 msgstr "gönderildi"
 
-#: grading/scan.py:210
+#: grading/scan.py:211
 msgid "Not sent, it will try again."
 msgstr "Gönderilemedi, yeniden denenecek."
 
-#: grading/scan.py:211
+#: grading/scan.py:212
 msgid "The camera did not open. Take a photo instead."
 msgstr "Kamera açılmadı. Bunun yerine fotoğraf çekin."
 
-#: grading/scan.py:212
+#: grading/scan.py:213
 msgid "the sum is not the written total"
 msgstr "toplam yazılan toplamı tutmuyor"
 
-#: grading/scan.py:213
+#: grading/scan.py:214
 msgid "Already read. Show the next sheet."
 msgstr "Bu okundu. Sonraki kâğıdı gösterin."
 
-#: grading/scan.py:213
+#: grading/scan.py:214
 msgid "No cover sheet found in this photo."
 msgstr "Bu fotoğrafta kapak sayfası bulunamadı."
 

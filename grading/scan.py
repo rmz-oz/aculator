@@ -157,6 +157,7 @@ def scan_board(request, token):
                 "check": _("check"), "empty": _("empty"), "over": _("over the maximum"),
                 "total_differs": _("written total differs"), "waiting": _("Waiting for the first sheet."),
                 "sheets": _("sheets read"), "to_check": _("cells to check"),
+                "fix_first": _("Correct the cells over the maximum first. Rows:"),
             },
         },
     })
