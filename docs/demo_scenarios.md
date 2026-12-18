@@ -35,6 +35,9 @@ What a department's database holds after a few years. "Today" is what aculator d
 | Makeup exam | CSE202 2025 Fall (24 students), CSE301 2025 Spring (4) | The Makeup replaces the Final for those who took it, even when lower; absent from the Makeup keeps the Final (#105) |
 | Transfer students | Transfer567 to Transfer581, 1 to 3 courses each | Profile mostly without evidence |
 | Erasmus students | Erasmus582 to Erasmus586, CSE302 and CSE303 in 2025 Spring | Counted in the department means |
+| Strong and weak POs | CSE302, CSE201 and CSE102 graded 8, 4 and 1% of the maximum higher, on grades no other scenario wrote | The head sees PO2, PO4, PO6, PO8 and PO10 at or above 70 and PO1, PO3, PO5, PO7 and PO9 under it, not a page of red. PO4 is at 70.0 |
+| A planned action | PO7 | The head's note: a weekly lab in CSE201 and CSE202 from 2027 Spring |
+| Demo student with weak POs | Student1 Demo, CSE101 2024 Fall Quiz at 15% of what it was | PO3, PO4 and PO6 not met; the profile suggests CSE491 for PO4 (level 8) and PO6 (#51) |
 | Instructors | Every course has one; CSE302 changes from Elif Şahin to Burak Çelik in 2025 | Both stay listed: the one who left still sees the grades (decision 7 has no dates) |
 
 The first four are the point of the demo: plausible wrong numbers pass every check the import has, and only someone
@@ -60,6 +63,10 @@ data; after a change to the demo data, `python manage.py demo_files` writes them
 | `09_formula_decimals.csv` | Final | "Score can have at most two decimal places" |
 | `10_duplicate_student_a.csv` and `_b.csv` together | Final | "appears again, first at 10_duplicate_student_a.csv, line 37" for the two students in both |
 | `11_final_list_for_midterm.csv` | Midterm, Preview | "70 grades will be saved, 69 of them replacing an existing grade", with every change listed. Import without preview would overwrite silently |
+| `12_final_out_of_20.csv` | Final, Preview, Confirm | The Final graded out of 20. "70 grades will be saved": every check passes. PO4 falls from 70.0 to 69.8 and, with `WEAK_PO_EMAIL=1`, the head and Deniz Demo get "PO4 is below target". `01_final_ok_two_missing.csv` afterwards puts PO4 back to 70.0 |
+
+The email goes to `DEMO_EMAIL`, the address of whoever presents, given to Deniz Demo and Selin Demo on start; the
+fake students and teachers have no email. `demo_files --check` fails if file 12 stops pulling a PO under target.
 
 Two more to show by hand:
 
