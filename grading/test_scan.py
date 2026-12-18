@@ -82,3 +82,32 @@ class ScanFlowTests(TestCase):
     def test_import_page_links_to_scanning(self):
         page = self.client.get(reverse("grade_import", args=[self.final.pk]))
         self.assertContains(page, reverse("scan_start", args=[self.final.pk]))
+
+    def test_a_read_sheet_stays_until_read_again(self):
+        phone = self.client_class()
+        self.post_sheet(phone)
+        self.assertTrue(self.post_sheet(phone, scores=(1, 2)).json()["already"])
+        self.assertEqual(ScanSheet.objects.get().scores, [35, 51])
+        data = self.client.get(reverse("scan_rows", args=[self.session.token])).json()
+        self.assertEqual((data["enrolled"], data["missing"]), (6, [f"weak{i}" for i in range(1, 6)]))
+        self.client.post(reverse("scan_reread", args=[self.session.token]), json.dumps({"student": "weak0"}),
+                         content_type="application/json")
+        self.assertFalse(self.post_sheet(phone, scores=(1, 2)).json()["already"])
+        self.assertEqual(ScanSheet.objects.get().scores, [1, 2])
+
+    def test_labels_six_to_a_page(self):
+        page = self.client.get(reverse("scan_sheets", args=[self.session.token]) + "?strips=1")
+        self.assertContains(page, 'class="label-strip"', count=6)
+        self.assertContains(page, 'class="page labels"', count=1)
+        self.assertContains(page, 'class="segno"', count=12)
+
+
+class TrainingDataTests(TestCase):
+    def test_labels_skip_what_the_box_may_not_hold(self):
+        from .management.commands.scan_training_data import labels_for
+
+        self.assertEqual(labels_for(14, 2), [1, 4])
+        self.assertEqual(labels_for(7, 2), [None, 7])
+        self.assertEqual(labels_for(85, 3), [None, 8, 5])
+        self.assertEqual(labels_for(None, 2), [None, None])
+        self.assertEqual(labels_for(120, 2), [None, None])

@@ -80,6 +80,7 @@ urlpatterns = [
     path("scan/<str:token>/sheets/", scan_views.scan_sheets, name="scan_sheets"),
     path("scan/<str:token>/rows/", scan_views.scan_rows, name="scan_rows"),
     path("scan/<str:token>/edit/", scan_views.scan_edit, name="scan_edit"),
+    path("scan/<str:token>/reread/", scan_views.scan_reread, name="scan_reread"),
     path("scan/<str:token>/export.csv", scan_views.scan_export, name="scan_export"),
     path("s/<str:token>/", scan_views.scan_phone, name="scan_phone"),
     path("s/<str:token>/sheet/", scan_views.scan_sheet_post, name="scan_sheet_post"),

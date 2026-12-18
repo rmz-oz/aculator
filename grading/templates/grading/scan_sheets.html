@@ -23,27 +23,38 @@ h1 { font-size: 20pt; margin: 10mm 0 2mm; }
 .lines { margin-top: 14mm; border-top: 0.2mm solid #999; padding-top: 3mm; font-size: 9pt; color: #555; }
 .toolbar { text-align: center; padding: 6mm; font-size: 12pt; }
 .toolbar button { font: inherit; padding: 3mm 6mm; cursor: pointer; }
+.labels { padding: 10mm 15mm; }
+.label-strip { position: relative; height: 46mm; border-bottom: 0.3mm dashed #888; padding-top: 3mm; }
+.label-strip:last-child { border-bottom: 0; }
+.label-strip .who { font-size: 11pt; margin: 0 0 1.5mm; }
+.toolbar a { margin-left: 6mm; }
 @media print { body { background: #fff; } .page { margin: 0; } .toolbar { display: none; } }
 </style>
 </head>
 <body>
-<div class="toolbar"><button type="button" onclick="print()">{% trans "Print" %}</button> {% blocktrans count counter=pages|length %}{{ counter }} sheet{% plural %}{{ counter }} sheets{% endblocktrans %}</div>
+<div class="toolbar"><button type="button" onclick="print()">{% trans "Print" %}</button> {% if strips %}{% blocktrans count counter=pages|length %}{{ counter }} label{% plural %}{{ counter }} labels{% endblocktrans %}{% else %}{% blocktrans count counter=pages|length %}{{ counter }} sheet{% plural %}{{ counter }} sheets{% endblocktrans %}{% endif %}{% if strips %}<a href="?">{% trans "Whole cover sheets" %}</a>{% else %}<a href="?strips=1">{% trans "Labels, six to a page" %}</a>{% endif %}</div>
+{% if strips %}
+{% for sheet in strip_pages %}
+<section class="page labels">
+  {% for p in sheet %}
+  <div class="label-strip">
+    <p class="who">{{ assessment.offering.course.code }} {{ assessment.name }}: {% if p.name %}{{ p.name }}, {% endif %}{{ p.number }}</p>
+    {% include "grading/_scan_strip.html" %}
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+{% else %}
 {% for p in pages %}
 <section class="page">
   <div class="top"><span>aculator</span><span>{{ assessment.offering.course.code }} {{ assessment.offering.course.name }}, {{ assessment.offering.term }}</span></div>
   <h1>{{ assessment.name }}</h1>
   <p class="who">{% if p.name %}{{ p.name }}, {% endif %}{{ p.number }}</p>
   <p class="hint">{% trans "For the grader: one digit per box, 7 as 0 7. Keep the strip flat and both codes visible when you scan." %}</p>
-  {% localize off %}<div class="strip">
-    <span class="qr-l">{{ p.qr_left|safe }}</span>
-    <span class="qr-r">{{ p.qr_right|safe }}</span>
-    {% for g in groups %}
-    <span class="label" style="left: {{ g.label.0 }}mm; top: {{ g.label.1 }}mm">{% if g.total %}{% trans "Total" %}{% else %}Q{{ g.number }} /{{ g.maximum }}{% endif %}</span>
-    {% for b in g.boxes %}<span class="box" style="left: {{ b.0 }}mm; top: {{ b.1 }}mm; width: {{ b.2 }}mm; height: {{ b.3 }}mm"></span>{% endfor %}
-    {% endfor %}
-  </div>{% endlocalize %}
+  {% include "grading/_scan_strip.html" %}
   <p class="lines">{% trans "Exam pages follow." %}</p>
 </section>
 {% endfor %}
+{% endif %}
 </body>
 </html>

@@ -106,6 +106,13 @@ window.Digits = (() => {
   // patch: grey values 0 to 255 of the inside of one box, w by h.
   // Returns {digit, p} or {blank: true, p} when the box holds no writing.
   function read(patch, w, h) {
+    const prepared = prepare(patch, w, h);
+    return prepared.blank ? prepared : classify(prepared.image);
+  }
+
+  // The model's 28 by 28 input for a box, or {blank, p}. The fine tuning in
+  // aculator_model calls this too, so it trains on what the phone sees.
+  function prepare(patch, w, h) {
     const sorted = Array.from(patch).sort((a, b) => a - b);
     const dark = sorted[Math.floor(sorted.length * 0.03)], light = sorted[Math.floor(sorted.length * 0.9)];
     if (light - dark < 45) return { blank: true, p: 0.97 };
@@ -169,8 +176,8 @@ window.Digits = (() => {
       const X = x + ox, Y = y + oy;
       if (X >= 0 && Y >= 0 && X < 28 && Y < 28) image[Y * 28 + X] = Math.min(1, small[y * tw + x]);
     }
-    return classify(image);
+    return { image };
   }
 
-  return { load, read, classify, ready: () => weights !== null };
+  return { load, read, prepare, classify, ready: () => weights !== null };
 })();

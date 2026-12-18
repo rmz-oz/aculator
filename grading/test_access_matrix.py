@@ -50,6 +50,7 @@ ALLOWED = {
     "scan_rows": ("get", {"teacher"}),
     "scan_export": ("get", {"teacher"}),
     "scan_edit": ("post", {"teacher"}),
+    "scan_reread": ("post", {"teacher"}),
 }
 
 # The phone opens these without signing in: the token in the address is the
@@ -99,7 +100,7 @@ class AccessMatrixTests(TestCase):
             "po_detail": reverse("po_detail", args=[student.pk, "PO1"]),
             "open_closed_term": reverse("open_closed_term", args=[offering.pk]),
             "scan_start": reverse("scan_start", args=[final.pk]),
-            **{name: reverse(name, args=[token]) for name in ("scan_board", "scan_sheets", "scan_rows", "scan_export", "scan_edit")},
+            **{name: reverse(name, args=[token]) for name in ("scan_board", "scan_sheets", "scan_rows", "scan_export", "scan_edit", "scan_reread")},
         }
 
     def test_each_role_opens_only_its_own(self):
@@ -115,7 +116,7 @@ class AccessMatrixTests(TestCase):
                         self.assertIn(reverse("login"), response["Location"])
                     elif role in allowed:
                         # 503: ALMS is not set up in the tests, and the page says so.
-                        self.assertIn(response.status_code, {"alms_grade_import": (200, 302, 503), "scan_edit": (400,)}.get(name, (200, 302)))
+                        self.assertIn(response.status_code, {"alms_grade_import": (200, 302, 503), "scan_edit": (400,), "scan_reread": (400,)}.get(name, (200, 302)))
                         if response.status_code == 302:
                             self.assertNotIn(reverse("login"), response["Location"])
                     else:
