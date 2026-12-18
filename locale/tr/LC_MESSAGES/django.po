@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: aculator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 14:11+0300\n"
+"POT-Creation-Date: 2026-12-18 15:36+0300\n"
 "PO-Revision-Date: 2026-11-28 08:48+0300\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
@@ -575,6 +575,40 @@ msgstr ""
 msgid "New grades moved your program outcome scores:"
 msgstr "Yeni notlar program çıktısı puanlarınızı değiştirdi:"
 
+#: grading/templates/403_csrf.html:3
+msgid "Page out of date"
+msgstr "Sayfa eskimiş"
+
+#: grading/templates/403_csrf.html:5
+msgid "This page was out of date"
+msgstr "Bu sayfa eskimişti"
+
+#: grading/templates/403_csrf.html:6
+msgid ""
+"Someone signed in or out in another tab since this page was opened, so the "
+"form was not sent. Nothing was changed."
+msgstr ""
+"Bu sayfa açıldıktan sonra başka bir sekmede giriş ya da çıkış yapıldığı için"
+" form gönderilmedi. Hiçbir şey değişmedi."
+
+#: grading/templates/403_csrf.html:8
+msgid "Try again"
+msgstr "Yeniden dene"
+
+#: grading/templates/403_csrf.html:9
+msgid "Open the page again"
+msgstr "Sayfayı yeniden aç"
+
+#: grading/templates/403_csrf.html:10 grading/templates/404.html:7
+msgid "Back to your start page"
+msgstr "Başlangıç sayfanıza dönün"
+
+#: grading/templates/403_csrf.html:11
+#: grading/templates/registration/login.html:3
+#: grading/templates/registration/login.html:26
+msgid "Sign in"
+msgstr "Giriş yap"
+
 #: grading/templates/404.html:3
 msgid "Not found"
 msgstr "Bulunamadı"
@@ -586,10 +620,6 @@ msgstr "Sayfa bulunamadı"
 #: grading/templates/404.html:6
 msgid "This page does not exist, or your account cannot open it."
 msgstr "Bu sayfa yok, ya da hesabınız bu sayfayı açamaz."
-
-#: grading/templates/404.html:7
-msgid "Back to your start page"
-msgstr "Başlangıç sayfanıza dönün"
 
 #: grading/templates/base.html:13
 msgid "Skip to content"
@@ -2253,11 +2283,6 @@ msgstr "Şu an"
 msgid "no PO levels"
 msgstr "PÇ düzeyi yok"
 
-#: grading/templates/registration/login.html:3
-#: grading/templates/registration/login.html:26
-msgid "Sign in"
-msgstr "Giriş yap"
-
 #: grading/templates/registration/login.html:7
 msgid "Program outcomes, from every grade."
 msgstr "Her nottan, program çıktılarına."
@@ -2434,20 +2459,20 @@ msgid "Grades changed while saving. Nothing was saved. Preview again."
 msgstr ""
 "Kaydederken notlar değişti. Hiçbir şey kaydedilmedi. Tekrar önizleyin."
 
-#: grading/views.py:1147
+#: grading/views.py:1167
 msgid "Choose the saved course page first."
 msgstr "Önce kaydedilen ders sayfasını seçin."
 
-#: grading/views.py:1149
+#: grading/views.py:1169
 msgid "The file is larger than 10 MB."
 msgstr "Dosya 10 MB'tan büyük."
 
-#: grading/views.py:1156
+#: grading/views.py:1176
 #, python-format
 msgid "Only the first %(n)s learning outcomes are shown."
 msgstr "Yalnız ilk %(n)s öğrenme çıktısı gösteriliyor."
 
-#: grading/views.py:1163
+#: grading/views.py:1183
 #, python-format
 msgid ""
 "%(po)s has no components yet, so its levels cannot be saved. Add them in the"
@@ -2456,7 +2481,7 @@ msgstr ""
 "%(po)s için henüz bileşen yok, bu yüzden düzeyleri kaydedilemez. Yönetim "
 "panelinden ekleyin."
 
-#: grading/views.py:1167
+#: grading/views.py:1187
 #, python-format
 msgid ""
 "The catalogue has P%(n)s, which is not a program outcome here; its levels "
@@ -2465,7 +2490,7 @@ msgstr ""
 "Katalogda P%(n)s var ama burada böyle bir program çıktısı yok; düzeyleri "
 "alınmadı."
 
-#: grading/views.py:1171
+#: grading/views.py:1191
 #, python-format
 msgid ""
 "This page is for %(page)s, not %(course)s. Check it is the right course "
@@ -2474,7 +2499,7 @@ msgstr ""
 "Bu sayfa %(course)s için değil, %(page)s için. Kaydetmeden önce doğru ders "
 "olduğunu kontrol edin."
 
-#: grading/views.py:1176
+#: grading/views.py:1196
 #, python-format
 msgid ""
 "The catalogue calls this course %(page)s, here it is %(course)s. Check it is"
@@ -2483,25 +2508,25 @@ msgstr ""
 "Katalogda bu dersin adı %(page)s, burada %(course)s. Kaydetmeden önce aynı "
 "ders olduğunu kontrol edin."
 
-#: grading/views.py:1214
+#: grading/views.py:1234
 msgid "The preview is invalid or has expired. Read the catalogue again."
 msgstr "Önizleme geçersiz veya süresi dolmuş. Kataloğu tekrar okuyun."
 
-#: grading/views.py:1221
+#: grading/views.py:1241
 #, python-format
 msgid "LO%(n)s has no text."
 msgstr "ÖÇ%(n)s boş."
 
-#: grading/views.py:1227
+#: grading/views.py:1247
 #, python-format
 msgid "LO%(n)s, %(po)s: the level must be 1 to 5."
 msgstr "ÖÇ%(n)s, %(po)s: düzey 1 ile 5 arasında olmalı."
 
-#: grading/views.py:1231
+#: grading/views.py:1251
 msgid "There is no learning outcome to save."
 msgstr "Kaydedilecek öğrenme çıktısı yok."
 
-#: grading/views.py:1240
+#: grading/views.py:1260
 msgid ""
 "The learning outcomes of this course changed after the preview. Read the "
 "catalogue again."
@@ -2509,12 +2534,12 @@ msgstr ""
 "Bu dersin öğrenme çıktıları önizlemeden sonra değişti. Kataloğu tekrar "
 "okuyun."
 
-#: grading/views.py:1356
+#: grading/views.py:1376
 #, python-format
 msgid "%(assessment)s, %(lo)s: enter a weight from 0 to 100."
 msgstr "%(assessment)s, %(lo)s: 0 ile 100 arasında bir ağırlık girin."
 
-#: grading/views.py:1365
+#: grading/views.py:1385
 msgid "The weights changed since this page was opened. Open it again."
 msgstr "Bu sayfa açıldıktan sonra ağırlıklar değişti. Sayfayı yeniden açın."
 

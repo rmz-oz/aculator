@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Page out of date" %}, aculator{% endblock %}
+{% block content %}
+<h1>{% trans "This page was out of date" %}</h1>
+<p class="lede">{% trans "Someone signed in or out in another tab since this page was opened, so the form was not sent. Nothing was changed." %}</p>
+<div class="actions">
+  {% if retry_role %}<form method="post" action="{% url 'demo_switch' retry_role %}">{% csrf_token %}<button class="action large" type="submit">{% trans "Try again" %}</button></form>
+  {% elif back %}<a class="action large" href="{{ back }}">{% trans "Open the page again" %}</a>
+  {% elif user.is_authenticated %}<a class="action large" href="{% url 'home' %}">{% trans "Back to your start page" %}</a>
+  {% else %}<a class="action large" href="{% url 'login' %}">{% trans "Sign in" %}</a>{% endif %}
+</div>
+{% endblock %}
