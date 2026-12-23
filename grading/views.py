@@ -12,7 +12,7 @@ from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.db import OperationalError, transaction
 from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Prefetch, Value, When
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import Resolver404, resolve, reverse
 from django.utils.formats import number_format
@@ -37,6 +37,8 @@ from .alms_import import assessment_snapshot, build_preview
 from .bologna import CatalogueError
 from .demo import demo_user
 from .department import overview as department_overview
+from .department import term_matrix
+from .department_export import term_matrix_pdf, term_matrix_xlsx
 from .electives import elective_suggestions
 from .explain import explain_all, explain_po
 from .grade_history import grade_change_actor
@@ -96,6 +98,13 @@ def _natural(text):
 def _po_sort_key(code):
     digits = "".join(ch for ch in code if ch.isdigit())
     return int(digits) if digits else 0
+
+
+def _share_at_or_above(values, target):
+    """Percentage of `values` at or above `target`, or None with no scores (#20)."""
+    if not values:
+        return None
+    return display(Decimal(100 * sum(v >= target for v in values)) / len(values), "1")
 
 
 def how_it_works(request):
@@ -169,6 +178,26 @@ def po_action(request):
 
 
 @login_required
+def department_export(request, term_id, fmt):
+    """The head downloads one term's PO results as PDF or Excel (#36)."""
+    if role_of(request.user) != HEAD:
+        raise Http404
+    if fmt not in ("pdf", "xlsx"):
+        raise Http404
+    term = get_object_or_404(Term, pk=term_id)
+    matrix = term_matrix(term)
+    if fmt == "pdf":
+        content, content_type = term_matrix_pdf(matrix), "application/pdf"
+    else:
+        content = term_matrix_xlsx(matrix)
+        content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    filename = f"po-{term}.{fmt}".replace(" ", "-").lower()
+    response = HttpResponse(content, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+@login_required
 def course_report(request, offering_id):
     """Instructor view of one offering: per-student and class LO/PO scores.
 
@@ -182,7 +211,12 @@ def course_report(request, offering_id):
         pk=offering_id,
     )
     los = list(offering.learning_outcomes.all())
-    target = Decimal(settings.PO_TARGET)
+    # A course can set its own bar for "share at or above" (#20); the
+    # department default otherwise, same as the rest of the app.
+    target = (
+        Decimal(offering.course.threshold) if offering.course.threshold is not None
+        else Decimal(settings.PO_TARGET)
+    )
     enrollments = sorted(
         offering.enrollments.select_related("student"),
         key=lambda e: (_natural(e.student.last_name), _natural(e.student.first_name), _natural(e.student.username)),
@@ -227,6 +261,10 @@ def course_report(request, offering_id):
         display(weighted_mean([(v, ONE) for v in po_values[code]]))
         for code in po_codes
     ]
+    # Average and threshold side by side (#20): the average can hide a
+    # struggling minority that a share of students clearing the bar shows.
+    lo_class_share = [_share_at_or_above(lo_values[lo.pk], target) for lo in los]
+    po_class_share = [_share_at_or_above(po_values[code], target) for code in po_codes]
 
     raw_assessments, raw_avg = _raw_percentages(offering, enrollments, rows)
 
@@ -242,9 +280,11 @@ def course_report(request, offering_id):
         "rows": rows,
         "lo_class_avg": lo_class_avg,
         "po_class_avg": po_class_avg,
+        "lo_class_share": lo_class_share,
+        "po_class_share": po_class_share,
         "raw_assessments": raw_assessments,
         "raw_avg": raw_avg,
-        "target": settings.PO_TARGET,
+        "target": display(target, "1"),
         "can_import": can_import,
         "alms_import": can_import and bool(getattr(settings, "ALMS_GRADEBOOK_LOADER", None)),
         "assessments": assessments,

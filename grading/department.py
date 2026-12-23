@@ -12,8 +12,9 @@ from django.db import connection
 from aculator_engine import display
 
 from .models import CourseOffering, POAction, ProgramOutcome, Term
-from .services import DEPARTMENT_MIN_STUDENTS, department_po_scores
+from .services import DEPARTMENT_MIN_STUDENTS, department_po_scores, weighted_mean
 
+ONE = Decimal(1)
 TERMS_SHOWN = 4
 WEAKEST_COURSES = 3
 SEASON_ORDER = {Term.Season.SPRING: 1, Term.Season.SUMMER: 2, Term.Season.FALL: 3}
@@ -109,6 +110,46 @@ def _trend(terms, cells, target):
         "target_y": y(target),
         "first": marks[0], "last": marks[-1],
     }
+
+
+def term_matrix(term):
+    """Every PO by every course offered in `term`, for the department export (#36).
+
+    Laid out like a MÜDEK self-evaluation table: courses down, POs across, the
+    department mean along the bottom. A course that does not measure a PO (no
+    LO-PO link reaches it) shows no cell for it, same as an offering with too
+    few graded assessments for a score.
+    """
+    target = Decimal(settings.PO_TARGET)
+    pos = sorted(ProgramOutcome.objects.all(), key=lambda p: _po_order(p.code))
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT c.offering_id, c.program_outcome_id, avg(c.score)
+            FROM course_po_scores c JOIN grading_courseoffering o ON o.id = c.offering_id
+            WHERE o.term_id = %s
+            GROUP BY 1, 2
+            """,
+            [term.pk],
+        )
+        by_offering = {}
+        for offering_id, po_id, mean in cursor.fetchall():
+            by_offering.setdefault(offering_id, {})[po_id] = mean
+    offerings = list(
+        CourseOffering.objects.filter(term=term, pk__in=by_offering).select_related("course").order_by("course__code")
+    )
+    courses = [
+        {
+            "offering": offering,
+            "scores": [by_offering[offering.pk].get(po.pk) for po in pos],
+        }
+        for offering in offerings
+    ]
+    department_means = []
+    for i, po in enumerate(pos):
+        values = [row["scores"][i] for row in courses if row["scores"][i] is not None]
+        department_means.append(weighted_mean([(v, ONE) for v in values]) if values else None)
+    return {"term": term, "target": target, "pos": pos, "courses": courses, "department_means": department_means}
 
 
 def _weakest_courses(rows, term):

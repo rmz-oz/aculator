@@ -44,6 +44,7 @@ ALLOWED = {
     "student_profile": ("get", {"student", "teacher", "head"}),
     "po_detail": ("get", {"student", "teacher", "head"}),
     "open_closed_term": ("post", {"teacher"}),
+    "department_export": ("get", {"head"}),
     "scan_start": ("get", {"teacher"}),
     "scan_board": ("get", {"teacher"}),
     "scan_sheets": ("get", {"teacher"}),
@@ -99,6 +100,7 @@ class AccessMatrixTests(TestCase):
             "student_profile": reverse("student_profile", args=[student.pk]),
             "po_detail": reverse("po_detail", args=[student.pk, "PO1"]),
             "open_closed_term": reverse("open_closed_term", args=[offering.pk]),
+            "department_export": reverse("department_export", args=[term.pk, "pdf"]),
             "scan_start": reverse("scan_start", args=[final.pk]),
             **{name: reverse(name, args=[token]) for name in ("scan_board", "scan_sheets", "scan_rows", "scan_export", "scan_edit", "scan_reread")},
         }

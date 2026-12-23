@@ -65,6 +65,15 @@
         <td class="po">{% if cell is not None %}{{ cell }}{% else %}<span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>
       {% endfor %}
     </tr>
+    <tr>
+      <td>{% blocktrans with target=target %}At or above {{ target }}, %{% endblocktrans %}</td>
+      {% for cell in lo_class_share %}
+        <td>{% if cell is not None %}{{ cell }}{% else %}<span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>
+      {% endfor %}
+      {% for cell in po_class_share %}
+        <td class="po">{% if cell is not None %}{{ cell }}{% else %}<span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>
+      {% endfor %}
+    </tr>
   </tfoot>
 </table>
 </div>

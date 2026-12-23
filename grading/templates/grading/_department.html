@@ -32,6 +32,11 @@
 </table>
 </div>
 
+<p class="muted">{% trans "Export one term's results:" %}
+  {% for term in department.terms %}{% if not forloop.first %} &middot; {% endif %}{{ term }}
+  <a href="{% url 'department_export' term.pk 'pdf' %}">PDF</a>
+  <a href="{% url 'department_export' term.pk 'xlsx' %}">Excel</a>{% endfor %}</p>
+
 {% if department.below %}
 <h3 class="section">{% blocktrans count counter=department.below_count with target=department.target %}{{ counter }} PO below {{ target }}{% plural %}{{ counter }} POs below {{ target }}{% endblocktrans %}</h3>
 {% for row in department.below %}
