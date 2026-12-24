@@ -2555,3 +2555,36 @@ msgid ""
 " %(target)s."
 msgstr ""
 "%(code)s bölüm puanı %(old)s puandan %(new)s puana düştü; hedef %(target)s."
+
+#, python-format
+msgid "Program outcomes, %(term)s"
+msgstr "Program çıktıları, %(term)s"
+
+#, python-format
+msgid "Mean score of each course per program outcome, out of 100. The department mean counts every course once. Red is below %(target)s. An empty cell: the course does not measure the outcome, or fewer than five students have a score."
+msgstr "Her dersin program çıktısı başına ortalaması, 100 üzerinden. Bölüm ortalamasında her ders bir kez sayılır. Kırmızı, %(target)s altıdır. Boş hücre: ders bu çıktıyı ölçmüyor ya da puanı olan öğrenci sayısı beşten az."
+
+msgid "Department mean"
+msgstr "Bölüm ortalaması"
+
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Scores"
+msgstr "Puanlar"
+
+msgid "Planned actions"
+msgstr "Planlanan iyileştirmeler"
+
+msgid "Outcomes and planned actions"
+msgstr "Çıktılar ve planlanan iyileştirmeler"
+
+msgid "Download a term"
+msgstr "Bir dönemi indir"
+
+msgid "Every course by every program outcome, with the planned actions, ready for the self evaluation report."
+msgstr "Her ders ve her program çıktısı, planlanan iyileştirmelerle birlikte, öz değerlendirme raporuna hazır."
+
+#, python-format
+msgid "At or above %(target)s, %%"
+msgstr "%(target)s ve üzeri, %%"

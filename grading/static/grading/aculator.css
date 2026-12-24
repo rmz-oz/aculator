@@ -180,6 +180,9 @@ button.action {
 .action.quiet:hover { color: var(--ink); }
 .action.large { font-size: 19px; }
 
+.downloads { list-style: none; margin: 20px 0 0; padding: 0; }
+.downloads li { display: grid; grid-template-columns: 140px 60px 60px; align-items: baseline; padding: 6px 0; }
+
 .actions {
   display: flex;
   flex-wrap: wrap;

@@ -69,6 +69,13 @@ class Course(models.Model):
     name = models.CharField(max_length=200)
     ects = models.PositiveSmallIntegerField()
     is_elective = models.BooleanField(default=False)
+    # The class report's "share at or above" uses this; empty falls back to
+    # settings.PO_TARGET, the department-wide default (#20).
+    threshold = models.PositiveSmallIntegerField(
+        null=True, blank=True,
+        validators=[MaxValueValidator(100)],
+        help_text="Overrides the default target for this course's class report. Leave blank to use the department default.",
+    )
 
     class Meta:
         ordering = ("code",)

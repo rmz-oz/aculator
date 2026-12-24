@@ -111,6 +111,44 @@ def _trend(terms, cells, target):
     }
 
 
+def term_matrix(term):
+    """Every PO by every course of `term`, for the department export (#36).
+
+    The numbers match the overview: a course cell needs DEPARTMENT_MIN_STUDENTS
+    scored students, and the bottom row averages the class means, every course
+    counting once.
+    """
+    pos = sorted(ProgramOutcome.objects.all(), key=lambda p: _po_order(p.code))
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT c.offering_id, c.program_outcome_id, avg(c.score), count(*)
+            FROM course_po_scores c JOIN grading_courseoffering o ON o.id = c.offering_id
+            WHERE o.term_id = %s
+            GROUP BY 1, 2
+            """,
+            [term.pk],
+        )
+        cells = {(offering, po): (mean, students) for offering, po, mean, students in cursor.fetchall()}
+    offerings = CourseOffering.objects.filter(term=term, pk__in={o for o, _po in cells})
+    courses = []
+    for offering in offerings.select_related("course").order_by("course__code"):
+        found = [cells.get((offering.pk, po.pk), (None, 0)) for po in pos]
+        courses.append({
+            "offering": offering,
+            "scores": [display(mean) if students >= DEPARTMENT_MIN_STUDENTS else None for mean, students in found],
+        })
+    means = []
+    for po in pos:
+        found = [value for (_offering, po_id), value in cells.items() if po_id == po.pk]
+        enough = sum(students for _mean, students in found) >= DEPARTMENT_MIN_STUDENTS
+        means.append(display(sum(mean for mean, _students in found) / len(found)) if enough else None)
+    return {
+        "term": term, "target": Decimal(settings.PO_TARGET), "pos": pos, "courses": courses, "department_means": means,
+        "actions": dict(POAction.objects.values_list("program_outcome_id", "text")),
+    }
+
+
 def _weakest_courses(rows, term):
     """For each PO below target, the courses of `term` with the lowest mean on it."""
     by_po = {row["po"].pk: row for row in rows}

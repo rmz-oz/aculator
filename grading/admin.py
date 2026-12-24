@@ -62,7 +62,7 @@ class ProgramOutcomeAdmin(admin.ModelAdmin):
 
 @admin.register(m.Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("code", "name", "ects", "is_elective")
+    list_display = ("code", "name", "ects", "is_elective", "threshold")
     list_filter = ("is_elective",)
     search_fields = ("code", "name")
 

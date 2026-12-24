@@ -32,6 +32,16 @@
 </table>
 </div>
 
+{% if department.terms %}
+<h3 class="section">{% trans "Download a term" %}</h3>
+<p class="muted">{% trans "Every course by every program outcome, with the planned actions, ready for the self evaluation report." %}</p>
+<ul class="downloads">
+  {% for term in department.terms reversed %}<li><span>{{ term }}</span>
+    <a class="action" href="{% url 'department_export' term.pk 'pdf' %}" aria-label="{{ term }}, PDF">PDF</a>
+    <a class="action" href="{% url 'department_export' term.pk 'xlsx' %}" aria-label="{{ term }}, Excel">Excel</a></li>{% endfor %}
+</ul>
+{% endif %}
+
 {% if department.below %}
 <h3 class="section">{% blocktrans count counter=department.below_count with target=department.target %}{{ counter }} PO below {{ target }}{% plural %}{{ counter }} POs below {{ target }}{% endblocktrans %}</h3>
 {% for row in department.below %}
