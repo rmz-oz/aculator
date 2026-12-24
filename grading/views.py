@@ -104,7 +104,8 @@ def _share_at_or_above(values, target):
     """Percentage of `values` at or above `target`, or None with no scores (#20)."""
     if not values:
         return None
-    return display(Decimal(100 * sum(v >= target for v in values)) / len(values), "1")
+    # Compare the shown value, so the share agrees with the red cells.
+    return display(Decimal(100 * sum(display(v) >= target for v in values)) / len(values), "1")
 
 
 def how_it_works(request):
@@ -180,9 +181,7 @@ def po_action(request):
 @login_required
 def department_export(request, term_id, fmt):
     """The head downloads one term's PO results as PDF or Excel (#36)."""
-    if role_of(request.user) != HEAD:
-        raise Http404
-    if fmt not in ("pdf", "xlsx"):
+    if role_of(request.user) != HEAD or fmt not in ("pdf", "xlsx"):
         raise Http404
     term = get_object_or_404(Term, pk=term_id)
     matrix = term_matrix(term)
@@ -191,7 +190,8 @@ def department_export(request, term_id, fmt):
     else:
         content = term_matrix_xlsx(matrix)
         content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    filename = f"po-{term}.{fmt}".replace(" ", "-").lower()
+    # The stored season, not its translation: a header takes ASCII names only.
+    filename = f"po-{term.year}-{term.season}.{fmt}".lower()
     response = HttpResponse(content, content_type=content_type)
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
