@@ -132,11 +132,18 @@ in 3 minutes and 30 seconds.
 The latest verified deployment run (73)
 succeeded in 2 minutes and 49 seconds.
 
-#raw(read("../.github/workflows/ci.yml"),
-  lang: "yaml", block: true)
+#let compact-yaml(path) = raw(
+  read(path).split("\n").filter(
+    line => line.trim() != "" and
+    not line.trim().starts-with("#")
+  ).join("\n"),
+  lang: "yaml",
+  block: true,
+)
 
-#raw(read("../.github/workflows/deploy.yml"),
-  lang: "yaml", block: true)
+#compact-yaml("../.github/workflows/ci.yml")
+
+#compact-yaml("../.github/workflows/deploy.yml")
 #coverage("data/coverage.json")
 
 = Getting Real
