@@ -80,7 +80,6 @@ contributions and repository code frequency.
 
 Commit counts reflect repository activity rather
 than individual productivity or task difficulty.
-#fig("data/commits.png", [Overall commit activity.])
 
 #fig("data/ramiz.png", [Ramiz Özdemir's contributions.])
 
@@ -132,6 +131,7 @@ in 3 minutes and 30 seconds.
 The latest verified deployment run (73)
 succeeded in 2 minutes and 49 seconds.
 
+#show raw: set par(leading: 0.3em)
 #let compact-yaml(path) = raw(
   read(path).split("\n").filter(
     line => line.trim() != "" and
