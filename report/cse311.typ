@@ -127,7 +127,7 @@ on main. A Docker image is built, pushed to
 GitHub Container Registry and deployed to Render.
 
 The latest verified CI run (233) succeeded
-e:* Fixed deadlinesin 3 minutes and 30 seconds.
+in 3 minutes and 30 seconds.
 
 The latest verified deployment run (73)
 succeeded in 2 minutes and 49 seconds.
@@ -143,7 +143,7 @@ succeeded in 2 minutes and 49 seconds.
 The following Getting Real principles were
 applied throughout the project:
 
-- *Fix Time and Budget, Flex Scop:*
+- *Fix Time and Budget, Flex Scope:* Fixed deadlines
   and weekly sprints while adjusting project scope.
 
 - *Have an Enemy:* Studied existing CO-PO software
