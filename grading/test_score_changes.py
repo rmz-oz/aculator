@@ -74,7 +74,7 @@ class NoticeTests(TestCase):
         self.assertTrue(response.context["moved"])
         self.assertTrue(all(not c["up"] for c in response.context["moved"]))
         self.assertContains(response, "Since your last visit:")
-        self.assertContains(response, " down ")
+        self.assertContains(response, ">down ")
         # Seen: the next change is measured from the new scores.
         seen = SeenScores.objects.get(student=self.student).scores
         for change in response.context["moved"]:

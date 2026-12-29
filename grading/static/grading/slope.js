@@ -36,21 +36,21 @@
       marginLeft: 150,
       marginRight: 150,
       marginTop: 30,
-      style: { fontFamily: "Schibsted Grotesk, system-ui, sans-serif", fontSize: "13px", color: "#0D1117" },
+      style: { fontFamily: "Schibsted Grotesk, system-ui, sans-serif", fontSize: "13px", color: "var(--ink)" },
       x: { domain: columns, axis: "top", label: null, tickSize: 0, padding: 0 },
       y: { domain: [low, high], axis: null },
       marks: [
         Plot.link(segments, {
           x1: (d) => d.a.column, y1: (d) => d.a.score,
           x2: (d) => d.b.column, y2: (d) => d.b.score,
-          stroke: "#1D4ED8",
+          stroke: "var(--blue)",
           strokeOpacity: 0.45,
           strokeWidth: (d) => 1 + 9 * (d.weight / maxWeight),
           title: linkTitle,
         }),
         Plot.dot(points, {
           x: "column", y: "score", r: 4,
-          fill: (d) => (d.column === po ? "#1D4ED8" : "#0D1117"),
+          fill: (d) => (d.column === po ? "var(--blue)" : "var(--ink)"),
           title: (d) => `${d.name}: ${number.format(d.score)}`,
         }),
         Plot.text(spread(points.filter((d) => d.column === columns[0]), gap), {
@@ -59,11 +59,11 @@
         }),
         Plot.text(spread(points.filter((d) => d.column === columns[1]), gap), {
           x: "column", y: "labelY", text: (d) => `${d.name} ${number.format(d.score)}`,
-          textAnchor: "middle", dy: -14, fill: "#5F646C", stroke: "#FFFFFF", strokeWidth: 4,
+          textAnchor: "middle", dy: -14, fill: "var(--muted)", stroke: "var(--paper)", strokeWidth: 4,
         }),
         Plot.text(points.filter((d) => d.column === po), {
           x: "column", y: "score", text: (d) => number.format(d.score),
-          textAnchor: "start", dx: 10, fontSize: 18, fontWeight: 700, fill: "#1D4ED8",
+          textAnchor: "start", dx: 10, fontSize: 18, fontWeight: 700, fill: "var(--blue)",
         }),
       ],
     }));

@@ -9,22 +9,26 @@ from decimal import Decimal, InvalidOperation
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
 from django.core import signing
 from django.db import OperationalError, transaction
 from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Prefetch, Value, When
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import Resolver404, resolve, reverse
+from django.utils import timezone
 from django.utils.formats import number_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.module_loading import import_string
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from . import bologna, palette
+from . import assistant, bologna, email_signin, palette, plan
 from .access import (
     HEAD,
+    INSTRUCTOR,
     STUDENT,
     can_view_student,
     grade_entry_offerings,
@@ -32,15 +36,21 @@ from .access import (
     role_of,
     visible_enrollments,
 )
+from .accreditation import accreditation_pdf
 from .alms import ALMSError
 from .alms_import import assessment_snapshot, build_preview
+from .board import board
 from .bologna import CatalogueError
+from .course_cards import add_cards
+from .course_syllabus import department_syllabuses
 from .demo import demo_user
-from .department import overview as department_overview
-from .department import term_matrix
+from .department import term_matrix, write_action
 from .department_export import term_matrix_pdf, term_matrix_xlsx
+from .department_page import department_page
 from .electives import elective_suggestions
 from .explain import explain_all, explain_po
+from .figures import class_spread
+from .grade_checks import check_scores
 from .grade_history import grade_change_actor
 from .grade_import import (
     grades_fingerprint,
@@ -51,19 +61,23 @@ from .grade_import import (
     validate_score,
 )
 from .how_it_works import elif_example
+from .late_marks import remind
 from .models import (
     Assessment,
     AssessmentLOWeight,
+    CourseFile,
     CourseOffering,
     Enrollment,
     Grade,
+    HeadRequest,
     LearningOutcome,
     LOPOWeight,
-    POAction,
     ProgramOutcome,
     Term,
 )
-from .score_changes import seen_since_last_visit
+from .ring import class_note, class_ring, outcome_names, student_ring
+from .ring import words as ring_words
+from .score_changes import after_response, seen_since_last_visit
 from .services import (
     DEPARTMENT_MIN_STUDENTS,
     MIN_ASSESSMENTS_FOR_SCORE,
@@ -77,6 +91,8 @@ from .services import (
     student_po_scores,
     weighted_mean,
 )
+from .target import po_target
+from .term_line import term_line
 
 ONE = Decimal(1)
 
@@ -108,22 +124,69 @@ def _share_at_or_above(values, target):
     return display(Decimal(100 * sum(display(v) >= target for v in values)) / len(values), "1")
 
 
+class SignIn(LoginView):
+    """The sign-in page."""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["nav"] = "signin"  # nothing to navigate to yet
+        # The season in newyear.js: its picture is there before the characters are.
+        today = timezone.localdate()
+        context["winter"] = (today.month, today.day) >= (12, 15) or (today.month, today.day) <= (1, 7)
+        return context
+
+
+def email_link(request):
+    """Ask for a sign-in link by email (email_signin.py). The answer is the same for every address."""
+    if not settings.EMAIL_SIGN_IN:
+        raise Http404
+    form = email_signin.EmailLinkForm(request.POST or None)
+    sent = request.method == "POST" and form.is_valid()
+    if sent:
+        address = form.cleaned_data["email"]
+        if email_signin.allowed(address):
+            after_response(email_signin.send_link, address, request.build_absolute_uri("/"))
+    return render(request, "registration/email_link.html", {"form": form, "sent": sent, "minutes": email_signin.MINUTES})
+
+
+@never_cache
+def email_enter(request, token):
+    """The link in the email. Opening it signs nobody in, because mail scanners open links too; the button does."""
+    if not settings.EMAIL_SIGN_IN:
+        raise Http404
+    user = email_signin.user_of(token)
+    if user is not None and request.method == "POST":
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        return redirect("home")
+    response = render(request, "registration/email_enter.html", {"person": user}, status=200 if user else 410)
+    # Not to other sites. "no-referrer" would also empty the Origin header, and the button would fail the CSRF check.
+    response["Referrer-Policy"] = "same-origin"
+    return response
+
+
 def how_it_works(request):
     """The Elif example as a scrolling walkthrough (#56). Open without signing in:
-    it opens the final demo and the sign-in page links to it."""
+    it opens the final demo."""
     return render(request, "grading/how_it_works.html", {
         "nav": "how",
-        "example": elif_example(settings.PO_TARGET),
-        "target": settings.PO_TARGET,
+        "example": elif_example(po_target()),
+        "target": po_target(),
     })
 
 
 @login_required
 def home(request):
-    """Start page. Students go to their own profile; instructors and the head
+    """Start page: the month calendar (board.py) for whoever has courses this term.
+
+    ?view=skills, and everybody else, gets the page before it. Students go to their own profile; instructors and the head
     get the offerings they may open, newest term first, with the assessments
     an instructor can import grades for."""
     role = role_of(request.user)
+    if request.GET.get("view") != "skills" and (days := board(request.user)):
+        return render(request, "grading/calendar.html", {
+            "nav": "calendar", "board": days, "claude": assistant.enabled(), "file_kinds": CourseFile.Kind.choices,
+            "syllabuses": department_syllabuses() if role == HEAD else (),
+        })
     if role == STUDENT:
         return redirect("student_profile", student_id=request.user.pk)
 
@@ -133,7 +196,7 @@ def home(request):
         report_offerings(request.user)
         .select_related("course", "term")
         .annotate(students=Count("enrollments", distinct=True))
-        .prefetch_related(Prefetch("assessments", queryset=assessments))
+        .prefetch_related("instructors", Prefetch("assessments", queryset=assessments))
         .annotate(season_order=Case(
             When(term__season=Term.Season.FALL, then=Value(3)),
             When(term__season=Term.Season.SUMMER, then=Value(2)),
@@ -149,10 +212,16 @@ def home(request):
         if not terms or terms[-1]["term"] != o.term:
             terms.append({"term": o.term, "courses": []})
         terms[-1]["courses"].append({"offering": o, "can_import": o.pk in writable})
-    context = {"nav": "home", "terms": terms}
+    add_cards(terms)
+    # An instructor without a course this term has no calendar; what the head asks for stands here then.
+    context = {"nav": "home", "terms": terms, "po_target": po_target(), "asks": HeadRequest.objects.filter(to=request.user, done_at=None).select_related("sent_by")}
+    if role == INSTRUCTOR:
+        ring = class_ring(request.user)
+        context.update(_ring_context(ring, request.user))
+        if not ring:
+            context["note"] = class_note(request.user)
     if role == HEAD:
-        context["department"] = department_overview()
-        context["action_saved"] = request.GET.get("saved")
+        return render(request, "grading/department.html", {**context, **department_page(request, terms)})
     return render(request, "grading/home.html", context)
 
 
@@ -167,15 +236,31 @@ def po_action(request):
         raise Http404
     po = get_object_or_404(ProgramOutcome, pk=pk)
     text = request.POST.get("text", "").strip()[:2000]
-    if not text:
-        POAction.objects.filter(program_outcome=po).delete()
-    else:
-        score = department_po_scores().get(po.code)
-        POAction.objects.update_or_create(
-            program_outcome=po,
-            defaults={"text": text, "updated_by": request.user, "score_then": display(score)},
-        )
-    return redirect(f"{reverse('home')}?saved={po.code}#action-{po.code}")
+    write_action(request.user, po, text)
+    return redirect(f"{reverse('home')}?view=skills&saved={po.code}#action-{po.code}")
+
+
+@login_required
+def accreditation(request):
+    """The head downloads the accreditation file: results, evidence and actions of every outcome."""
+    if role_of(request.user) != HEAD:
+        raise Http404
+    content = accreditation_pdf()
+    if content is None:
+        raise Http404
+    response = HttpResponse(content, content_type="application/pdf")
+    response["Content-Disposition"] = 'inline; filename="aculator-accreditation.pdf"'
+    return response
+
+
+@login_required
+@require_POST
+def mark_remind(request, assessment_id):
+    """The head asks the instructors of a piece of work for its marks; they see it on their first page (board.py)."""
+    if role_of(request.user) != HEAD:
+        raise Http404
+    remind(get_object_or_404(Assessment, pk=assessment_id), request.user)
+    return redirect(f"{reverse('home')}?view=skills#late-marks")
 
 
 @login_required
@@ -215,7 +300,7 @@ def course_report(request, offering_id):
     # department default otherwise, same as the rest of the app.
     target = (
         Decimal(offering.course.threshold) if offering.course.threshold is not None
-        else Decimal(settings.PO_TARGET)
+        else Decimal(po_target())
     )
     enrollments = sorted(
         offering.enrollments.select_related("student"),
@@ -267,6 +352,8 @@ def course_report(request, offering_id):
     po_class_share = [_share_at_or_above(po_values[code], target) for code in po_codes]
 
     raw_assessments, raw_avg = _raw_percentages(offering, enrollments, rows)
+    names = outcome_names()
+    spread = class_spread(los, po_codes, rows, target, names)
 
     can_import = grade_entry_offerings(request.user).filter(pk=offering.pk).exists()
     # Only an instructor of the course gets the import and makeup buttons.
@@ -281,10 +368,13 @@ def course_report(request, offering_id):
         "lo_class_avg": lo_class_avg,
         "po_class_avg": po_class_avg,
         "lo_class_share": lo_class_share,
+        "spread": spread,
         "po_class_share": po_class_share,
         "raw_assessments": raw_assessments,
         "raw_avg": raw_avg,
+        "line": term_line(raw_assessments, raw_avg, rows, timezone.localdate()) if can_import else None,
         "target": display(target, "1"),
+        "po_heads": [(code, names.get(code, "")) for code in po_codes],
         "can_import": can_import,
         "alms_import": can_import and bool(getattr(settings, "ALMS_GRADEBOOK_LOADER", None)),
         "assessments": assessments,
@@ -369,6 +459,25 @@ def _score_notice(request, student, rows):
     return notice["moved"]
 
 
+def _calculator_for(moved, met):
+    """What the calculator types on the profile (#40): the best news among the changes.
+
+    A PO now met comes before one that only rose, and that before one that
+    fell. It hops for a PO that is met, never for a score that went down.
+    """
+    if not moved:
+        return ""
+    best = max(moved, key=lambda c: (c["up"] and met.get(c["code"], False), c["up"], Decimal(c["size"])))
+    good = met.get(best["code"], False)
+    return json.dumps({
+        "label": best["code"], "from": number_format(Decimal(best["old"]), 1), "text": number_format(Decimal(best["new"]), 1),
+        "from_tone": "low" if Decimal(best["old"]) < Decimal(po_target()) else "good",
+        "tone": "good" if good else "low", "hop": best["up"] and good,
+        "act": "" if good else "hug",
+        "gain": ("+" if best["up"] else "−") + number_format(Decimal(best["size"]), 1),
+    })
+
+
 @login_required
 def student_profile(request, student_id):
     """A student's cross-course PO scores next to the anonymous department average (#14).
@@ -382,12 +491,13 @@ def student_profile(request, student_id):
     from_report = _from_report(request, student)
     components = student_component_scores(student, enrollments)
     own = student_po_scores(student, enrollments)
-    report = po_report(components, settings.PO_TARGET)
-    target = Decimal(settings.PO_TARGET)
+    report = po_report(components, po_target())
+    target = Decimal(po_target())
     department = department_po_scores()
     po_codes = sorted(set(own) | set(department), key=_po_sort_key)
 
     explanations = explain_all(student, enrollments)
+    names_of = outcome_names()
     rows = []
     for code in po_codes:
         shown = display(own.get(code))
@@ -402,6 +512,7 @@ def student_profile(request, student_id):
         thin = shown is not None and evidence < MIN_ASSESSMENTS_FOR_SCORE
         rows.append({
             "code": code,
+            "name": names_of.get(code, ""),
             "own": shown,
             "department": mean,
             # Red means below the PO target: a component under it. Below the
@@ -420,11 +531,14 @@ def student_profile(request, student_id):
     # Only the student's own visit counts as seeing their scores (#52), and
     # only scores shown as numbers: a thin one reads "1 grade".
     moved = _score_notice(request, student, rows) if own_profile else []
+    moved = [{**change, "name": names_of.get(change["code"], "")} for change in moved]
+    met = {row["code"]: not row["below_target"] and not row["components_missing"] for row in rows}
 
     return render(request, "grading/student_profile.html", {
         "student": student,
         "rows": rows,
         "moved": moved,
+        "calculator": _calculator_for(moved, met),
         "retakes": _retakes(student, enrollments),
         "elective_suggestions": elective_suggestions(student, rows)
         if own_profile or role_of(request.user) == HEAD else [],
@@ -434,7 +548,27 @@ def student_profile(request, student_id):
         "min_students": DEPARTMENT_MIN_STUDENTS,
         "from_report": from_report,
         "nav": "home" if own_profile else None,
+        **_ring_context(student_ring(student, explanations, department, own) if own_profile else None, request.user),
     })
+
+
+def _ring_context(ring, user):
+    return {"ring": ring, "ring_words": ring_words(ring["who"], user.first_name or user.username), "claude": assistant.enabled()} if ring else {}
+
+
+@login_required
+@require_POST
+def ask(request):
+    """A typed question about the viewer's own ring and calendar. {} when the page should answer by itself."""
+    question = request.POST.get("question", "").strip()[:200]
+    role = role_of(request.user)
+    if not question or role is None:
+        raise Http404
+    if not assistant.enabled():
+        return JsonResponse({})
+    ring = student_ring(request.user) if role == STUDENT else class_ring(request.user)
+    calendar = plan.facts(request.user)
+    return JsonResponse((assistant.answer(question, ring, request.user, calendar) if ring or calendar else None) or {})
 
 
 def _retakes(student, enrollments):
@@ -549,6 +683,7 @@ def po_detail(request, student_id, po_code):
         "student": student,
         "own_profile": own_profile,
         "po_code": po_code,
+        "po_name": outcome_names().get(po_code, ""),
         "score": display(explanation.score),
         "thin": len(grades) < MIN_ASSESSMENTS_FOR_SCORE,
         "grades": [
@@ -736,14 +871,22 @@ def _gradable_assessment(request, assessment_id):
     )
 
 
+def _shown(grade):
+    """A grade as the grid shows it, in the page's language."""
+    # number_format(), not an f-string: it should read like every other number (#49).
+    return _("absent") if grade.status == Grade.Status.ABSENT else number_format(grade.score.normalize())
+
+
+def _mark(grade):
+    """A grade as the grid sends it back, so that a save knows which grade the instructor was looking at."""
+    if grade is None:
+        return ""
+    return "absent" if grade.status == Grade.Status.ABSENT else f"{grade.score.normalize():f}"
+
+
 def _import_page(request, assessment, status=200, **context):
     enrollments = assessment.offering.enrollments.select_related("student").order_by("student__username")
-    current = {
-        # number_format(), not an f-string: the grid shows this value, so it
-        # should read in the active language like every other number (#49).
-        grade.enrollment_id: _("absent") if grade.status == Grade.Status.ABSENT else number_format(grade.score.normalize())
-        for grade in assessment.term_grades()
-    }
+    current = {grade.enrollment_id: grade for grade in assessment.term_grades()}
     paste_rows = [
         {"id": index, "student_number": e.student.username, "score": ""}
         for index, e in enumerate(enrollments)
@@ -751,9 +894,15 @@ def _import_page(request, assessment, status=200, **context):
     # Name and current grade follow the student number, so after a
     # two column paste the instructor still sees whose row it is.
     paste_students = {
-        e.student.username: {"name": e.student.get_full_name(), "current": current.get(e.pk, "")}
+        e.student.username: {
+            "name": e.student.get_full_name(),
+            "current": _shown(current[e.pk]) if e.pk in current else "", "mark": _mark(current.get(e.pk)),
+        }
         for e in enrollments
     }
+
+    closed = _closed_and_not_opened(request, assessment.offering)
+    saved = bool(context.get("saved_count") or context.get("absent_count"))
 
     return render(
         request,
@@ -763,8 +912,13 @@ def _import_page(request, assessment, status=200, **context):
             "nav": "home",
             "paste_rows": paste_rows,
             "paste_students": paste_students,
+            "graded_count": len(current),
+            "calculator": json.dumps({
+                "text": f"{len(current)}/{len(paste_rows)}", "tone": "good",
+                "act": "lock" if closed else "five" if saved else "think" if context.get("preview_token") else "",
+            }),
             "grid_strings": _grid_strings(),
-            "closed_term": _closed_and_not_opened(request, assessment.offering),
+            "closed_term": closed,
             **context,
         },
         status=status,
@@ -782,7 +936,16 @@ def _grid_strings():
         "student_number": _("Student number"),
         "name": _("Name"),
         "current": _("Current"),
-        "score": _("Score"),
+        "score": _("New mark"),
+        "type_here": _("Type"),
+        "absent": _("Absent"),
+        "delete": _("Delete the mark"),
+        "will_absent": _("absent"),
+        "will_delete": _("will be deleted"),
+        "changed_one": _("%(n)s change saved."),
+        "changed_other": _("%(n)s changes saved."),
+        "typed_one": _("%(n)s mark typed, not saved yet."),
+        "typed_other": _("%(n)s marks typed, not saved yet."),
         "click_or_tab": _("Click or Tab to the cell where the paste should start."),
         "paste_one_column": _("Paste one score column into a score cell."),
         "paste_two_columns": _("Paste student numbers and scores into a student number cell."),
@@ -822,6 +985,8 @@ def _save_pasted_grades(request, assessment):
         not isinstance(row, dict)
         or not isinstance(row.get("student_number"), str)
         or not isinstance(row.get("score"), str)
+        or not isinstance(row.get("seen", ""), str)
+        or row.get("do", "") not in ("", "absent", "delete")
         for row in rows
     ):
         return JsonResponse({"message": _("Invalid grade grid data.")}, status=400)
@@ -831,14 +996,61 @@ def _save_pasted_grades(request, assessment):
         for enrollment in assessment.offering.enrollments.select_related("student")
     }
     scores, errors = validate_pasted_grades(rows, assessment, enrollments)
+    marked = {row["student_number"].strip(): row["do"] for row in rows if row.get("do")}
+    if any(number not in enrollments for number in marked):
+        return JsonResponse({"message": _("Invalid grade grid data.")}, status=400)
 
     if errors:
         return JsonResponse({"errors": errors}, status=400)
-    if not scores:
+    if not scores and not marked:
         return JsonResponse({"message": _("Enter at least one score.")}, status=400)
+    if changed := _changed_since(rows, assessment, enrollments):
+        return JsonResponse({
+            "errors": changed,
+            "message": _("Nothing was saved: a mark changed after you opened this page. Look at the marked rows; saving again replaces them."),
+        }, status=409)
 
     _save_scores(assessment, scores)
-    return JsonResponse({"saved_count": len(scores)})
+    for number, do in marked.items():
+        _mark_row(assessment, enrollments[number], do)
+    return JsonResponse({"saved_count": len(scores) + len(marked)})
+
+
+def _mark_row(assessment, enrollment, do):
+    """Absent, or no grade at all. One by one, so that the signals and the grade history see it."""
+    if do == "absent":
+        Grade.objects.update_or_create(
+            assessment=assessment, enrollment=enrollment, term_id=assessment.offering.term_id,
+            defaults={"score": 0, "status": Grade.Status.ABSENT},
+        )
+    elif grade := assessment.term_grades().filter(enrollment=enrollment).first():
+        grade.delete()
+
+def _changed_since(rows, assessment, enrollments):
+    """The typed rows whose grade is no longer the one the page showed: somebody else saved in between.
+
+    Runs in the SERIALIZABLE transaction of the save, so nothing can slip in after the check.
+    """
+    stored = {grade.enrollment_id: grade for grade in assessment.term_grades()}
+    changed = []
+    for index, row in enumerate(rows):
+        if "seen" not in row or not (row["score"].strip() or row.get("do")):
+            continue
+        wanted = {"absent": "absent", "delete": ""}.get(row.get("do")) if row.get("do") else _plain(row["score"])
+        grade = stored.get(enrollments[row["student_number"].strip()].pk)
+        if _mark(grade) in (row["seen"], wanted):
+            continue
+        shown = _shown(grade) if grade else ""
+        changed.append({
+            "row": index, "field": "score", "current": shown, "mark": _mark(grade),
+            "message": _("Now %(mark)s") % {"mark": shown} if grade else _("Its mark was deleted"),
+        })
+    return changed
+
+
+def _plain(text):
+    return f"{Decimal(text.strip().replace(',', '.')).normalize():f}"
+
 
 def _preview(request, assessment, enrollments, parsed):
     existing = {g.enrollment_id: g for g in assessment.term_grades()}
@@ -874,6 +1086,7 @@ def _preview(request, assessment, enrollments, parsed):
         changes=changes,
         absent_candidates=absent_candidates,
         kept=kept,
+        warnings=check_scores(assessment, parsed.rows),
     )
 
 
@@ -1129,6 +1342,10 @@ def demo_switch(request, role):
     if user is None:
         raise Http404
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    # Only the instructor's button carries the page that was asked for: its links go to class pages.
+    asked = request.POST.get("next", "")
+    if url_has_allowed_host_and_scheme(asked, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(asked)
     return redirect("home")
 
 

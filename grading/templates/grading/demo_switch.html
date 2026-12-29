@@ -2,7 +2,7 @@
 {# Role switcher, only with DEMO=1 (#46). One form per role: POST with CSRF. #}
 <div class="demo" role="group" aria-label="{{ label }}">
   <span>{{ label }}</span>
-  {% for slug, name in demo_roles %}
-  <form method="post" action="{% url 'demo_switch' slug %}">{% csrf_token %}<button class="action{% if role != name %} quiet{% endif %}" type="submit"{% if role == name %} aria-current="true"{% endif %}>{% if name == "Student" %}{% trans "Student" %}{% elif name == "Instructor" %}{% trans "Instructor" %}{% else %}{% trans "Head of department" %}{% endif %}</button></form>
+  {% for slug, name, first, username in demo_roles %}
+  <form method="post" action="{% url 'demo_switch' slug %}" data-name="{{ first }}">{% csrf_token %}{% if next and slug == "instructor" %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="action{% if user.username != username %} quiet{% endif %}" type="submit"{% if user.username == username %} aria-current="true"{% endif %}><span class="{{ key|default:"key" }}">{% if name == "Student" %}{% include "grading/icon.html" with name="student" %}{% elif name == "Instructor" %}{% include "grading/icon.html" with name="instructor" %}{% else %}{% include "grading/icon.html" with name="head" %}{% endif %}</span>{{ first }}, {% if name == "Student" %}{% trans "student" %}{% elif name == "Instructor" %}{% trans "instructor" %}{% else %}{% trans "head of department" %}{% endif %}</button></form>
   {% endfor %}
 </div>

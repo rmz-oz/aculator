@@ -2,44 +2,71 @@
 {% load i18n l10n static %}
 {% block title %}{% blocktrans with code=offering.course.code %}{{ code }} class report{% endblocktrans %}, aculator{% endblock %}
 {% block content %}
-<p class="eyebrow">{% blocktrans with term=offering.term %}{{ term }}, class report{% endblocktrans %}</p>
-<h1>{{ offering.course.code }} {{ offering.course.name }}</h1>
-<p class="lede">{% blocktrans count counter=rows|length %}{{ counter }} student.{% plural %}{{ counter }} students.{% endblocktrans %}
-  {% trans "Learning outcomes come from the weighted assessments, program outcomes (blue) from the learning outcomes." %}
-  {% trans 'Hatched cells have no graded evidence yet; "1 grade" means a single assessment so far, too thin to show as a score or to count in the class average.' %}
-  {% if rows and los %}<span class="below">{% blocktrans %}Red is below {{ target }}.{% endblocktrans %}</span> {% trans "Click a column heading to sort by it." %}{% endif %}</p>
-
-{% if can_import and assessments %}
-<div class="actions">
-  {% if alms_import %}<a class="action" href="{% url 'alms_grade_import' offering.pk %}">{% trans "Import grades from ALMS" %}</a>{% endif %}
-  {% for a in assessments %}<a class="action" href="{% url 'grade_import' a.pk %}">{% blocktrans with name=a.name %}Import {{ name }} grades{% endblocktrans %}</a>{% endfor %}
+<div class="report-head">
+  <h1><span class="code">{{ offering.course.code }}</span> {{ offering.course.name }}{% if not line or line.now is None %}, {{ offering.term }}{% endif %}</h1>
+  {% if can_import %}<details class="menu"><summary class="key" aria-label="{% trans "Course setup" %}" title="{% trans "Course setup" %}">{% include "grading/icon.html" with name="setup" %}</summary>
+    <div class="menu-list">
+      {% if alms_import and assessments %}<a href="{% url 'alms_grade_import' offering.pk %}">{% trans "Import grades from ALMS" %}</a>{% endif %}
+      <a href="{% url 'syllabus_import' offering.pk %}">{% if los %}{% trans "Learning outcomes from the catalogue" %}{% else %}{% trans "Set up learning outcomes from the catalogue" %}{% endif %}</a>
+      {% if los %}<a href="{% url 'assessment_weights' offering.pk %}">{% trans "Which assessment measures which LO" %}</a>{% endif %}
+      {% for a in makeup_for %}<form method="post" action="{% url 'add_makeup' a.pk %}">{% csrf_token %}<button type="submit">{% blocktrans with name=a.name %}Add a makeup exam for the {{ name }}{% endblocktrans %}</button></form>{% endfor %}
+    </div>
+  </details>{% endif %}
 </div>
-{% for a in makeup_for %}
-<form method="post" action="{% url 'add_makeup' a.pk %}" class="actions">{% csrf_token %}
-  <button class="action quiet" type="submit">{% blocktrans with name=a.name %}Add a makeup exam for the {{ name }}{% endblocktrans %}</button>
-</form>
-{% endfor %}
-{% endif %}
 
-{% if can_import %}
-<div class="actions"><a class="action quiet" href="{% url 'syllabus_import' offering.pk %}">{% if los %}{% trans "Learning outcomes from the catalogue" %}{% else %}{% trans "Set up learning outcomes from the catalogue" %}{% endif %}</a>{% if los %}
-  <a class="action quiet" href="{% url 'assessment_weights' offering.pk %}">{% trans "Which assessment measures which LO" %}</a>{% endif %}</div>
+{% if line %}{% localize off %}
+<nav class="term-line" aria-label="{% trans "Assessments of the term" %}"><ol style="--stops: {{ line.stops|length }}">
+  {% if line.now is not None %}<li class="gone" aria-hidden="true" style="width: {{ line.now|floatformat:"2u" }}%"><span>{% trans "Today" %}</span></li>{% else %}<li class="gone past" aria-hidden="true"></li>{% endif %}
+  {% for s in line.stops %}<li style="left: {{ s.at|floatformat:"2u" }}%"><a href="{{ s.file }}"{% if s.next %} aria-current="true"{% endif %} data-says="{{ s.says }}" data-phone="{{ s.phone }}" data-shows="{{ s.shows }}"{% if s.marked %} data-marked="1"{% endif %}><b>{% if s.average is not None %}{{ s.average }}{% endif %}</b> <i style="--size: {{ s.size }}px"></i> <span>{{ s.work.name }}<br>{{ s.when }}</span></a></li>
+  {% endfor %}</ol></nav>
+{% endlocalize %}
+<div class="term-job">
+  <canvas class="calculator" aria-hidden="true" data-show='{"text": "{{ line.job.shows }}"{% if line.job.phone %}, "act": "scan"{% elif line.job.marked %}, "tone": "good"{% endif %}}'></canvas>
+  <div>
+    <h2 aria-live="polite">{{ line.job.says }}</h2>
+    <p><a class="with-key" data-phone href="{{ line.job.phone }}"{% if not line.job.phone %} hidden{% endif %}><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="phone" %}</span>{% trans "Read the papers with your phone" %}</a>
+    <a class="action" data-file href="{{ line.job.file }}" data-first="{% trans "Import from a file" %}" data-again="{% trans "Import again" %}">{% if line.job.marked %}{% trans "Import again" %}{% else %}{% trans "Import from a file" %}{% endif %}</a></p>
+  </div>
+</div>
 {% endif %}
 
 {% if rows and not los %}
-<p class="notice">{% blocktrans with term=offering.term %}No learning outcomes are defined for this course in {{ term }} yet, so its grades give no LO or PO score.{% endblocktrans %}{% if can_import %} {% trans "Set them up from the course catalogue above." %}{% else %} {% trans "They can be added in the admin." %}{% endif %}</p>
+<p class="notice">{% blocktrans with term=offering.term %}No learning outcomes are defined for this course in {{ term }} yet, so its grades give no LO or PO score.{% endblocktrans %}{% if can_import %} <a href="{% url 'syllabus_import' offering.pk %}">{% trans "Set them up from the course catalogue." %}</a>{% else %} {% trans "They can be added in the admin." %}{% endif %}</p>
 {% endif %}
 
+{% if spread %}
+<h2 id="spread-title">{% trans "Where the class stands" %}</h2>
+<div class="spread-control">
+  <label for="spread-threshold">{% trans "Threshold" %}</label>
+  <input id="spread-threshold" type="range" min="0" max="100" step="1" value="{{ spread.target|unlocalize }}">
+  <output for="spread-threshold">{{ spread.target }}</output>
+</div>
+<div id="spread" class="spread" data-label="{% trans "CODE: class average MEAN, SHARE% at or above LINE" %}"></div>
+<details class="why"><summary>{% trans "How to read the chart" %}</summary><p>{% trans "One dot per student. Move the threshold to see the share at or above it; this changes nothing in the report. The small triangle is the class average." %}</p></details>
+{{ spread|json_script:"spread-data" }}
+{% endif %}
+
+{% if los and not spread %}
+{# Without the chart, which carries the names, the codes in the tables would mean nothing. #}
+<h2>{% trans "What the codes mean" %}</h2>
+<div class="code-names">
+  <ul>{% for lo in los %}<li><strong>{{ lo.code }}</strong> {{ lo.description }}</li>{% endfor %}</ul>
+  <ul>{% for code, name in po_heads %}<li><strong>{{ code }}</strong> {{ name }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
 {% if rows %}
 <h2 id="students-title">{% trans "Students" %}</h2>
+<details class="why"><summary>{% trans "How to read the table" %}</summary><p>{% trans "Learning outcomes come from the weighted assessments, program outcomes (blue) from the learning outcomes." %}
+  {% trans 'Hatched cells have no graded evidence yet; "1 grade" means a single assessment so far, too thin to show as a score or to count in the class average.' %}
+  {% if rows and los %}<span class="below">{% blocktrans %}Red is below {{ target }}.{% endblocktrans %}</span> {% trans "Click a column heading to sort by it." %}{% endif %}</p></details>
 <div class="table-wrap" data-label="students-title">
 <table class="sortable">
   <caption class="sr-only">{% blocktrans with code=offering.course.code term=offering.term %}Learning outcome and program outcome scores for every student in {{ code }}, {{ term }}.{% endblocktrans %}</caption>
   <thead>
     <tr>
       <th scope="col" aria-sort="ascending"><button type="button" class="sort" data-text>{% trans "Student" %}</button></th>
-      {% for lo in los %}<th scope="col"><button type="button" class="sort">{{ lo.code }}</button></th>{% endfor %}
-      {% for code in po_codes %}<th scope="col" class="po"><button type="button" class="sort">{{ code }}</button></th>{% endfor %}
+      {% for lo in los %}<th scope="col" title="{{ lo.description }}"><button type="button" class="sort">{{ lo.code }}</button></th>{% endfor %}
+      {% for code, name in po_heads %}<th scope="col" class="po" title="{{ name }}"><button type="button" class="sort">{{ code }}</button></th>{% endfor %}
     </tr>
   </thead>
   <tbody>
@@ -80,7 +107,7 @@
 
 {% if raw_assessments %}
 <h2 id="raw-title">{% trans "Raw scores" %}</h2>
-<p class="lede">{% trans "Each assessment as a percentage of its full marks, before any weights. Absent counts as 0. A final replaced by the student's makeup is struck through and left out of the average." %}</p>
+<details class="why"><summary>{% trans "How to read the table" %}</summary><p>{% trans "Each assessment as a percentage of its full marks, before any weights. Absent counts as 0. A final replaced by the student's makeup is struck through and left out of the average." %}</p></details>
 <div class="table-wrap" data-label="raw-title">
 <table class="sortable">
   <caption class="sr-only">{% blocktrans with code=offering.course.code term=offering.term %}Every student's score on each assessment of {{ code }}, {{ term }}, as a percentage of its full marks.{% endblocktrans %}</caption>
@@ -115,4 +142,10 @@
 {% endif %}
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'grading/table_sort.js' %}" defer></script>{% endblock %}
+{% block scripts %}
+{% if spread %}<script src="{% static 'vendor/d3-7.9.2.min.js' %}"></script>
+<script src="{% static 'grading/class_spread.js' %}"></script>{% endif %}
+<script src="{% static 'grading/table_sort.js' %}" defer></script>
+{% if line %}<script src="{% static 'grading/term_line.js' %}"></script>
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>{% endif %}{% endblock %}

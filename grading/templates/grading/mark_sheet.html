@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ code }} {% trans "Mark sheet" %}, aculator{% endblock %}
+{% block content %}
+<div class="titled">{% trans "Back to the calendar" as label %}{% include "grading/_back.html" with url=back label=label %}<h1>{{ code }} {% trans "Mark sheet" %}</h1></div>
+<div class="gsheet" data-save="{% url 'mark_sheet_save' offering.pk %}" data-upload="{% url 'mark_sheet_upload' offering.pk %}" data-workbook="{% url 'exam_workbook' 0 %}" data-ask="{% url 'calendar_ask' %}" data-icons="{% static 'grading/icons.svg' %}" data-course="{{ code }}"{% if claude %} data-claude{% endif %}{% if phone %} data-phone{% endif %}{% if closed %} data-closed{% endif %}{% if looking %} data-looking{% endif %}{% if undo %} data-undo{% endif %}>
+  <section class="skills desk" aria-label="{% trans "Your assistant" %}">
+    <canvas class="calculator" aria-hidden="true" data-solo="big" data-dress="none"></canvas>
+    <div class="desk-talk">
+      <div class="bubble" aria-live="polite"></div>
+      <div class="talk-next"></div>
+      <form class="skills-ask"{% if not claude %} hidden{% endif %}>
+        {% csrf_token %}
+        <label class="sr-only" for="sheet-question">{% trans "Ask us" %}</label>
+        <input type="text" id="sheet-question" name="question" autocomplete="off" maxlength="500" placeholder="{% trans "Ask Ada, or say what to do" %}">
+        <button class="send" type="submit"><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="next" %}</span><span class="sr-only">{% trans "Ask" %}</span></button>
+      </form>
+    </div>
+  </section>
+  <div class="gtabs" role="tablist" aria-label="{% trans "Exams" %}"></div>
+  <div class="gbar"></div>
+  <div class="gwrap" id="gpanel" role="tabpanel" tabindex="0"></div>
+  <p class="gsaved" role="status"></p>
+  <nav class="gmore" aria-label="{% trans "Excel" %}">
+    {% if not closed %}<button type="button" class="action" data-do="upload">{% trans "Upload an Excel form" %}</button>{% endif %}
+    <a class="action" href="{% url 'mark_form' offering.pk %}?blank" download>{% trans "Blank form without names" %}</a>
+    <a class="action" href="{% url 'mark_form' offering.pk %}" download>{% trans "Form filled in" %}</a>
+    <a class="action" href="{% url 'gradebook' offering.pk %}" download>{% trans "Excel with every score" %}</a>
+    <button type="button" class="action" data-do="google">{% trans "Open in Google Sheets" %}</button>
+  </nav>
+</div>
+{{ sheet|json_script:"sheet-data" }}
+<script type="application/json" id="sheet-words">{
+  "results": "{% trans "LO and PO" %}", "add_exam": "{% trans "Add an exam" %}", "exam": "{% trans "Exam" %}", "share": "{% trans "Share of the course (%)" %}", "day": "{% trans "Day" %}", "name": "{% trans "Name" %}", "number": "{% trans "Student number" %}",
+  "question": "{% trans "Question" %}", "topic": "{% trans "Topic" %}", "points": "{% trans "Points" %}", "total": "{% trans "Total" %}", "class": "{% trans "Class" %}", "class_mean": "{% trans "Class mean" %}", "absent": "{% trans "Absent" %}", "absent_of": "{% trans "{name} was absent" %}",
+  "add_question": "{% trans "Add a question" %}", "add_student": "{% trans "Add a student" %}", "remove": "{% trans "Remove {what}" %}", "delete_exam": "{% trans "Delete this exam" %}", "undo": "{% trans "Undo" %}", "redo": "{% trans "Redo" %}", "phone": "{% trans "Read papers with your phone" %}",
+  "saving": "{% trans "Saving" %}", "saved": "{% trans "Saved" %}", "not_saved": "{% trans "Not saved. Try again." %}", "offline": "{% trans "I could not reach the server. Your change is still here." %}", "again": "{% trans "Try again" %}", "open_again": "{% trans "Open the page again" %}",
+  "level_of": "{% trans "{question}, {lo}: 0 to 5" %}", "mark_of": "{% trans "{name}, {question}: 0 to {max}" %}", "range": "{% trans "A mark here is from 0 to {max}." %}", "range_title": "{% trans "That is not saved" %}", "level_range": "{% trans "A level is a whole number from 0 to 5." %}", "points_range": "{% trans "Points are a number above 0." %}", "share_range": "{% trans "The share of the course is from 0 to 100." %}", "oops": "{% trans "Check it" %}",
+  "no_exam": "{% trans "Which exam is first?" %}", "no_exam_line": "{% trans "Add it here, or bring your Excel form and I will set it up." %}",
+  "no_question": "{% trans "Let us start with the questions" %}", "no_question_line": "{% trans "Add them here, bring your Excel form, or let the phone read them from a cover page." %}", "d_question": "{% trans "Questions" %}",
+  "copy_from": "{% trans "Copy from {exam}" %}", "copy_line": "{% trans "Copy them from an earlier exam and change what is different, or start from nothing." %}", "copied_from": "{% trans "The questions of {exam} are here" %}", "copied_from_line": "{% trans "Topics, points and levels came with them, the marks did not. Change what is different." %}", "next_step": "{% trans "What is next?" %}",
+  "points_sum": "{% trans "The points make {n}" %}", "points_line": "{% trans "They are usually 100. I count each question by its own points either way." %}", "see_points": "{% trans "Go to the points" %}",
+  "loose": "{% trans "What does {question} measure?" %}", "loose_line": "{% trans "Give at least one learning outcome a level from 1 to 5." %}", "go_there": "{% trans "Go there" %}",
+  "empty_lo": "{% trans "No question measures {lo}" %}", "empty_lo_line": "{% trans "If another exam does, leave it. If not, one question is enough." %}",
+  "no_student": "{% trans "Who took the exam?" %}", "no_student_line": "{% trans "Paste the names, bring your Excel form, or read the papers with your phone. The marks come with them." %}",
+  "whose": "{% trans "Whose marks are these {n} rows?" %}", "whose_one": "{% trans "Whose marks are these?" %}", "whose_line": "{% trans "I can keep them once each row has a name or a number." %}",
+  "unsure": "{% trans "{n} marks need your eye" %}", "unsure_one": "{% trans "One mark needs your eye" %}", "unsure_line": "{% trans "I marked them. Type the right mark, or press Enter if it is right." %}", "show_first": "{% trans "Show me" %}", "right": "{% trans "They are all right" %}",
+  "left": "{% trans "{n} marks to go" %}", "left_one": "{% trans "One mark to go" %}", "left_line": "{% trans "The outcomes below already move with every mark." %}", "next_gap": "{% trans "Next empty mark" %}",
+  "ready": "{% trans "{exam} is complete" %}", "ready_line": "{% trans "Shall I write the totals into the course marks? {n} of them are new or changed." %}", "ready_one": "{% trans "Shall I write the total into the course marks? One is new or changed." %}", "write": "{% trans "Write the totals" %}", "written": "{% trans "{n} course marks are written" %}", "written_one": "{% trans "One course mark is written" %}",
+  "low": "{% trans "{lo} is at {score} in {exam}" %}", "low_line": "{% trans "The target is {target}. {question} pulls it down the most." %}", "see_question": "{% trans "Show the question" %}", "all_good": "{% trans "Every outcome is on target" %}", "all_good_line": "{% trans "Well done. The LO and PO tab has the whole course." %}", "good": "{% trans "On target" %}", "see_results": "{% trans "See LO and PO" %}",
+  "results_title": "{% trans "What the course shows so far" %}", "results_line": "{% trans "Change a level and the scores follow." %}", "results_none": "{% trans "The scores come with the first marks." %}", "outcome": "{% trans "Program outcome" %}", "score": "{% trans "Score" %}", "matrix_of": "{% trans "{po}, {lo}: 0 to 5" %}",
+  "looking": "{% trans "We are looking at it" %}", "form_title": "{% trans "I found {n} exams in your form" %}", "form_one": "{% trans "I found one exam in your form" %}", "form_exam": "{% trans "{exam}: {q} questions, students with marks: {s}" %}", "form_beside": "{% trans "Attendance, letter grades, notes or homework marks of {n} students change too." %}", "form_blank": "{% trans "{exam}: {q} questions, no marks" %}", "form_new": "{% trans "{exam} is new here." %}", "form_replaces": "{% trans "The marks of {n} students in {exam} are replaced." %}", "form_over": "{% trans "{n} marks are above the points of their question; I leave them empty and mark them." %}", "form_loose": "{% trans "{question} measures nothing in the form." %}", "form_unknown": "{% trans "This course has no {lo}; those levels are left out." %}", "form_put": "{% trans "Put it in {course}" %}", "leave": "{% trans "Not now" %}",
+  "form_done": "{% trans "Your form is in place" %}", "form_done_line": "{% trans "{n} students have their marks." %}", "form_hidden": "{% trans "Anyone can open this demonstration, so the names were left out." %}", "take_back": "{% trans "Take it back" %}", "back": "{% trans "Back" %}", "taken_back": "{% trans "Everything is as it was" %}",
+  "papers": "{% trans "{n} papers came from the phone" %}", "papers_one": "{% trans "One paper came from the phone" %}", "papers_line": "{% trans "They are in the sheet." %}", "apart": "{% trans "{n} papers have other questions than this exam, so they are not in the sheet." %}", "other_table": "{% trans "See those papers" %}",
+  "undone": "{% trans "It is back" %}", "undone_line": "{% trans "The outcomes moved back with it." %}", "removed": "{% trans "{what} is gone" %}", "removed_line": "{% trans "Its marks went with it. Undo brings all of it back." %}", "pasted": "{% trans "{n} cells are filled" %}",
+  "thinking": "{% trans "We are thinking" %}", "hmm": "{% trans "Let me think" %}", "no_claude": "{% trans "I cannot answer that right now." %}", "looking_title": "{% trans "The marks of {course}" %}", "looking_line": "{% trans "You can look at everything here. The marks are changed by the instructor of the course." %}", "closed": "{% trans "This term is closed" %}", "closed_line": "{% trans "You can look at everything; nothing can be changed here." %}", "mean": "{% trans "Mean" %}", "done": "{% trans "Done." %}"
+}</script>
+{% endblock %}
+{% block scripts %}{% include "grading/_google_sheet.html" %}
+<script src="{% static 'grading/mark_sheet.js' %}"></script>
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>{% endblock %}

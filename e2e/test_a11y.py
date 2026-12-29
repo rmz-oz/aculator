@@ -66,10 +66,16 @@ class AccessibilityTests(StaticLiveServerTestCase):
 
     def check(self, label):
         """Run axe on the current page; fail with a readable report if anything serious turns up."""
+        # A menu that is still fading in has colours of its own: measure once it is there.
+        self.page.wait_for_function("""() => document.getAnimations().every((a) =>
+            a.playState !== "running" || a.effect.getComputedTiming().endTime === Infinity)""")
         # axe has no reflow rule (WCAG 1.4.10): the page itself must not scroll sideways.
         overflow = self.page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
         if overflow > 0:
-            self.fail(f"{label} ({self.page.url}) is {overflow}px wider than a {self.viewport[0]}px screen")
+            widest = self.page.evaluate("""() => [...document.querySelectorAll("body *")]
+                .filter((e) => e.getBoundingClientRect().right > innerWidth).slice(0, 8)
+                .map((e) => `${e.tagName}.${e.getAttribute("class") || ""} ${Math.round(e.getBoundingClientRect().right)} ${e.textContent.trim().slice(0, 30)}`)""")
+            self.fail(f"{label} ({self.page.url}) is {overflow}px wider than a {self.viewport[0]}px screen: {widest}")
         self.page.wait_for_load_state("networkidle")
         self.page.evaluate("() => document.fonts.ready.then(() => new Promise(requestAnimationFrame))")
         self.page.add_script_tag(content=AXE_JS)
@@ -79,6 +85,7 @@ class AccessibilityTests(StaticLiveServerTestCase):
             return
         report = "\n".join(
             f"- [{v['impact']}] {v['id']}: {v['help']} ({len(v['nodes'])} element(s)) {v['helpUrl']}"
+            + "".join(f"\n    {n['html'][:160]} {' '.join(c['message'] for c in n['any'])[:200]}" for n in v["nodes"][:3])
             for v in serious
         )
         self.fail(f"{label} ({self.page.url}):\n{report}")
@@ -86,7 +93,19 @@ class AccessibilityTests(StaticLiveServerTestCase):
     def sign_in_as(self, role_label):
         self.page.goto(self.live_server_url + reverse("login"))
         self.check("login page")
-        self.page.get_by_role("group", name="Demo, sign in as").get_by_role("button", name=role_label).click()
+        self.page.get_by_label("Email").fill({"Student": "esin", "Instructor": "doruk"}.get(role_label, "ahmet"))
+        self.page.keyboard.press("Enter")
+        self.page.get_by_label("Password").fill({"Student": "esin", "Instructor": "doruk"}.get(role_label, "ahmet"))
+        self.page.keyboard.press("Enter")
+        self.page.wait_for_url(lambda url: "login" not in url)  # after the hat greeting
+        if role_label == "Head of department":  # the calendar comes first; these tests are about the department
+            self.page.goto(self.live_server_url + "/?view=skills")
+
+    def open_every_score(self):
+        # With enough measured outcomes the ring comes first and the cards wait behind a line.
+        every = self.page.locator("details.every > summary")
+        if every.count():
+            every.click()
 
     def test_login_page_before_signing_in(self):
         self.page.goto(self.live_server_url + reverse("login"))
@@ -98,6 +117,7 @@ class AccessibilityTests(StaticLiveServerTestCase):
         self.check("student profile")
 
         # The first PO that has a real score, not "thin" or missing evidence.
+        self.open_every_score()
         scored = self.page.locator(".outcome a.score").first
         scored.click()
         # On a narrow screen the chart gives way to a note; the tables stay.
@@ -106,7 +126,7 @@ class AccessibilityTests(StaticLiveServerTestCase):
 
     def test_instructor_home_report_and_import(self):
         self.sign_in_as("Instructor")
-        expect(self.page.get_by_role("heading", level=1)).to_have_text("Your courses")
+        expect(self.page.locator("h1, .bubble h2", has_text="Hello").first).to_be_visible()
         self.check("instructor home")
 
         self.page.get_by_role("link", name="report", exact=False).first.click()
@@ -161,22 +181,24 @@ class AccessibilityTests(StaticLiveServerTestCase):
                 self.page.locator("tbody th a").first.click()
                 expect(self.page.get_by_role("heading", level=1)).to_be_visible()
                 self.check(f"student profile, {role}")
+                self.open_every_score()
                 self.page.locator(".outcome a.score").first.click()
                 expect(self.page.locator("#slope:visible, .slope-narrow:visible").first).to_be_visible()
                 self.check(f"PO detail, {role}")
 
     def test_head_home_and_report(self):
         self.sign_in_as("Head of department")
-        expect(self.page.get_by_role("heading", level=1)).to_have_text("Every course in the department")
+        expect(self.page.locator("h1, .bubble h2", has_text="Hello").first).to_be_visible()
         self.check("head home")
 
+        self.page.locator(".switch a[href='#courses']").click()  # the page shows one part at a time
         self.page.get_by_role("link", name="report", exact=False).first.click()
         self.check("course report, head")
 
     def test_how_it_works_walkthrough(self):
         # #56: open without signing in; scrolling lights the step's numbers.
         self.page.goto(self.live_server_url + reverse("how_it_works"))
-        expect(self.page.get_by_role("heading", level=1)).to_have_text("From two grades to a program outcome.")
+        expect(self.page.get_by_role("heading", level=1)).to_have_text("How aculator works")
         po1 = self.page.locator('.how-nodes .value[data-from="po1"]')
         expect(po1).to_have_class("value hidden")
         self.check("how it works, first step")
@@ -201,7 +223,7 @@ class AccessibilityTests(StaticLiveServerTestCase):
         expect(po1).to_have_class("value hidden")
 
         self.page.get_by_role("link", name="Sign in to see your own").click()
-        expect(self.page.get_by_role("button", name="Sign in")).to_be_visible()
+        expect(self.page.get_by_label("Email")).to_be_visible()
 
     def test_masthead_items_stay_on_one_line(self):
         # The Search button made "Head of department" and "Sign out" break (#53).
@@ -210,15 +232,30 @@ class AccessibilityTests(StaticLiveServerTestCase):
         self.sign_in_as("Head of department")
         self.page.wait_for_load_state("networkidle")
         broken = self.page.evaluate("""() => [...document.querySelectorAll(
-            '.masthead .nav > *, .masthead .who > *, .masthead .demo > *')]
-            .filter(e => e.getClientRects().length > 1 || e.getBoundingClientRect().height > 30)
+            '.masthead .nav > *, .masthead .who > *')]
+            .filter(e => e.getClientRects().length > 1 || e.getBoundingClientRect().height > 44)
             .map(e => e.textContent.trim())""")
         self.assertEqual(broken, [])
+
+    def test_dark_pages_with_the_menus_open(self):
+        self.page.goto(self.live_server_url + reverse("login"))
+        self.page.get_by_role("button", name="Dark").click()
+        self.page.locator("summary[aria-label^=Language]").click()
+        self.check("dark sign-in")
+        for role in ("Student", "Instructor", "Head of department"):
+            self.sign_in_as(role)
+            expect(self.page.locator("html")).to_have_class("dark")
+            self.page.locator("summary[aria-label^=Account]").click()
+            self.check(f"dark {role}")
+            self.page.keyboard.press("Escape")
+            expect(self.page.get_by_role("button", name="Sign out")).to_be_hidden()
+            self.page.locator("summary[aria-label^=Account]").click()
+            self.page.get_by_role("button", name="Sign out").click()
 
     def test_command_palette_with_the_keyboard_only(self):
         # Ctrl+K on any page, type, arrows, Enter (#53); axe runs with it open.
         self.sign_in_as("Head of department")
-        expect(self.page.get_by_role("heading", level=1)).to_have_text("Every course in the department")
+        expect(self.page.locator("h1, .bubble h2", has_text="Hello").first).to_be_visible()
         offering = report_offerings(demo_user("head")).select_related("course").order_by("pk").first()
         self.page.wait_for_load_state("load")
         self.page.keyboard.press("ControlOrMeta+k")
@@ -253,7 +290,7 @@ class AccessibilityTests(StaticLiveServerTestCase):
 
     def open_palette_as_head(self):
         self.sign_in_as("Head of department")
-        expect(self.page.get_by_role("heading", level=1)).to_have_text("Every course in the department")
+        expect(self.page.locator("h1, .bubble h2", has_text="Hello").first).to_be_visible()
         self.page.wait_for_load_state("load")
         self.page.keyboard.press("ControlOrMeta+k")
         expect(self.page.get_by_role("dialog")).to_be_visible()

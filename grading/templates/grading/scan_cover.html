@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Cover pages" %}, {{ assessment.offering.course.code }} {{ assessment.name }}{% endblock %}
+{% block ada %}{% endblock %}
+{% block content %}
+<div class="cover-phone">
+  <h1>{{ assessment.offering.course.code }} {{ assessment.name }}</h1>
+  <p>{% trans "Hold the phone straight above the paper, with the whole marks table in view." %}</p>
+  <label class="action large" for="photo">{% trans "Take a photo of the cover page" %}</label>
+  <input id="photo" class="sr-only" type="file" accept="image/*" capture="environment">
+  <ol id="covers" aria-live="polite" reversed></ol>
+  {% csrf_token %}
+</div>
+{{ phone|json_script:"scan-cover" }}
+<script src="{% static 'grading/cover_send.js' %}" defer></script>
+<script src="{% static 'grading/scan_cover.js' %}" defer></script>
+{% endblock %}

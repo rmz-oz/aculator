@@ -1,29 +1,36 @@
-{% load i18n %}
-{# One offering on the start page: its class report and, for its instructors, grade import. #}
+{% load i18n l10n %}
+{# One offering as a card (course_cards.py): the class's outcomes, the marks, and the pages of the course. #}
 {% with o=item.offering %}
-<section class="course">
-  <div>
-    <p class="code">{{ o.course.code }}</p>
-    <p class="name">{{ o.course.name }}<br>{{ o.term }}, {% blocktrans count counter=o.students %}{{ counter }} student{% plural %}{{ counter }} students{% endblocktrans %}</p>
+<section class="card" id="course-{{ o.pk|unlocalize }}" data-code="{{ o.course.code }}" data-name="{{ o.course.name }}" data-late="{{ item.late }}" aria-labelledby="name-{{ o.pk|unlocalize }}"
+  data-state="{% if item.late %}{% blocktrans count n=item.late %}{{ n }} missing{% plural %}{{ n }} missing{% endblocktrans %}{% elif item.works %}{% blocktrans with done=item.marked all=item.works|length %}{{ done }} of {{ all }}{% endblocktrans %}{% endif %}">
+  <div class="card-top" data-measured="{% url 'class_outcomes' o.pk %}" data-report="{% url 'course_report' o.pk %}">
+    <div>
+      <h3 id="name-{{ o.pk|unlocalize }}"><span class="code">{{ o.course.code }}</span> {{ o.course.name }}</h3>
+      {% if department %}<p>{% for t in o.instructors.all %}{{ t.first_name|default:t.username }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "Nobody teaches it yet" %}{% endfor %}</p>{% endif %}
+      {% if item.lowest %}<p>{% blocktrans with name=item.lowest.name %}Lowest outcome: {{ name }}{% endblocktrans %} <b class="{% if item.lowest.below %}below{% else %}po{% endif %}">{{ item.lowest.score }}</b></p>{% elif item.thin %}<p>{% trans "Only one graded work so far, a score needs two" %}</p>{% endif %}
+    </div>
+    {% if item.measured or item.thin %}<svg class="mini-ring" viewBox="0 0 120 120" role="img" aria-label="{% blocktrans count n=item.measured %}{{ n }} outcome measured{% plural %}{{ n }} outcomes measured{% endblocktrans %}">
+      {% for s in item.slices %}<circle cx="60" cy="60" r="44" pathLength="{{ item.slices|length }}0" stroke-dasharray="9.2 1000" stroke-dashoffset="{{ s.turn }}"{% if s.score is not None or s.thin %} data-outcome="{{ s.code }}" data-name="{{ s.name }}" data-score="{% if s.thin %}{% trans "1 grade" %}{% else %}{{ s.score }}{% endif %}"{% endif %} class="{% if s.thin %}thin-slice{% elif s.score is None %}none{% elif s.below %}low{% endif %}"><title>{{ s.name }}{% if s.score is not None %} {{ s.score }}{% endif %}</title></circle>{% endfor %}
+      <text x="60" y="61">{% if item.measured %}{{ item.measured }}{% else %}{% trans "1 grade" %}{% endif %}</text>
+    </svg>{% endif %}
   </div>
-  <div>
-    <ul>
-      <li>
-        <span class="label"><a class="action" href="{% url 'course_report' o.pk %}" aria-label="{% blocktrans with code=o.course.code term=o.term %}Class report, {{ code }} {{ term }}{% endblocktrans %}">{% trans "Class report" %}</a></span>
-        <span class="meta">{% trans "LO and PO scores" %}</span>
-      </li>
-      {% if item.can_import %}
-        {% for a in o.assessments.all %}
-        <li>
-          <span class="label">{{ a.name }} <span class="muted num">{% blocktrans with max_score=a.max_score|floatformat:"-2" %}out of {{ max_score }}{% endblocktrans %}</span></span>
-          <span class="meta">{% blocktrans with graded=a.graded students=o.students %}{{ graded }} of {{ students }} graded{% endblocktrans %}</span>
-          <a class="action" href="{% url 'grade_import' a.pk %}" aria-label="{% blocktrans with code=o.course.code name=a.name %}Import grades for {{ code }} {{ name }}{% endblocktrans %}">{% trans "Import grades" %}</a>
-        </li>
-        {% empty %}
-        <li><span class="label muted">{% trans "No assessments yet. Add them in the admin." %}</span></li>
-        {% endfor %}
-      {% endif %}
-    </ul>
-  </div>
+  {% if department and not o.instructors.all %}<details class="who-teaches"><summary class="key-link"><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="teacher" %}</span>{% trans "Add the instructor" %}</summary>{% include "grading/_teacher_form.html" with offering=o where="course" late="" %}</details>{% endif %}
+  <div class="card-outcome" aria-live="polite" hidden></div>
+  <ul class="works">
+    {% for a in item.works %}
+    <li>
+      <strong>{{ a.name }}</strong>
+      <span>{% if a.held_on %}{{ a.held_on|date:"j F" }}{% endif %}</span>
+      {% if a.late %}<b class="below">{% trans "marks missing" %}</b>{% else %}<span>{% blocktrans with graded=a.graded students=o.students %}{{ graded }} of {{ students }} graded{% endblocktrans %}</span>{% endif %}
+      {% if item.can_import %}<a class="key" href="{% url 'grade_import' a.pk %}" title="{% trans "Import grades" %}" aria-label="{% blocktrans with code=o.course.code name=a.name %}Import grades for {{ code }} {{ name }}{% endblocktrans %}">{% include "grading/icon.html" with name="edit" %}</a>{% endif %}
+    </li>
+    {% empty %}<li>{% if item.can_import %}{% trans "No assessments yet. Add them in the admin." %}{% else %}{% trans "No exam or homework yet" %}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <p class="card-keys">
+    <a class="key-link" href="{% url 'course_report' o.pk %}" data-morph=".code" data-to="h1 .code" aria-label="{% blocktrans with code=o.course.code term=o.term %}Class report, {{ code }} {{ term }}{% endblocktrans %}"><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="target" %}</span>{% trans "Class report" %}</a>
+    <a class="key-link" href="{% url 'mark_sheet' o.pk %}"><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="sheet" %}</span>{% trans "Mark sheet" %}<span class="sr-only">, {{ o.course.code }}</span></a>
+    {% if item.known %}<a class="key-link" href="{% url 'course_syllabus' o.pk %}"><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="book" %}</span>{% trans "Syllabus" %}<span class="sr-only">, {{ o.course.code }}</span></a>{% elif item.known is not None %}<b class="below">{% trans "No syllabus" %}</b>{% endif %}
+  </p>
 </section>
 {% endwith %}

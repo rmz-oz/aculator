@@ -2,29 +2,35 @@
 {% load i18n static %}
 {% block title %}{{ student.get_full_name|default:student.username }}, {% trans "program outcomes" %}{% endblock %}
 {% block content %}
-<p class="eyebrow">{% if from_report %}<a href="{% url 'course_report' from_report.pk %}">{% blocktrans with code=from_report.course.code term=from_report.term %}{{ code }}, {{ term }} class report{% endblocktrans %}</a>{% elif own_profile %}{% trans "Your program outcomes" %}{% else %}{% trans "Program outcomes" %}{% endif %}</p>
-<h1>{{ student.get_full_name|default:student.username }}</h1>
-<p class="lede">{% if own_profile %}{% blocktrans with target=target min_students=min_students %}Each score is weighted by ECTS across every course you have taken.
-  A PO is met when each of its components reaches {{ target }}. The department figure is the mean of all students, shown once at least {{ min_students }} have a score, so no one else's score can be worked out.{% endblocktrans %}
-  {% elif all_courses %}{% blocktrans with target=target min_students=min_students %}Each score is weighted by ECTS across every course the student has taken.
-  A PO is met when each of its components reaches {{ target }}. The department figure is the mean of all students, shown once at least {{ min_students }} have a score, so no one else's score can be worked out.{% endblocktrans %}
-  {% else %}{% blocktrans with target=target min_students=min_students %}Each score is weighted by ECTS across the courses you teach this student; their other courses are not included.
-  A PO is met when each of its components reaches {{ target }}. The department figure is the mean of all students, shown once at least {{ min_students }} have a score, so no one else's score can be worked out.{% endblocktrans %}{% endif %}</p>
+{% if from_report %}{% url "course_report" from_report.pk as back %}{% blocktrans with code=from_report.course.code asvar back_label %}Back to {{ code }}{% endblocktrans %}
+<div class="titled">{% include "grading/_back.html" with url=back label=back_label %}{% endif %}<h1{% if own_profile and ring %} class="sr-only"{% endif %}>{% if own_profile and ring %}{% trans "My outcomes" %}{% elif own_profile %}{% blocktrans with name=student.first_name|default:student.username %}Hello, {{ name }}{% endblocktrans %}{% else %}{{ student.get_full_name|default:student.username }}{% endif %}</h1>{% if from_report %}</div>{% endif %}
+
+{% if ring %}{% include "grading/_ring.html" %}{% endif %}
 
 {% if moved %}
-<p class="notice" role="status">{% trans "Since your last visit:" %} {% for change in moved %}{% if change.up %}{% blocktrans with code=change.code delta=change.size|floatformat:1 old=change.old|floatformat:1 new=change.new|floatformat:1 %}{{ code }} up {{ delta }}, from {{ old }} to {{ new }}{% endblocktrans %}{% else %}{% blocktrans with code=change.code delta=change.size|floatformat:1 old=change.old|floatformat:1 new=change.new|floatformat:1 %}{{ code }} down {{ delta }}, from {{ old }} to {{ new }}{% endblocktrans %}{% endif %}{% if not forloop.last %}; {% else %}.{% endif %}{% endfor %}</p>
+<section class="moved" role="status">
+  {% if not ring %}<canvas class="calculator" aria-hidden="true" data-show="{{ calculator }}"></canvas>
+  {% endif %}<div>
+    <h2>{% trans "Since your last visit:" %}</h2>
+    <ul class="moves">
+      {% for change in moved %}<li><b>{{ change.code }}</b> <span>{{ change.name }}</span> <span class="from">{{ change.old|floatformat:1 }} <span aria-hidden="true">→</span> <strong>{{ change.new|floatformat:1 }}</strong></span> <span class="{% if change.up %}blue{% else %}red{% endif %}">{% if change.up %}{% blocktrans with delta=change.size|floatformat:1 %}up {{ delta }}{% endblocktrans %}{% else %}{% blocktrans with delta=change.size|floatformat:1 %}down {{ delta }}{% endblocktrans %}{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
 {% endif %}
 
 {% if rows %}
+{% if ring %}<details class="every"><summary>{% trans "Every score in detail" %}</summary>{% endif %}
 <div class="outcomes">
   {% for row in rows %}
-  <section class="outcome" aria-label="{{ row.code }}">
-    <p class="code">{{ row.code }}</p>
+  <section class="outcome" aria-label="{{ row.code }} {{ row.name }}">
+    <p class="code"><b>{{ row.name }}</b> {{ row.code }}</p>
     <div class="outcome-main">
       {% if row.thin %}
         <a class="score thin" href="{% url 'po_detail' student.pk row.code %}{% if from_report %}?from={{ from_report.pk }}{% endif %}" aria-label="{% blocktrans with code=row.code %}{{ code }}, one graded assessment so far, see it{% endblocktrans %}">{% trans "1 grade" %}</a>
       {% elif row.own is not None %}
-        <a class="score {% if row.below_target %}below-target{% elif row.below_average %}below-mean{% endif %}" href="{% url 'po_detail' student.pk row.code %}{% if from_report %}?from={{ from_report.pk }}{% endif %}" aria-label="{% if row.below_target %}{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, below target, how it was computed{% endblocktrans %}{% elif row.below_average %}{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, below the department mean, how it was computed{% endblocktrans %}{% else %}{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, how it was computed{% endblocktrans %}{% endif %}">{{ row.own }}</a>
+        <a class="score {% if row.below_target %}below-target{% elif row.below_average %}below-mean{% endif %}" data-morph="self" data-to="h1 .po" href="{% url 'po_detail' student.pk row.code %}{% if from_report %}?from={{ from_report.pk }}{% endif %}" aria-label="{% if row.below_target %}{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, below target, how it was computed{% endblocktrans %}{% elif row.below_average %}{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, below the department mean, how it was computed{% endblocktrans %}{% else %}{% blocktrans with code=row.code own=row.own %}{{ code }} {{ own }}, how it was computed{% endblocktrans %}{% endif %}">{{ row.own }}</a>
         {% if row.ring %}{% with "ring-"|add:row.code as ring_id %}<div class="ring" data-ring="{{ ring_id }}" aria-hidden="true"></div>{{ row.ring|json_script:ring_id }}{% endwith %}{% endif %}
       {% else %}
         <p class="score"><span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span></p>
@@ -48,7 +54,12 @@
   <span><span class="thin">{% trans "1 grade" %}</span> {% trans "a single assessment so far" %}</span>
   <span><span class="missing" aria-hidden="true"></span> {% trans "no graded evidence yet" %}</span>
 </div>
-<p class="muted">{% trans "Select a score to see what each grade contributed." %}</p>
+<details class="why"><summary>{% trans "How these scores are computed" %}</summary><p>{% if own_profile %}{% blocktrans with target=target min_students=min_students %}Each score is weighted by ECTS across every course you have taken.
+  A PO is met when each of its components reaches {{ target }}. The department figure is the mean of all students, shown once at least {{ min_students }} have a score, so no one else's score can be worked out.{% endblocktrans %}
+  {% elif all_courses %}{% blocktrans with target=target min_students=min_students %}Each score is weighted by ECTS across every course the student has taken.
+  A PO is met when each of its components reaches {{ target }}. The department figure is the mean of all students, shown once at least {{ min_students }} have a score, so no one else's score can be worked out.{% endblocktrans %}
+  {% else %}{% blocktrans with target=target min_students=min_students %}Each score is weighted by ECTS across the courses you teach this student; their other courses are not included.
+  A PO is met when each of its components reaches {{ target }}. The department figure is the mean of all students, shown once at least {{ min_students }} have a score, so no one else's score can be worked out.{% endblocktrans %}{% endif %}</p></details>
 
 <h2 id="table-title">{% trans "As a table" %}</h2>
 <div class="table-wrap" data-label="table-title">
@@ -58,7 +69,7 @@
   <tbody>
   {% for row in rows %}
     <tr>
-      <th scope="row">{% if row.own is not None %}<a href="{% url 'po_detail' student.pk row.code %}{% if from_report %}?from={{ from_report.pk }}{% endif %}">{{ row.code }}</a>{% else %}{{ row.code }}{% endif %}</th>
+      <th scope="row">{% if row.own is not None %}<a href="{% url 'po_detail' student.pk row.code %}{% if from_report %}?from={{ from_report.pk }}{% endif %}">{{ row.code }}</a>{% else %}{{ row.code }}{% endif %} <span class="po-name">{{ row.name }}</span></th>
       <td class="{% if row.below_target %}below{% elif row.below_average or row.thin %}{% else %}po{% endif %}">{% if row.thin %}<span class="thin">{% trans "1 grade" %}</span>{% elif row.own is not None %}{{ row.own }}{% else %}<span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>
       <td>{% if row.department is not None %}{{ row.department }}{% else %}<span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>
       <td>{% if row.own is None %}<span class="missing"><span class="sr-only">{% trans "no evidence" %}</span></span>{% elif row.thin %}{% trans "not yet" %}{% elif row.below_target %}<span class="below">{% trans "not met" %}</span>{% elif row.components_missing %}{% trans "not yet" %}{% else %}{% trans "met" %}{% endif %}</td>
@@ -67,19 +78,20 @@
   </tbody>
 </table>
 </div>
+{% if ring %}</details>{% endif %}
 {% else %}
 <p class="empty">{% if retakes %}{% trans "No attempt shown here counts in the scores." %}{% else %}{% trans "No graded work yet, so there is nothing to show." %}{% endif %}</p>
 {% endif %}
 
 {% if elective_suggestions %}
 <h2>{% trans "Elective course suggestions" %}</h2>
-<p class="muted">{% trans "Ranked by the sum of mapped contribution levels to below-target components, using the latest recorded offering. These are not predicted grades or a guarantee of availability." %}</p>
+<details class="why"><summary>{% trans "How these are ranked" %}</summary><p>{% trans "Ranked by the sum of mapped contribution levels to below-target components, using the latest recorded offering. These are not predicted grades or a guarantee of availability." %}</p></details>
 {% for group in elective_suggestions %}
 <section aria-label="{{ group.code }}">
   <h3>{{ group.code }}</h3>
   {% for suggestion in group.courses %}
   <h4>{{ suggestion.course.code }} – {{ suggestion.course.name }}</h4>
-  <p>{% trans "Contribution level total" %}: {{ suggestion.strength }} · {{ suggestion.term }}</p>
+  <p>{% trans "Contribution level total" %}: {{ suggestion.strength }}, {{ suggestion.term }}</p>
   <ul>
     {% for reason in suggestion.reasons %}
     <li>{{ reason.lo }}{% if reason.description %}: {{ reason.description }}{% endif %} → {{ reason.component }} ({% trans "level" %} {{ reason.weight }}/5)</li>
@@ -92,7 +104,7 @@
 
 {% if retakes %}
 <h2 id="retakes-title">{% trans "Repeated courses" %}</h2>
-<p class="muted">{% trans "A course taken more than once counts once in these scores: its latest attempt with grades, as the regulation counts the last grade." %}</p>
+<details class="why"><summary>{% trans "Which attempt counts" %}</summary><p>{% trans "A course taken more than once counts once in these scores: its latest attempt with grades, as the regulation counts the last grade." %}</p></details>
 <div class="table-wrap" data-label="retakes-title">
 <table>
   <thead><tr><th scope="col">{% trans "Course" %}</th><th scope="col">{% trans "Term" %}</th><th scope="col">{% trans "In the scores" %}</th></tr></thead>
@@ -113,4 +125,7 @@
 {% block scripts %}
 <script src="{% static 'vendor/echarts-6.1.0.min.js' %}"></script>
 <script src="{% static 'grading/rings.js' %}"></script>
-{% endblock %}
+{% if ring %}<script src="{% static 'grading/ring.js' %}"></script>
+{% endif %}{% if moved or ring %}<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>
+{% endif %}{% endblock %}

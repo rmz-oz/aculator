@@ -1,169 +1,174 @@
-#import "template.typ": report, fig, asks
-#import "po_overview.typ": po_overview
+#import "template.typ": *
+#import "diagrams.typ": architecture, classes, er, er-rest, er-scores, gains
+#import "sizes.typ": sizes
 
 #show: report.with(
-  course: "CSE 321 Data Systems, final report",
-  title: "aculator",
+  course: "CSE 321 Data Systems",
   team: "Django Unchained",
-  members: ("Yaren Sargın", "Esin Sarıaltın", "Rana İlgi Yılmaz", "Ramiz Özdemir"),
-  repo: "https://github.com/rmz-oz/aculator",
+  members: ("Ramiz Özdemir", "Esin Sarıaltın", "Yaren Sargın", "Rana İlgi Yılmaz"),
+  repo: "github.com/rmz-oz/aculator",
 )
 
-= Main features
-Aculator turns course grades into Learning Outcome (LO) and Program Outcome
-(PO) scores for a department. A student signs in to see their own PO
-profile: one number per outcome, next to the anonymous department mean, with
-a breakdown of exactly which grades fed it. An instructor imports a class's
-grades for one assessment, from a CSV file, pasted from Excel, a scanned
-cover sheet read with a phone, or the university's ALMS gradebook, and reads
-the class's LO and PO scores update as soon as the import is saved. The head
-of department reads every course's report, the department's PO means by
-term, and records the action taken for any PO below target; a weak PO also
-emails the head and the course's instructors. The interface works in English
-or Turkish, switched in the header.
+= Introduction
+aculator turns course grades into learning outcome (LO) and program outcome (PO) scores for every student of a department, and keeps the way from each score back to its grades.
 
-= Architecture and classes
-#fig("../docs/architecture.png", [What runs: one web app, PostgreSQL 16 on Render, backups and checks in GitHub Actions.], width: 62%)
-#fig("../docs/classes.png", [Classes, generated from the models (`manage.py class_diagram`).])
+- *Students* see one score per program outcome, its grades, and what a higher mark changes.
+- *Instructors* set up a course from its syllabus and enter marks by typing, pasting, CSV, ALMS (our Moodle) or photos of graded papers, and say which question measures which outcome.
+- *The head of department* sees every outcome by term, writes an action for a weak one, and downloads the accreditation file.
+- *Everyone* has the calendar of the term and Ada, an assistant that answers from the person's own data. Ada proposes changes; only a click makes them.
 
-- *Database:* PostgreSQL 16, one instance, on Render.
-- *Web app:* Django 5.2 behind Gunicorn, one Render web service; static
-  files are served from the same image by Whitenoise, no separate CDN.
-- *Cache:* none. The score tables below already hold every PO and LO score
-  precomputed, so there is no expensive query left for a cache to shortcut
-  (decision 0010).
-- *Index:* B-tree indexes on every foreign key a report or an import reads
-  by, and on the grade table's partition key; measured ratios are in the
-  next section.
-- *File system:* none kept outside the container. The one place the app
-  could store a file, a phone-scanned cover sheet, keeps its small crops as
-  base64 PNG data URLs in a JSON column instead, so there is nothing to
-  back up besides the database.
-- *Notification:* email, through Django's SMTP backend, for a student whose
-  scores moved since they last looked (#52) and for the head and
-  instructors when a PO falls below target (#19); both are off by default
-  and configured by environment variables.
-- *Third parties:* Render (hosting), GitHub Actions and the GitHub
-  Container Registry (CI, CD and nightly backups), the university's ALMS
-  (read-only grade import) and Google Fonts (the interface's typeface).
+= System design
+#figure(architecture(), kind: image, caption: [What runs. The web app and the database are on Render in Frankfurt. Blue is the way of a grade. Dashed parts are built and tested, and are switched on with a key.])
 
-= Data model and sizes
-#fig("../docs/er.png", [Tables and keys.])
-With the fake data used to measure it (400 students), the largest tables
-are `student_component_scores` (12,038 rows, 21.6 MB with its indexes),
-`student_lo_scores` (7,200 rows, 11.0 MB) and `cross_course_po_scores`
-(4,282 rows, 6.2 MB); `grading_grade` itself is 9,600 rows across nine term
-partitions. Full counts and sizes are in `docs/measurements.md`.
+*The way of a grade.* An import is checked and saved in one transaction, and a trigger writes every change to the history. After the commit, the function `refresh_scores` recomputes the scores of that course inside the database. Reports read these stored scores. Tests check that they equal a calculation from the grades.
 
-Every table the app writes is in third normal form: a surrogate `id`, a
-unique constraint on its natural key (course code, offering's course and
-term, enrollment's offering and student, and so on), and every other column
-depending on that key alone. Two columns that could be derived are kept
-instead: an offering's ECTS, copied from its course at creation so a later
-catalogue edit does not move past PO scores (decision 0004), and a grade's
-term, the partition key a trigger refuses to disagree with the enrollment
-(#33).
-
-The written side is this normalized OLTP schema. The read side is shaped
-like a snowflake: the score tables are fact tables, one row per
-(offering, student, LO or component) or (student, PO) with the score as the
-measure, and the dimensions they join to (offering to course and term,
-component to PO) are themselves normalized rather than flattened into a
-star, since there are only 8 courses, 11 POs and a handful of terms and the
-extra joins cost nothing measurable (`docs/data-design.md`).
-
-= Indexes, materialized views, partitioning, replication
-All indexes are PostgreSQL's default B-tree. Measured on the fake data,
-looking up one student's or one enrollment's grades by its indexed foreign
-key is 22 to 67 times faster than the sequential scan it replaces; a query
-that has to read every row regardless, the department mean per PO, measures
-the same with or without the index, the control case.
-
-#table(
-  columns: 3,
-  [*Query*], [*Used by*], [*Indexed vs. sequential scan*],
-  [Grades of one enrollment], [Scoring service], [22.3x],
-  [PO scores of one student], [Student profile], [67.5x],
-  [Department mean per PO], [Department overview, no index helps], [1.0x],
+== Other parts
+#tbl(
+  columns: (82pt, 1fr),
+  header: ([Part], [In aculator]),
+  [*Cache*], [No cache server. The score tables do that job in the database. Each process remembers the course list of the catalogue for a day.],
+  [*Index*], [B-tree indexes in PostgreSQL (section 4). No separate search engine.],
+  [*File system*], [No files need to be kept. Uploaded syllabuses and the small pictures of read marks are rows in the database, so one backup holds everything. Exam photos are not kept.],
+  [*Notifications*], [E-mail when a student's outcome moves or an outcome falls below target, and for sign in links. No SMS.],
+  [*Third parties*], [Bologna catalogue, a hosted large language model (LLM API), Brevo and ALMS. ALMS was tested against our own Moodle 4.5, not the university's. No AWS or S3: images are in the GitHub registry, backups are GitHub artifacts.],
 )
+// config/settings.py CACHES; bologna.py; mail.py; cover.py; decisions 0012 to 0016
 
-Only one of the three outcome views is still a PostgreSQL materialized
-view: `department_po_means`, one row per PO, refreshed concurrently in a
-few milliseconds after every change. The other two, `student_lo_scores` and
-`cross_course_po_scores`, and a third, `student_component_scores`, were
-promoted from materialized views to plain tables in decision 0010, because
-refreshing a view in full after every grade cost seconds once the
-department reached a few thousand students. They are now recomputed only
-for the offerings and students a change actually touches, a SQL function
-called once after the transaction commits; the same SQL as before, so the
-numbers match to the last digit. A plain view over the table,
-`course_po_scores`, keeps the class report's own query unchanged.
+== Classes
+#figure(classes(), kind: image, caption: [The twelve core classes. #text(fill: blue)[\*] is many, #text(fill: blue)[1] is one. The dashed line is many to many: the instructors of an offering. A makeup exam is an assessment that replaces another one.])
 
-The grade table, the largest and the one every import writes, is
-partitioned by term (`LIST (term_id)`, #33): one partition per term,
-created with the term and dropped with it. A class report or an import
-never needs a second term, and naming it lets PostgreSQL plan and lock only
-that partition instead of all of them; measured on 480,000 grades across 20
-terms, the class report's grade query ran three times faster partitioned,
-at the cost of saving a class's grades about 13% slower
-(`docs/partitioning.md`).
-
-The free Render plan has one database and no standby, so fault tolerance
-here is backups, not replication. Every night, `scripts/backup.sh` dumps
-the database, encrypts it, and a second job restores that dump into an
-empty PostgreSQL and compares a row-count-and-checksum fingerprint of every
-table before declaring it good; a backup that cannot be restored shows up
-as a red run the next morning instead of on the day it is needed
-(`docs/failures.md`). Real PostgreSQL streaming replication is described
-rather than run: a standby applies the primary's write-ahead log a few
-seconds behind (or not behind at all, synchronously, at the cost of every
-write waiting), can be promoted on failover, can serve the class reports
-and student profiles as read-only queries so imports do not compete with
-them, and keeping its WAL alongside the nightly dump would allow restoring
-to any moment rather than only to last night.
-
-= Transactions
-PostgreSQL's default is READ COMMITTED, and Django opens one transaction
-per statement unless told otherwise. The places that say otherwise:
-
-#table(
-  columns: 3,
-  [*Where*], [*Level*], [*What it protects*],
-  [Grade import, CSV and grid], [SERIALIZABLE], [Reads enrollments and grades, then writes grades; two imports of the same course, or an enrollment change in between, would each act on data the other did not see. PostgreSQL aborts one with 40001 and the page answers 409. All rows of every file are saved, or none.],
-  [Grade import, preview to confirm], [Two requests], [The preview signs the parsed scores with a hash of the current grades; confirm saves only if the hash still matches, so a stale or already-confirmed preview cannot be saved again.],
-  [Weights and syllabus save], [READ COMMITTED, `SELECT ... FOR UPDATE`], [Two co-instructors saving at once: the second waits, then finds the fingerprint changed and is asked to reload.],
-  [Score refresh (signals.py)], [After commit, own transaction, advisory lock], [Runs once the change is committed, so it cannot make the SERIALIZABLE import fail; the lock stops two refreshes from writing the same student's rows at once.],
-  [Score-change email], [Advisory lock around read, refresh, read], [Two commits at once would otherwise both read the old score and send the same notice twice. The email itself is sent after the response.],
-  [Grade history trigger], [`set_config(...)` inside the transaction], [The trigger reads who changed the grade from a setting that ends with the transaction, so it cannot leak into the next request on the same connection.],
-  [Nightly score check], [REPEATABLE READ], [Copies and rebuilds the score tables on one snapshot, so a grade saved during the check is not reported as a difference; retries on a serialization failure.],
-  [Partitioning migration 0012], [One transaction, every lock up front, short timeout], [Copies every grade and checks its count and sums before switching; on a lock timeout it tries again rather than waiting behind a running import.],
+#tbl(
+  columns: (118pt, 142pt, 1fr),
+  header: ([Class], [Belongs to], [Holds]),
+  [*QuestionScore*], [Enrollment, Assessment, LearningOutcome], [score of an outcome in one exam],
+  [*ScanSession*, *ScanSheet*], [Assessment; ScanSession], [one round of reading papers; one paper],
+  [*PlanItem*, *CourseFile*], [CourseOffering], [days in the calendar; the uploaded file],
+  [*CourseSyllabus*], [Course, one to one], [the syllabus of the catalogue],
+  [*MarkReminder*], [Assessment, one to one], [the head asked for late marks],
+  [*HeadRequest*], [User], [what the head asks an instructor for before a visit],
+  [*GraduatingStudent*], [User, one to one], [the class about to graduate],
+  [*DepartmentTarget*], [User], [each change of the target score, with its reason],
+  [*POAction*], [ProgramOutcome, one to one], [the department's plan, the score that day],
+  [*SeenScores*], [User, one to one], [scores at the last visit, to show what moved],
+  [*GradeChange*], [no link, on purpose], [history outlives the grade],
 )
+// docs/classes.d2, generated from the models
 
-`ATOMIC_REQUESTS` stays off: `SET TRANSACTION ISOLATION LEVEL` has to be the
-first statement of a transaction, which a request-wide one would not allow
-the import to choose. `test_grade_import.py` checks the isolation level
-from inside the view and forces a real serialization failure from a second
-connection; `test_score_tables.py` runs imports and refreshes from two
-threads at once.
+= Data model
+#figure(er(), kind: image, caption: [The core tables, without the `grading_` prefix. Bold is the primary key, an arrow marks a foreign key. The dashed line is `courseoffering_instructors`. `replaces_id` is the exam that a makeup replaces.])
+#figure({ er-rest(); v(-2pt); er-scores() }, kind: image, caption: [The tables around the core; `source_id` is a `coursefile`; `student_id`, `to_id` and those ending in `by_id` are an `auth_user`. The blue frames are computed scores; `department_po_means` is a materialized view.])
 
-= Who did what
-- *Yaren Sargın:* Database design, ER diagram,
-  fake data generation, materialized views,
-  database partitioning, performance measurements,
-  load testing, elective suggestions and weak PO alerts.
+== Tables and sizes
+#sizes()
+#text(size: 9pt, fill: grey)[Measured on 29 December 2026 on a laptop (PostgreSQL 15.17) with the data of the demo site: 589 accounts, 18 courses, 10 terms. Raw size is the table without its indexes. The whole database, indexes included, is 16 MB. `department_po_means` is the materialized view. Tables with 0 rows fill up in use.]
+// fresh database: migrate, demo_data, VACUUM FULL; pg_database_size
 
-- *Esin Sarıaltın:* Core models, LO and PO calculation,
-  grade import, grade history, API development,
-  Moodle integration and calculation engine.
+== Schema
+*The tables we write are normalized, in third normal form.* The core tables have a unique rule on their natural key, and the other columns depend on that key. Course weights, outcomes and grades are rows. The exceptions are JSON columns that are always read as a whole: the questions of an exam, the marks on a scanned paper, a syllabus, the grade history.
 
-- *Rana İlgi Yılmaz:* Product ownership, backlog
-  management, frontend development, student profile,
-  course reports, accessibility and bilingual interface.
+We keep a few copies on purpose. `courseoffering.ects` is the ECTS of that term, so a later catalogue change does not move old scores. `grade.term_id` is the partition key, and a trigger refuses a term that is not the offering's. `questionscore.grade_score` and `poaction.score_then` keep an old value.
 
-- *Ramiz Özdemir:* Team leadership, software architecture,
-  CI/CD, deployment, permissions, database backups
-  and report templates.
+*The side we read is a snowflake schema.* The score tables are the facts: one row per student and learning outcome, component or program outcome, the first two also per offering, with the score as the measure. The dimensions are normalized: an offering points to its course and term, a component to its program outcome. We did not flatten them into a star, because they are small.
+// docs/data-design.md
 
-#pagebreak()
-#heading(numbering: none)[Appendix: program outcomes and actions]
-#po_overview("data/po_overview.json")
+= Scalability and fault tolerance
+== Indexes
+All 164 indexes, those of the partitions included, are B-trees, mostly on primary keys, unique rules and foreign keys. An index pays off when a query wants a few rows, and not when it reads most of the table.
+// pg_indexes on the measured database, partitions included
+
+#tbl(
+  columns: (1fr, auto, auto, auto), align: (left, right, right, right),
+  header: ([Query], [With index], [Without], [Gain]),
+  [Outcome scores of one student, for the profile], [0.007 ms], [0.285 ms], [*41 times*],
+  [Grades of one enrollment, for the calculation], [0.055 ms], [0.661 ms], [*12 times*],
+  [Grades of one class], [1.471 ms], [1.609 ms], [1.1 times],
+  [Department mean per outcome], [1.024 ms], [1.025 ms], [none],
+)
+// manage.py measure_db, 2026-12-29, demo data, medians of 30 runs
+The third query gains little because it does not name the term, so it looks in every partition. Indexes also cost space: on `grade` they take 1.5 MB, the rows 0.7 MB.
+
+== Precomputed results
+`department_po_means` is a materialized view: the mean of every outcome over all students. It is refreshed with `CONCURRENTLY`, so readers do not wait. The scores per student began as materialized views too, but every refresh recomputed the whole database. They are now tables, and a change recomputes only its own course. We have no cubes.
+
+#figure(
+  gains((
+    ("Import for a class of 72", "4,000 students, one import", 4.3, 0.24, "4.3 s, views refreshed in full", "0.24 s", "18 times"),
+    ("Student profile", "50 users at once", 14870, 113, "14.87 s, mean computed on request", "0.113 s, mean stored", "132 times"),
+    ("Grades of one class", "480,000 grades, 20 terms", 24.5, 7.6, "24.5 ms, one table", "7.6 ms, partitioned", "3 times"),
+  )), kind: image,
+  caption: [Before (grey) and after (blue), each pair on its own scale. Generated data on a laptop: decision note 10, load test of 4 December (6 times faster with one user), partition benchmark.],
+)
+// docs/decisions/0010; docs/locust_performance_report.md section 10; docs/partitioning.md
+
+== Partitioning
+Grades are the table that grows, and a report needs one term. So `grade` is partitioned by term, and a trigger creates the partition of a new term.
+
+#code([From the migration `0012_partition_grades_by_term`])[```sql
+CREATE TABLE grading_grade_new (...) PARTITION BY LIST (term_id);
+-- in a trigger, for each new term
+CREATE TABLE IF NOT EXISTS grading_grade_part_<id>
+    PARTITION OF grading_grade FOR VALUES IN (<id>);
+```]
+The price: saving 1,551 generated grades of one term takes 2.8 s instead of 2.5 s, and a query that cannot name the term has to look in every partition. The app names the term wherever it can.
+
+== Replication and failures
+*One master and one slave,* with PostgreSQL streaming replication. The master writes every change to its log (WAL), and the slave receives and applies it. `scripts/replication_demo.sh` runs both on a laptop with our tables and 8,956 generated grades:
+
+#tbl(
+  columns: (118pt, 1fr),
+  header: ([Step], [What we saw on 29 December]),
+  [*Master gets a grade*], [The slave has it: 18.8 became 23.8 on both.],
+  [*Slave gets a write*], [Refused: "cannot execute UPDATE in a read-only transaction".],
+  [*Master crashes*], [The slave still answers with 23.8.],
+  [*Slave is promoted*], [It takes writes, and aculator refreshes its scores there.],
+)
+The live site does not use it: the free plan has one database. Replication is asynchronous, so a crash can lose the last moments of writes, and a person starts the takeover.
+
+#tbl(
+  columns: (92pt, 1fr),
+  header: ([What fails], [What happens]),
+  [*App process*], [Render starts the container again.],
+  [*New version*], [It must answer `/healthz/` first; until then the old one keeps running. Any older image can be deployed again.],
+  [*Score refresh*], [The grades are already saved. The nightly check rebuilds the scores and compares.],
+  [*Database*], [Restore last night's backup. It is encrypted, kept for 30 days, and restored into an empty database every night to prove that it works. Up to one day of grades can be lost.],
+  [*A third party*], [The app works without it: marks can be typed, and the catalogue is only read when a course or its outcomes are set up.],
+  [*Render*], [The same image and backup run on a laptop with Docker.],
+)
+We needed the backup once. The free database expired on 3 December, and we recreated it from the backup of 2 December.
+// docs/failures.md, docs/sprints.md Sprint 5 and 6
+
+= Consistency
+PostgreSQL's default is READ COMMITTED, and Django commits each statement on its own. We ask for more in these places:
+
+#tbl(
+  columns: (112pt, 124pt, 1fr),
+  header: ([Where], [Isolation level], [What it protects]),
+  [*Grade import:* CSV, paste, ALMS], [SERIALIZABLE], [It reads enrollments and grades, then writes grades. Of two clashing imports PostgreSQL stops one with error 40001. All rows are saved, or none.],
+  [*Mark sheet, weights, catalogue outcomes*], [READ COMMITTED with `SELECT ... FOR UPDATE`], [Two instructors of one course: the second save waits, and is refused if the questions, the weights, the outcomes or that student's marks changed meanwhile.],
+  [*Score refresh*], [READ COMMITTED with an advisory lock], [Runs after the commit, so it cannot fail an import. Two refreshes wait for each other, so a score change is not e-mailed twice.],
+  [*Nightly score check*], [REPEATABLE READ], [Compares the scores with a rebuild on one snapshot.],
+)
+// grade_import.py, marksheet.py, views.py, materialized_views.py, refresh_materialized_views.py
+
+#code([From `grading/grade_import.py`])[```python
+@contextmanager
+def serializable_transaction():
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+        yield
+```]
+A CSV or pasted import that loses is tried up to three times, an ALMS import once; then the page says that nothing was saved. Preview and confirm are two requests, so the preview carries a hash of the current grades, and confirm saves only if it still matches. A test forces a real 40001.
+// views.py IMPORT_ATTEMPTS = 3; test_grade_import.py
+
+= Teamwork
+We split the work by role in the first planning meeting. On the data side:
+
+#tbl(
+  columns: (96pt, 1fr), header: ([Member], [Carried out]),
+  [*Ramiz Özdemir*], [Architecture and deployment, roles, partitioning migration, score tables, backups and restore test, course setup, reading papers, calendar, mark sheet and Ada],
+  [*Yaren Sargın*], [ER diagram, generated data, first materialized views, index measurements, term on every grade, load tests, elective suggestions, weak outcome alerts],
+  [*Esin Sarıaltın*], [Models and constraints, calculation of the scores, SERIALIZABLE grade import, grade history trigger, read only API, ALMS grades],
+  [*Rana İlgi Yılmaz*], [Product owner and project board, course report, student profile, accessibility, Turkish and English interface, class threshold, department export],
+)

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Calendar" %}, aculator{% endblock %}
+{% block content %}
+{# The month, the calculator that helps, and the courses. Everything is drawn by calendar.js from the board. #}
+<div class="planner skills" data-ask="{% url 'calendar_ask' %}" data-change="{% url 'calendar_change' %}" data-add="{% url 'calendar_add' %}" data-picture="{% url 'picture' %}" data-look="{% url 'calendar_look' %}" data-icons="{% static 'grading/icons.svg' %}"{% if claude %} data-claude{% endif %}>
+  <section class="month-side" aria-labelledby="month-name">
+    <div class="month-top">
+      <h1 id="month-name" aria-live="polite"></h1>
+      <button type="button" class="key turn-back" data-turn="-1" title="{% trans "Previous" %}" aria-label="{% trans "Previous" %}">{% include "grading/icon.html" with name="next" %}</button>
+      <button type="button" class="key" data-turn="1" title="{% trans "Next month" %}" aria-label="{% trans "Next month" %}">{% include "grading/icon.html" with name="next" %}</button>
+      <button type="button" class="pill" data-turn="0">{% trans "Today" %}</button>
+      {% if board.head and board.teaches %}<div class="switch whose" role="group" aria-label="{% trans "Courses" %}"><button type="button" data-mine="0" aria-pressed="true">{% trans "All courses" %}</button><button type="button" data-mine="1" aria-pressed="false">{% trans "My courses" %}</button></div>{% endif %}
+    </div>
+    <div class="month" role="group" aria-labelledby="month-name"></div>
+    <div class="day-tip" role="tooltip" id="day-tip" hidden></div>
+  </section>
+  <section class="term-courses" aria-labelledby="courses-name">
+    <h2 id="courses-name">{% if board.teaches %}{% trans "Your courses" %}{% else %}{% trans "Your courses this term" %}{% endif %}</h2>
+    <div class="course-list" data-list="{% trans "Courses" %}"></div>
+    {% if board.teaches and claude %}<p class="more-courses"><button type="button" class="key-link hint" data-new-course><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="plus" %}</span>{% trans "Add a course from its syllabus" %}</button></p>{% endif %}
+  {% if syllabuses %}{% include "grading/_syllabuses.html" %}{% endif %}
+  </section>
+  <section class="month-talk" aria-label="{% trans "Your assistant" %}">
+    <div class="talk-stage">
+      <canvas class="calculator" aria-hidden="true" data-solo="big" data-dress="none"></canvas>
+      <div class="idea" hidden></div>
+    </div>
+    <div class="bubble" aria-live="polite"></div>
+    <div class="talk-next"></div>
+    <form class="skills-ask">
+      {% csrf_token %}
+      <label class="sr-only" for="term-question">{% trans "Ask us" %}</label>
+      <input type="text" id="term-question" name="question" autocomplete="off" maxlength="500" placeholder="{% if board.teaches %}{% trans "Ask Ada, or say what to do" %}{% else %}{% trans "Ask Ada in your own words" %}{% endif %}">
+      <button class="send" type="submit"><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="next" %}</span><span class="sr-only">{% trans "Ask" %}</span></button>
+    </form>
+    <button type="button" class="key-link hint choose" data-choose><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="sheet" %}</span><span class="by-mouse">{% if board.teaches %}{% trans "Drag a file here, or choose one" %}{% else %}{% trans "Drag a photo or PDF here, or choose one" %}{% endif %}</span><span class="by-touch">{% if board.teaches %}{% trans "Choose a file" %}{% else %}{% trans "Choose a photo or PDF" %}{% endif %}</span></button>
+    <div class="skills-hints"></div>
+  </section>
+</div>
+<input type="file" id="course-file" class="sr-only" tabindex="-1" aria-hidden="true">
+{{ board|json_script:"board-data" }}
+<script type="application/json" id="board-words">{
+  "syllabus": "{% trans "Syllabus" %}", "class_list": "{% trans "Add students from a list" %}", "something_else": "{% trans "It is something else" %}", "it_is": {"syllabus": "{% trans "This is the {course} syllabus" %}", "homework": "{% trans "This is homework of {course}" %}", "material": "{% trans "This is course material of {course}" %}", "solution": "{% trans "This is a solution of {course}" %}"}, "it_is_a": {"syllabus": "{% trans "This looks like a syllabus" %}", "homework": "{% trans "This looks like homework" %}", "material": "{% trans "This looks like course material" %}", "solution": "{% trans "This looks like a solution" %}"}, "put_there": "{% trans "Shall I put it there?" %}", "put_in": "{% trans "Put it in {course}" %}", "which_course": "{% trans "Which course is it for?" %}",
+  "not_yours": "{% trans "It is not among your courses. Shall I set it up from this syllabus?" %}", "not_yours_file": "{% trans "{course} is not among your courses. Which one is it for?" %}", "set_up": "{% trans "Set up {course}" %}", "students_n": "{% trans "A class list, {n} students" %}", "only_made_up": "{% trans "This is a demonstration that anyone can open, so only made-up students can be added here." %}",
+  "add_students": "{% trans "Add {n} students to {course}" %}", "add_student": "{% trans "Add one student to {course}" %}", "list_for": "{% trans "Shall I add them to {course}?" %}", "all_there": "{% trans "They are all in {course} already." %}", "already_there": "{% trans "{n} of them are in the class already." %}", "not_students": "{% trans "{n} numbers belong to somebody who is not a student; they are left out." %}", "students_added": "{% trans "{n} students are in {course} now" %}", "student_added": "{% trans "One student is in {course} now" %}",
+  "ects_n": "{% trans "{n} ECTS" %}", "old_days": "{% trans "The syllabus is from an earlier term, so its days are left out." %}", "weeks_days": "{% trans "{weeks} weeks and {days} exams and hand-ins go on the calendar." %}", "no_days": "{% trans "There are no dates in it. You can add the days later." %}", "outcomes_catalogue": "{% trans "{n} learning outcomes from the university's catalogue." %}", "outcomes_file": "{% trans "{n} learning outcomes from the syllabus." %}", "not_hundred": "{% trans "Together they make {n}." %}", "no_grading": "{% trans "It does not say how the course is graded." %}",
+  "course_ready": "{% trans "{course} is ready" %}", "next_class": "{% trans "Next, give me the class list." %}", "later_term": "{% trans "It comes to your calendar in {term}." %}", "weights": "{% trans "Which exam measures what" %}",
+  "week": "{% trans "Week" %}", "week_n": "{% trans "Week {n}" %}", "calm": "{% trans "We are in week {week}.|Nothing is waiting for you." %}",
+  "today": "{% trans "today" %}", "tomorrow": "{% trans "tomorrow" %}", "yesterday": "{% trans "yesterday" %}", "ahead": "{% trans "in {n} days" %}", "ago": "{% trans "{n} days ago" %}",
+  "lecture": "{% trans "Lecture" %}", "homework": "{% trans "Homework" %}", "project": "{% trans "Project" %}", "exam": "{% trans "Exam" %}", "exam_short": "{% trans "exam" %}", "project_short": "{% trans "project" %}",
+  "empty": "{% trans "Nothing on this day." %}", "delete": "{% trans "Delete" %}", "sure": "{% trans "Delete it?" %}", "yes_delete": "{% trans "Yes, delete" %}", "keep": "{% trans "Keep it" %}",
+  "add": "{% trans "Add to this day" %}", "what": "{% trans "What is it?" %}", "save": "{% trans "Save" %}", "course": "{% trans "Course" %}", "kind": "{% trans "Kind" %}", "back": "{% trans "Back" %}",
+  "drop": "{% trans "Move {what} to {day}?" %}", "move": "{% trans "Move it" %}", "done": "{% trans "Done." %}", "note": "{% trans "Message" %}", "note_done": "{% trans "I have done it" %}", "failed": "{% trans "That did not work. Try again." %}",
+  "thinking": "{% trans "We are thinking" %}", "reading": "{% trans "We are reading the syllabus" %}", "reading_more": "{% trans "It can take half a minute." %}", "sending": "{% trans "The file is on its way" %}",
+  "found": "{% trans "We found {n} days in {course}" %}", "look": "{% trans "They are marked on the calendar. Untick what is wrong." %}", "put": "{% trans "Put {n} days on the calendar" %}", "leave": "{% trans "Not now" %}",
+  "saved": "{% trans "{n} days are on the calendar" %}", "saved_file": "{% trans "The file is saved" %}", "read": "{% trans "Read the days" %}", "gone": "{% trans "Deleted" %}",
+  "file_days": "{% trans "Its {n} days leave the calendar too." %}", "no_claude": "{% trans "We cannot answer that right now. This is what is waiting." %}",
+  "upload": "{% trans "Upload a file" %}", "report": "{% trans "Class report" %}", "excel": "{% trans "Mark sheet" %}", "edit": "{% trans "Edit" %}", "file_name": "{% trans "File name" %}", "newer_file": "{% trans "Put a newer file" %}", "form_title": "{% trans "I found {n} exams in your form" %}", "form_one": "{% trans "I found one exam in your form" %}", "form_check": "{% trans "This is what goes into {course}" %}", "form_exam": "{% trans "{exam}: {q} questions, students with marks: {s}" %}", "form_beside": "{% trans "Attendance, letter grades, notes or homework marks of {n} students change too." %}", "form_blank": "{% trans "{exam}: {q} questions, no marks" %}", "form_replaces": "{% trans "The marks of {n} students in {exam} are replaced." %}", "form_over": "{% trans "{n} marks are above the points of their question; I leave them empty and mark them." %}", "marks": "{% trans "Enter marks" %}", "class": "{% trans "The class, {n} students" %}",
+  "student": "{% trans "Student" %}", "mean": "{% trans "Mean so far" %}", "no_marks": "{% trans "No marks yet" %}", "no_files": "{% trans "No files yet" %}", "files": "{% trans "Files" %}", "none": "{% trans "no mark" %}",
+  "hello": "{% trans "Hello {name}" %}", "title": "{% trans "Hello {name}, I am Ada" %}", "what_else": "{% trans "What else, {name}?" %}", "waits": "{% trans "We are in week {week}.|{n} things are waiting for you." %}", "waits_one": "{% trans "We are in week {week}.|One thing is waiting for you." %}",
+  "things": "{% trans "{n} to do" %}", "ask_me": "{% trans "Ask Ada" %}", "days_n": "{% trans "{n} days" %}", "new_day": "{% trans "New day" %}", "oops": "{% trans "Oh no" %}", "which": "{% trans "Which one?" %}", "coming": "{% trans "Coming in" %}", "i_read": "{% trans "I am reading" %}", "hmm": "{% trans "Let me think" %}", "here": "{% trans "Here it is" %}", "no_thanks": "{% trans "No, thank you" %}",
+  "idea_file": "{% trans "Give me your syllabus, I will fill the calendar" %}", "idea_marks": "{% trans "Shall we enter the missing marks together?" %}", "idea_marks_ask": "{% trans "Which marks are missing? Open the page for me" %}", "idea_plan": "{% trans "Busy days ahead. Shall I make you a plan?" %}", "idea_about": "{% trans "Curious how {name} is doing?" %}",
+  "idea_question": "{% trans "Shall I suggest an exam question?" %}", "idea_question_ask": "{% trans "Suggest an exam question on this week's topic" %}", "idea_weak": "{% trans "Shall we look at your weakest skill?" %}", "idea_weak_ask": "{% trans "What is my weakest skill and how do I improve it?" %}",
+  "examples": [{% if board.head and not board.teaches %}"{% trans "Which exams are coming up?" %}", "{% trans "Which outcomes are below the target?" %}"{% elif board.teaches %}"{% trans "Move assignment 4 to tomorrow" %}", "{% trans "How is {name} doing?" %}", "{% trans "Suggest an exam question" %}"{% else %}"{% trans "What is due tomorrow?" %}", "{% trans "Which course should I study first?" %}", "{% trans "Explain regression to me" %}"{% endif %}],
+  "looks": [{% if board.teaches or board.head %}["explain", "{% trans "Tell me what is in it" %}"]{% else %}["explain", "{% trans "Explain this question" %}"], ["topic", "{% trans "Which topic is this?" %}"], ["similar", "{% trans "Give me a similar question" %}"]{% endif %}],
+  "what_with_it": "{% trans "What shall we do with it?" %}", "not_kept": "{% trans "The file goes to an outside service to be read. It is not kept here." %}", "ask_file": "{% trans "Or type your question about it" %}", "looking": "{% trans "We are looking at it" %}", "only_pictures": "{% trans "We can read a photo or a PDF." %}",
+  "connect": "{% trans "Connect your phone" %}", "connect_how": "{% trans "Point the camera at this code, open the link and photograph the papers one by one." %}", "scan_me": "{% trans "Scan the code" %}", "waiting_papers": "{% trans "The papers will appear here as you photograph them." %}", "by_hand": "{% trans "Enter by hand" %}",
+  "to_sheets": "{% trans "Open in Google Sheets" %}", "ready": "{% trans "It is ready" %}", "idea_phone": "{% trans "Shall we read the papers with your phone?" %}", "connect_failed": "{% trans "That did not work. Try again." %}",
+  "drop_here": "{% trans "Drop it here" %}", "drop_photo": "{% trans "Drop the photo" %}", "drop_pdf": "{% trans "Drop the PDF" %}", "drop_n": "{% trans "Drop the {n} files" %}", "drop_rest": "{% trans "We will take it from there" %}", "got_it": "{% trans "Got it" %}", "what_is_it": "{% trans "What is this?" %}", "files_n": "{% trans "{n} files" %}", "is_cover": "{% trans "Exam covers, {what}" %}", "one_file": "{% trans "Drop these one at a time." %}", "no_picture": "{% trans "The picture could not be opened." %}",
+  "reading_covers": "{% trans "We are reading the marks" %}", "covers_done": "{% trans "{n} read, {what}" %}", "covers_none": "{% trans "No marks could be read" %}", "look_at": "{% trans "Please check: {parts}" %}", "open_table": "{% trans "Open the table" %}", "points": "{% trans "{n} points" %}", "papers": "{% trans "{n} papers" %}",
+  "cover_errors": {"failed": "{% trans "It could not be read. Try again." %}", "no_table": "{% trans "There is no marks table in this picture." %}", "different": "{% trans "This is the cover of another exam." %}", "picture": "{% trans "The picture could not be opened." %}"},
+  "you": "{% trans "You asked" %}",
+  "hints": [{% if board.head %}"{% trans "What should I do this week?" %}", "{% trans "Which outcomes are below the target?" %}", {% if board.about %}"{% trans "How is {name} doing?" %}"{% else %}"{% trans "Which exams are coming up?" %}"{% endif %}{% elif board.teaches %}"{% trans "What should I do this week?" %}", "{% trans "Who in my class needs help?" %}", "{% trans "How is {name} doing?" %}"{% else %}"{% trans "What is due next?" %}", "{% trans "How am I doing this term?" %}", "{% trans "Make me a study plan for this week" %}"{% endif %}],
+  "kinds": { {% for value, label in file_kinds %}"{{ value }}": "{{ label }}"{% if not forloop.last %}, {% endif %}{% endfor %} }
+}</script>
+{% endblock %}
+{% block scripts %}<script src="{% static 'grading/cover_send.js' %}"></script>
+<script src="{% static 'grading/drop.js' %}"></script>
+{% include "grading/_google_sheet.html" %}
+<script src="{% static 'grading/cards.js' %}"></script>
+<script src="{% static 'grading/calendar.js' %}"></script>
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>{% endblock %}

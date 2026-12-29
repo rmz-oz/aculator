@@ -1,0 +1,11 @@
+{% load i18n l10n static %}
+{# The courses, one term and one card at a time: cards.js builds the term keys and the list. Without JavaScript everything stands under each other. #}
+<div class="shelf" data-shelf data-terms="{% trans "Term" %}" data-list="{% trans "Courses" %}">
+  {% for group in terms %}
+  <div class="shelf-term" data-term="{{ group.term }}">
+    <h2 class="term">{{ group.term }}</h2>
+    {% for item in group.courses %}{% include "grading/_course.html" %}{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<script type="application/json" id="card-words">{"target": {{ department.target|default:po_target|unlocalize }}, "icons": "{% static 'grading/icons.svg' %}", "reach": "{% trans "{n} of {all} students reach {target}." %}", "from": "{% trans "Where the score comes from" %}", "counts": "{% trans "weight {n}" %}", "thin": "{% trans "Only one graded work so far, a score needs two" %}", "back": "{% trans "Back to the marks" %}", "report": "{% trans "Class report" %}", "wait": "{% trans "One moment" %}", "failed": "{% trans "That did not work. Try again." %}"}</script>

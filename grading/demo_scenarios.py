@@ -67,7 +67,7 @@ TEACHES = {
     "CSE201": "mehmet.oz",
     "CSE202": "mehmet.oz",
     "CSE203": "zeynep.arslan",
-    "CSE301": "can.yildiz",
+    "CSE304": "can.yildiz",
     "CSE302": "elif.sahin",
     "CSE303": "burak.celik",
 }
@@ -244,7 +244,7 @@ class _Scenarios:
         LearningOutcome.objects.filter(offering=offering).delete()
         self.note("No learning outcomes yet", f"{offering}: grades but no LOs, so no LO or PO scores")
 
-        offering = self.offering("CSE301", 2025, "spring")
+        offering = self.offering("CSE304", 2025, "spring")
         lo = LearningOutcome.objects.get(offering=offering, code="LO3")
         LOPOWeight.objects.filter(learning_outcome=lo).delete()
         self.note("LO without PO mapping", f"{offering}: LO3 has scores but feeds no PO")
@@ -352,7 +352,7 @@ class _Scenarios:
         exchange = self.new_students(start + 15, 5, first="Erasmus")
         for i, student in enumerate(transfers):
             r = self.rng("transfer", student.username)
-            offerings = CourseOffering.objects.filter(term__year__gte=2025, course__code__in=("CSE201", "CSE202", "CSE301", "CSE302")).exclude(
+            offerings = CourseOffering.objects.filter(term__year__gte=2025, course__code__in=("CSE201", "CSE202", "CSE304", "CSE302")).exclude(
                 term__year=CURRENT_TERM[0], term__season=CURRENT_TERM[1]).exclude(pk__in=self.used)
             for offering in r.sample(list(offerings.order_by("pk")), k=1 + i % 3):
                 if not Enrollment.objects.filter(student=student, offering__course=offering.course).exists():
@@ -448,7 +448,7 @@ class _Scenarios:
     def retakes(self):
         """Students who failed a course and took it again the next time it ran."""
         lines = []
-        for code in ("CSE201", "CSE202", "CSE301", "CSE302"):
+        for code in ("CSE201", "CSE202", "CSE304", "CSE302"):
             runs = list(CourseOffering.objects.filter(course__code=code).exclude(
                 term__year=CURRENT_TERM[0], term__season=CURRENT_TERM[1]).select_related("term", "course"))
             runs.sort(key=lambda o: (o.term.year, {"spring": 1, "summer": 2, "fall": 3}[o.term.season]))
@@ -464,7 +464,7 @@ class _Scenarios:
 
     def makeups(self):
         """A Makeup that replaces the Final, taken by the students who failed it."""
-        for code, year, season in (("CSE202", 2025, "fall"), ("CSE301", 2025, "spring")):
+        for code, year, season in (("CSE202", 2025, "fall"), ("CSE304", 2025, "spring")):
             offering = CourseOffering.objects.get(course__code=code, term__year=year, term__season=season)
             final = offering.assessments.get(name="Final")
             makeup = Assessment.objects.create(offering=offering, name="Makeup", replaces=final)

@@ -265,3 +265,11 @@ Extra work, no points: decision notes on outcome weights ([#62](https://github.c
 - Goal: both printed reports are ready on Dec 24 and the demo has been run twice on the deployed app before Dec 29 (#37, #38, #39).
 - 25 points, at the average of 25: 12 already planned and 13 carried over (#36, #20, #55, #96).
 - Report text freezes on Dec 20; after that only figures, numbers and typos change.
+
+### Review (written 2026-12-29)
+
+- 20 of 25 planned points done. By 24 December only #20 and #36 were ready (8 points, #147); #96, #38 and #37 (12 points) closed between 28 and 29 December, before the demo.
+- Velocity: 20, 34, 29, 30, 26, 21, 17, 20. Average 24.6.
+- Not done: #55, the user test with five people, and #39, the demo rehearsal.
+
+`main` tagged `sprint-8` when this lands.

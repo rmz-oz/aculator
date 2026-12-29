@@ -3,9 +3,7 @@
 {% block title %}{% trans "How aculator works" %}{% endblock %}
 {% block content %}
 {% with e=example %}
-<p class="eyebrow">{% trans "How aculator works" %}</p>
-<h1>{% trans "From two grades to a program outcome." %}</h1>
-<p class="lede">{% trans "Elif is the student in the project guidelines' example. Follow her two grades through her learning outcomes (LO) to the program outcomes (PO) on her profile. Every number on this page is computed by the same code that scores every student." %}</p>
+<h1>{% trans "How aculator works" %}</h1>
 
 <div class="how" data-steps="grades lo1 lo2 po1 po2 back courses">
   {# Decorative: every number in the figure is also in the steps' text. #}
@@ -54,6 +52,7 @@
   <ol class="how-steps">
     <li class="how-step" data-step="grades">
       <h2>{% trans "Two grades" %}</h2>
+      <p>{% trans "Elif is the student in the project guidelines' example. Follow her two grades through her learning outcomes (LO) to the program outcomes (PO) on her profile. Every number on this page is computed by the same code that scores every student." %}</p>
       <p>{% blocktrans with midterm=e.midterm|floatformat project=e.project|floatformat %}Elif scores {{ midterm }} on the midterm and {{ project }} on the project, both out of 100. Her instructor imports them from a CSV file, an Excel paste or ALMS. Each grade becomes a percentage of its maximum.{% endblocktrans %}</p>
     </li>
     <li class="how-step" data-step="lo1">
@@ -92,7 +91,7 @@
 </div>
 
 <h2 class="how-profile-title">{% trans "What Elif sees" %}</h2>
-<p class="lede">{% trans "Her profile: one number per program outcome, red when a component is below the target. The real profile also compares each score with the department mean once enough students have one." %}</p>
+<p>{% trans "Her profile: one number per program outcome, red when a component is below the target. The real profile also compares each score with the department mean once enough students have one." %}</p>
 <div class="outcomes">
   <section class="outcome" aria-label="PO1">
     <p class="code">PO1</p>

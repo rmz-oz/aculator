@@ -4,6 +4,7 @@
 // then two dense layers. A box's pixels never leave the phone.
 "use strict";
 window.Digits = (() => {
+  const SOFTEN = 1.2;
   let weights = null;
 
   function unpack(entry) {
@@ -76,11 +77,16 @@ window.Digits = (() => {
     h = dense(h, weights["f1.weight"], weights["f1.bias"], true);
     const logits = dense(h, weights["f2.weight"], weights["f2.bias"], false);
     const top = Math.max(...logits);
-    const exp = Array.from(logits, (v) => Math.exp(v - top));
-    const sum = exp.reduce((a, b) => a + b, 0);
-    let best = 0;
-    for (let i = 1; i < 10; i++) if (exp[i] > exp[best]) best = i;
-    return { digit: best, p: exp[best] / sum };
+    const softmax = (soft) => {
+      const exp = Array.from(logits, (v) => Math.exp((v - top) / soft));
+      const sum = exp.reduce((a, b) => a + b, 0);
+      return exp.map((v) => v / sum);
+    };
+    const sharp = softmax(1);
+    const best = sharp.indexOf(Math.max(...sharp));
+    // probs is softened: the network is surer of itself than it is right, and
+    // scan_decode.js weighs these against the written total.
+    return { digit: best, p: sharp[best], probs: softmax(SOFTEN) };
   }
 
   function otsu(values) {

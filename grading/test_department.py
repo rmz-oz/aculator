@@ -1,31 +1,40 @@
 """The head's PO overview on the start page and the planned action per weak PO."""
 
+from datetime import date
 from decimal import Decimal
 from io import BytesIO
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from openpyxl import load_workbook
 
 from .access import HEAD, INSTRUCTOR, STUDENT
+from .accreditation import evidence
 from .department import overview, term_matrix
+from .late_marks import late_marks
 from .materialized_views import refresh_materialized_views
 from .models import (
     Assessment,
     AssessmentLOWeight,
     Course,
     CourseOffering,
+    DepartmentTarget,
     Enrollment,
     Grade,
+    HeadRequest,
     LearningOutcome,
     LOPOWeight,
+    MarkReminder,
     POAction,
     POComponent,
     ProgramOutcome,
     Term,
 )
+from .target import po_target
 
 
 class DepartmentOverviewTests(TestCase):
@@ -76,14 +85,85 @@ class DepartmentOverviewTests(TestCase):
     def test_head_writes_and_clears_an_action(self):
         self.client.force_login(self.head)
         response = self.client.post(reverse("po_action"), {"program_outcome": self.weak.pk, "text": "Extra lab"})
-        self.assertRedirects(response, f"{reverse('home')}?saved=PO1#action-PO1")
+        self.assertRedirects(response, f"{reverse('home')}?view=skills&saved=PO1#action-PO1")
         action = POAction.objects.get(program_outcome=self.weak)
         self.assertEqual((action.text, action.updated_by, action.score_then), ("Extra lab", self.head, Decimal("52.5")))
         page = self.client.get(response["Location"])
         self.assertContains(page, "Extra lab")
-        self.assertContains(page, "action planned")
+        self.assertContains(page, "Change the action")
         self.client.post(reverse("po_action"), {"program_outcome": self.weak.pk, "text": "  "})
         self.assertFalse(POAction.objects.exists())
+
+    def test_the_accreditation_file_has_every_outcome_and_no_student(self):
+        POAction.objects.create(program_outcome=self.weak, text="Extra lab & a <new> project", score_then=Decimal("52.5"), updated_by=self.head)
+        self.client.force_login(self.head)
+        sent = self.client.get(reverse("accreditation"))
+        self.assertEqual((sent.status_code, sent["Content-Type"], sent.content[:5]), (200, "application/pdf", b"%PDF-"))
+        term = Term.objects.get()
+        found = evidence(term)[self.weak.pk]
+        self.assertEqual((found[0]["course"], found[0]["mean"], found[0]["outcomes"][0][3]), ("WEAK", Decimal("52.5"), ["Final"]))
+        self.assertNotIn("weak0", str(evidence(term)))
+        self.client.force_login(self.teacher)
+        self.assertEqual(self.client.get(reverse("accreditation")).status_code, 404)
+
+    def test_late_marks_and_the_reminder(self):
+        quiz = Assessment.objects.create(offering=self.weak_offering, name="Quiz", max_score=Decimal(100), held_on=date(2026, 12, 1))
+        Assessment.objects.create(offering=self.weak_offering, name="Later", max_score=Decimal(100), held_on=date(2027, 12, 1))
+        day = date(2026, 12, 28)
+        self.assertEqual([(r["work"], r["days"], r["others"], r["own"]) for r in late_marks(self.head, day)], [(quiz, 27, ["teacher"], False)])
+        self.client.force_login(self.head)
+        with patch("grading.late_marks.timezone.localdate", return_value=day):
+            self.assertContains(self.client.get(reverse("home") + "?view=skills"), "Remind teacher")
+        self.client.post(reverse("mark_remind", args=[quiz.pk]))
+        self.assertEqual(MarkReminder.objects.get().sent_by, self.head)
+        student = Enrollment.objects.filter(offering=self.weak_offering).first()
+        Grade.objects.create(enrollment=student, assessment=quiz, score=Decimal(50))
+        self.assertEqual(late_marks(self.head, day), [])
+
+    def test_the_head_changes_the_target(self):
+        self.client.force_login(self.teacher)
+        self.assertEqual(self.client.post(reverse("target_save"), {"value": "50"}).status_code, 404)
+        self.client.force_login(self.head)
+        for wrong in ("", "0", "101", "abc", "-5", "²"):
+            self.client.post(reverse("target_save"), {"value": wrong})
+        self.assertFalse(DepartmentTarget.objects.exists())
+        self.assertEqual(overview()["below_count"], 1)
+        sent = self.client.post(reverse("target_save"), {"value": "50", "reason": "CC is 60, DD is 50"})
+        self.assertEqual((po_target(), overview()["below_count"]), ("50", 0))
+        page = self.client.get(sent["Location"])
+        self.assertContains(page, "from 70 to 50")
+        self.assertContains(page, "CC is 60, DD is 50")
+        self.assertNotContains(page, 'id="action-PO1"')
+        self.client.post(reverse("target_save"), {"value": "50"})  # the same number is no change
+        self.assertEqual(DepartmentTarget.objects.count(), 1)
+
+    def test_a_course_without_an_instructor_gets_one(self):
+        self.weak_offering.instructors.clear()
+        url = reverse("instructor_add", args=[self.weak_offering.pk])
+        student = Enrollment.objects.filter(offering=self.weak_offering).first().student
+        self.client.force_login(self.teacher)
+        self.assertEqual(self.client.post(url, {"teacher": self.teacher.pk}).status_code, 404)
+        self.client.force_login(self.head)
+        self.assertContains(self.client.get(reverse("home")), "Who teaches WEAK?")
+        for wrong in (student.pk, "", "x"):
+            self.assertEqual(self.client.post(url, {"teacher": wrong}).status_code, 400)
+        self.client.post(url, {"teacher": self.teacher.pk})
+        self.assertEqual(list(self.weak_offering.instructors.all()), [self.teacher])
+        self.assertEqual(self.client.post(url, {"teacher": self.head.pk}).status_code, 400)  # somebody teaches it now
+
+    def test_the_head_asks_for_a_syllabus_and_keeps_an_open_message(self):
+        rows = [{"offering": self.weak_offering, "known": False}]
+        HeadRequest.objects.create(to=self.teacher, sent_by=self.head, text="Please add the quiz", sent_at=timezone.now())
+        with patch("grading.department_page.department_syllabuses", return_value=rows):
+            self.client.force_login(self.head)
+            page = self.client.get(reverse("home"))
+            self.assertContains(page, "Ask teacher")
+            text = page.context["missing"][0]["text"]
+            self.assertTrue(text.startswith("Please add the quiz\n") and "WEAK" in text)
+            sent = self.client.post(reverse("requests_send"), {"to": self.teacher.pk, "offering": self.weak_offering.pk, "text": text})
+            self.assertTrue(sent["Location"].endswith(f"?view=skills#syllabus-{self.weak_offering.pk}"))
+            self.assertContains(self.client.get(reverse("home")), "asked on")
+        self.assertEqual(HeadRequest.objects.get().text, text)
 
     def test_only_the_head_writes_actions(self):
         self.client.force_login(self.teacher)

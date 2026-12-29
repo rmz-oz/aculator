@@ -56,6 +56,17 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every file of e2e/ is in one group; config/test_ci_groups.py checks that none is left out.
+        tests:
+          - e2e.test_calendar e2e.test_department e2e.test_ring
+          - e2e.test_marksheet e2e.test_demo e2e.test_ada
+          - e2e.test_calculator e2e.test_mudek e2e.test_scan
+          - e2e.test_flows e2e.test_cover e2e.test_figures
+          - e2e.test_a11y.AccessibilityTests
+          - e2e.test_a11y.NarrowAccessibilityTests
     services:
       postgres:
         image: postgres:16
@@ -91,13 +102,13 @@ jobs:
       - name: Browser tests (fail if none ran)
         run: |
           set -o pipefail
-          python manage.py test e2e 2>&1 | tee e2e.log
+          python manage.py test ${{ matrix.tests }} 2>&1 | tee e2e.log
           grep -qE "^Ran [1-9][0-9]* test" e2e.log
           if grep -q "skipped=" e2e.log; then echo "browser tests were skipped"; exit 1; fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ strategy.job-index }}
           path: e2e-screenshots/
 
   # Both final reports build from the repo on every push (#57), after the tests

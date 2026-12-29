@@ -5,8 +5,8 @@ The demo database looks like a real department, mistakes included (#100). `pytho
 `grading/demo_scenarios.py`. The same seed gives the same students and the same mistakes every time.
 `demo_data --clean` leaves the scenarios out; the tests use the clean data.
 
-With `DEMO=1` (docker compose, the Render demo) this runs on an empty database, and the sign in page offers three
-accounts: Student1 Demo (student), Deniz Demo (instructor of CSE203 and CSE301) and Selin Demo (head of department).
+With `DEMO=1` (docker compose, the Render demo) this runs on an empty database, and the sign in page takes three
+names, each its own password: esin (student), doruk (instructor) and ahmet (head of department).
 
 ## In the data
 
@@ -26,18 +26,18 @@ What a department's database holds after a few years. "Today" is what aculator d
 | Grade inflation | CSE203 2025 Spring, every grade 18% higher | Shown as is: class averages around 80 against 66 to 73 in other terms |
 | Two groups in one class | CSE202 2025 Fall, half around 40, half around 75 | Class average about 50, although almost no student is near 50; only the student rows show the two groups |
 | No learning outcomes yet | CSE303 2026 Spring | Grades but no scores. The report says why |
-| LO without PO mapping | CSE301 2025 Spring, LO3 | LO3 has scores and feeds no PO |
+| LO without PO mapping | CSE304 2025 Spring, LO3 | LO3 has scores and feeds no PO |
 | A PO no course measures | PO11 | No evidence for any student |
 | 3 student elective | CSE491 Selected Topics in Machine Learning, 2025 Spring | One student moves the class mean by a third; no warning |
 | 200 student first year course | CSE101 2025 Fall, 34 students plus 166 first years with only this course | First years have one course, most POs without evidence |
 | Summer school | CSE102 2024 Summer (6 students), CSE201 2025 Summer (8) | Shown like any term |
-| Course retaken | 41 students failed CSE201, CSE202, CSE301 or CSE302 and took it the next time it ran, e.g. Student389 CSE201 2023 Spring then 2023 Fall | Only the later attempt counts across courses; the profile lists both (#104, decision 11) |
-| Makeup exam | CSE202 2025 Fall (24 students), CSE301 2025 Spring (4) | The Makeup replaces the Final for those who took it, even when lower; absent from the Makeup keeps the Final (#105) |
+| Course retaken | 41 students failed CSE201, CSE202, CSE304 or CSE302 and took it the next time it ran, e.g. Student389 CSE201 2023 Spring then 2023 Fall | Only the later attempt counts across courses; the profile lists both (#104, decision 11) |
+| Makeup exam | CSE202 2025 Fall (24 students), CSE304 2025 Spring (4) | The Makeup replaces the Final for those who took it, even when lower; absent from the Makeup keeps the Final (#105) |
 | Transfer students | Transfer567 to Transfer581, 1 to 3 courses each | Profile mostly without evidence |
 | Erasmus students | Erasmus582 to Erasmus586, CSE302 and CSE303 in 2025 Spring | Counted in the department means |
 | Strong and weak POs | CSE302, CSE201 and CSE102 graded 8, 4 and 1% of the maximum higher, on grades no other scenario wrote | The head sees PO2, PO4, PO6, PO8 and PO10 at or above 70 and PO1, PO3, PO5, PO7 and PO9 under it, not a page of red. PO4 is at 70.0 |
 | A planned action | PO7 | The head's note: a weekly lab in CSE201 and CSE202 from 2027 Spring |
-| Demo student with weak POs | Student1 Demo, CSE101 2024 Fall Quiz at 15% of what it was | PO3, PO4 and PO6 not met; the profile suggests CSE491 for PO4 (level 8) and PO6 (#51) |
+| Demo student with weak POs | Esin, CSE101 2024 Fall Quiz at 15% of what it was | PO3, PO4 and PO6 not met; the profile suggests CSE491 for PO4 (level 8) and PO6 (#51) |
 | Instructors | Every course has one; CSE302 changes from Elif Şahin to Burak Çelik in 2025 | Both stay listed: the one who left still sees the grades (decision 7 has no dates) |
 
 The first four are the point of the demo: plausible wrong numbers pass every check the import has, and only someone
@@ -46,7 +46,8 @@ under 25% of the maximum, would catch them.
 
 ## Import files
 
-`docs/demo_files/` holds files that instructors and Excel really produce. Use them on CSE301 2026 Fall as Deniz Demo:
+`docs/demo_files/` holds files that instructors and Excel really produce. Use them on CSE304 2026 Fall as one
+of its instructors. No demo account teaches it: add one under Course offerings in the admin first.
 its Final is not entered yet. Every message below is what the app shows today. The files name the students of the demo
 data; after a change to the demo data, `python manage.py demo_files` writes them again, and a test fails until it is run.
 
@@ -63,9 +64,9 @@ data; after a change to the demo data, `python manage.py demo_files` writes them
 | `09_formula_decimals.csv` | Final | "Score can have at most two decimal places" |
 | `10_duplicate_student_a.csv` and `_b.csv` together | Final | "appears again, first at 10_duplicate_student_a.csv, line 37" for the two students in both |
 | `11_final_list_for_midterm.csv` | Midterm, Preview | "70 grades will be saved, 69 of them replacing an existing grade", with every change listed. Import without preview would overwrite silently |
-| `12_final_out_of_20.csv` | Final, Preview, Confirm | The Final graded out of 20. "70 grades will be saved": every check passes. PO4 falls from 70.0 to 69.8 and, with `WEAK_PO_EMAIL=1`, the head and Deniz Demo get "PO4 is below target". `01_final_ok_two_missing.csv` afterwards puts PO4 back to 70.0 |
+| `12_final_out_of_20.csv` | Final, Preview, Confirm | The Final graded out of 20. "70 grades will be saved": every check passes. PO4 falls from 70.0 to 69.8 and, with `WEAK_PO_EMAIL=1`, the head gets "PO4 is below target". `01_final_ok_two_missing.csv` afterwards puts PO4 back to 70.0 |
 
-The email goes to `DEMO_EMAIL`, the address of whoever presents, given to Deniz Demo and Selin Demo on start; the
+The email goes to `DEMO_EMAIL`, the address of whoever presents, given to Doruk and Ahmet on start; the
 fake students and teachers have no email. `demo_files --check` fails if file 12 stops pulling a PO under target.
 
 Two more to show by hand:
@@ -81,12 +82,3 @@ Two more to show by hand:
   was saved; before, the instructor got a server error for saved grades.
 - #103 The import form sends once, and a second request that finds the same grades already stored says so instead of
   "nothing was saved".
-
-## Not in the data yet
-
-These would show wrong numbers today, so they wait for the model:
-
-- Retaking a failed course: both attempts count (#104).
-- Makeup exam replacing the final (#105).
-- ECTS changed between years: it rewrites old terms (#80).
-- Grade changed after an appeal: no history (#35).

@@ -14,6 +14,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 
 from . import bologna
 from .access import INSTRUCTOR
@@ -48,6 +49,12 @@ CSE220_LEVELS = {
 
 
 class ParseTests(TestCase):
+    def setUp(self):
+        # A page asked for in Turkish by an earlier test leaves its language on.
+        english = translation.override("en")
+        english.__enter__()
+        self.addCleanup(english.__exit__, None, None, None)
+
     def test_cse220_in_english(self):
         syllabus = parse_course_page(page("cse220_en"))
         self.assertEqual((syllabus.code, syllabus.title, syllabus.ects), ("CSE 220", "Web Programming", "6"))

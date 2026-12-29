@@ -7,28 +7,35 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{% static 'grading/favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'grading/aculator.css' %}">
+  <script src="{% static 'grading/theme.js' %}"></script>
+  <script src="{% static 'grading/transitions.js' %}"></script>
+  <link rel="expect" href="#page-end" blocking="render">
 </head>
-<body>
+<body{% if nav == "signin" %} class="campus"{% endif %}>
 <a class="skip" href="#content">{% trans "Skip to content" %}</a>
 <header class="masthead">
-  <a class="wordmark" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">aculator</a>
-  {% if user.is_authenticated %}
+  {% block wordmark %}<a class="wordmark" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">{% include "grading/logo.html" %}</a>{% endblock %}
+  {% if user.is_authenticated and nav != "signin" %}
   <nav class="nav" aria-label="{% trans "Main" %}">
-    <a href="{% url 'home' %}"{% if nav == 'home' %} aria-current="page"{% endif %}>{% if role == 'Student' %}{% trans "My outcomes" %}{% else %}{% trans "Courses" %}{% endif %}</a>
-    <a href="{% url 'how_it_works' %}"{% if nav == 'how' %} aria-current="page"{% endif %}>{% trans "How it works" %}</a>
-    <button class="palette-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">{% trans "Search" %}</button>
+    <a href="{% url 'home' %}"{% if nav == 'calendar' %} aria-current="page"{% endif %}>{% trans "Calendar" %}</a>
+    <a href="{% url 'home' %}?view=skills"{% if nav == 'home' %} aria-current="page"{% endif %}>{% if role == 'Student' %}{% trans "My outcomes" %}{% elif role == 'Head of department' %}{% trans "Department" %}{% else %}{% trans "Class outcomes" %}{% endif %}</a>
+    {% if role == 'Head of department' %}<a href="{% url 'mudek' %}"{% if nav == 'mudek' %} aria-current="page"{% endif %}>MÜDEK</a>{% endif %}
   </nav>
   <div class="who">
-    {% if demo_roles %}{% trans "View as" as view_as_label %}{% include "grading/demo_switch.html" with label=view_as_label %}{% endif %}
+    <button class="key palette-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="{% trans "Search" %}">{% include "grading/icon.html" with name="search" %}</button>
     {% include "grading/language_switch.html" %}
-    <span>{{ user.get_full_name|default:user.username }}{% if role %}, {% if role == 'Student' %}{% trans "student" %}{% elif role == 'Instructor' %}{% trans "instructor" %}{% else %}{% trans "head of department" %}{% endif %}{% endif %}</span>
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="action quiet" type="submit">{% trans "Sign out" %}</button></form>
+    <details class="menu">
+      <summary class="key" aria-label="{% trans "Account" %}: {{ user.get_full_name|default:user.username }}">{% include "grading/icon.html" with name="person" %}</summary>
+      <div class="menu-list">
+        <p>{{ user.get_full_name|default:user.username }}{% if role %}, {% if role == 'Student' %}{% trans "student" %}{% elif role == 'Instructor' %}{% trans "instructor" %}{% else %}{% trans "head of department" %}{% endif %}{% endif %}</p>
+        {% if demo_roles %}{% trans "View as" as view_as_label %}{% include "grading/demo_switch.html" with label=view_as_label key="plain-icon" %}{% endif %}
+        <form method="post" action="{% url 'logout' %}" data-bye>{% csrf_token %}<button type="submit">{% include "grading/icon.html" with name="out" %}{% trans "Sign out" %}</button></form>
+      </div>
+    </details>
   </div>
   {% else %}
-  <nav class="nav" aria-label="{% trans "Main" %}">
-    <a href="{% url 'how_it_works' %}"{% if nav == 'how' %} aria-current="page"{% endif %}>{% trans "How it works" %}</a>
-  </nav>
   <div class="who">
     {% include "grading/language_switch.html" %}
   </div>
@@ -37,6 +44,7 @@
 <main id="content">
 {% block content %}{% endblock %}
 </main>
+<span id="page-end"></span>
 {% if user.is_authenticated %}
 <dialog class="palette" aria-labelledby="palette-label" data-url="{% url 'search' %}">
   <label id="palette-label" for="palette-input">{% if role == 'Student' %}{% trans "Find one of your program outcomes" %}{% else %}{% trans "Find a course or a student" %}{% endif %}</label>
@@ -51,8 +59,10 @@
   <template id="palette-signed-out">{% trans "You are signed out. Reload the page to sign in again." %}</template>
 </dialog>
 <script src="{% static 'grading/palette.js' %}"></script>
+<script src="{% static 'grading/hints.js' %}" data-icons="{% static 'grading/icons.svg' %}"></script>
 {% endif %}
 <script src="{% static 'grading/scroll_regions.js' %}"></script>
+{% if user.is_authenticated and role and nav != "signin" %}{% block ada %}{% include "grading/_ada.html" %}{% endblock %}{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

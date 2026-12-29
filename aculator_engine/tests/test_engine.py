@@ -2,7 +2,7 @@ from decimal import Decimal
 from fractions import Fraction
 from unittest import TestCase
 
-from hypothesis import example, given
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from aculator_engine import (
@@ -13,6 +13,10 @@ from aculator_engine import (
     po_display_scores,
     weighted_mean,
 )
+
+# A busy machine can take seconds for the first example; that says nothing about the engine.
+settings.register_profile("engine", suppress_health_check=[HealthCheck.too_slow], deadline=None)
+settings.load_profile("engine")
 
 
 class ElifExampleTests(TestCase):

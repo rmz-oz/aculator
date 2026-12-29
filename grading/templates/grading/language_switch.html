@@ -1,14 +1,13 @@
 {% load i18n %}
 {% get_current_language as CURRENT_LANGUAGE %}
-<div class="demo" role="group" aria-label="{% trans "Language" %}">
-  <form method="post" action="{% url 'set_language' %}">{% csrf_token %}
-    <input type="hidden" name="language" value="en">
-    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <button class="action{% if CURRENT_LANGUAGE != 'en' %} quiet{% endif %}" type="submit"{% if CURRENT_LANGUAGE == 'en' %} aria-current="true"{% endif %}>EN</button>
-  </form>
-  <form method="post" action="{% url 'set_language' %}">{% csrf_token %}
-    <input type="hidden" name="language" value="tr">
-    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <button class="action{% if CURRENT_LANGUAGE != 'tr' %} quiet{% endif %}" type="submit"{% if CURRENT_LANGUAGE == 'tr' %} aria-current="true"{% endif %}>TR</button>
-  </form>
-</div>
+<details class="menu">
+  <summary class="key" aria-label="{% trans "Language" %}: {{ CURRENT_LANGUAGE|upper }}">{{ CURRENT_LANGUAGE|upper }}</summary>
+  <div class="menu-list" role="group" aria-label="{% trans "Language" %}">
+    <form method="post" action="{% url 'set_language' %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="language" value="tr" lang="tr"{% if CURRENT_LANGUAGE == 'tr' %} aria-current="true"{% endif %}>{% include "grading/icon.html" with name="check" %}Türkçe</button>
+      <button type="submit" name="language" value="en" lang="en"{% if CURRENT_LANGUAGE == 'en' %} aria-current="true"{% endif %}>{% include "grading/icon.html" with name="check" %}English</button>
+    </form>
+  </div>
+</details>
+<button class="key theme-key" type="button" aria-pressed="false" aria-label="{% trans "Dark" %}">{% include "grading/icon.html" with name="moon" %}{% include "grading/icon.html" with name="sun" %}</button>

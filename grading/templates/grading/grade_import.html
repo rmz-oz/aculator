@@ -2,10 +2,11 @@
 {% load i18n static %}
 {% block title %}{% trans "Import grades" %}{% if assessment %}, {{ assessment.offering.course.code }} {{ assessment.name }}{% endif %}{% endblock %}
 {% block content %}
-{% if assessment %}<p class="eyebrow"><a href="{% url 'course_report' assessment.offering.pk %}">{{ assessment.offering.course.code }} {{ assessment.offering.course.name }}</a>, {{ assessment.offering.term }}</p>{% endif %}
-<h1>{% if assessment %}{% blocktrans with name=assessment.name %}Import {{ name }} grades{% endblocktrans %}{% else %}{% trans "Import grades" %}{% endif %}</h1>
-{% if assessment %}<p class="lede">{% blocktrans with max_score=assessment.max_score|floatformat:"-2" %}Scores out of {{ max_score }}. Preview first to see what changes and to mark students who missed the assessment; nothing is saved until you confirm.{% endblocktrans %}</p>{% endif %}
-{% if assessment %}<p><a href="{% url 'scan_start' assessment.pk %}">{% trans "Read cover sheets with your phone" %}</a></p>{% endif %}
+{% if assessment %}{% url "course_report" assessment.offering.pk as back %}{% blocktrans with code=assessment.offering.course.code asvar back_label %}Back to {{ code }}{% endblocktrans %}
+<div class="titled">{% include "grading/_back.html" with url=back label=back_label %}<h1>{% blocktrans with code=assessment.offering.course.code name=assessment.name %}{{ code }} {{ name }} grades{% endblocktrans %}</h1></div>
+{% else %}<h1>{% trans "Import grades" %}</h1>{% endif %}
+{% if paste_rows %}<p class="with-calculator"><a href="{% url 'scan_start' assessment.pk %}"><canvas class="calculator" aria-hidden="true" data-show="{{ calculator }}"></canvas><span>{% trans "Read cover sheets with your phone" %}</span></a>
+  <span class="muted">{% blocktrans with graded=graded_count enrolled=paste_rows|length %}{{ graded }} of {{ enrolled }} students have a grade.{% endblocktrans %}</span></p>{% endif %}
 {% if assessment.replaces %}<p class="notice">{% blocktrans with name=assessment.replaces.name %}A grade here replaces the student's {{ name }} in every score, even when it is lower. Students without a grade here keep their {{ name }}; a student marked absent here keeps it too.{% endblocktrans %}</p>{% endif %}
 {% if closed_term %}
 <section class="closed-term" aria-labelledby="closed-term-title">
@@ -39,6 +40,15 @@
 {% if preview_token %}
 <h2>{% trans "Preview" %}</h2>
 <p class="notice">{% blocktrans count counter=preview_count %}{{ counter }} grade will be saved{% plural %}{{ counter }} grades will be saved{% endblocktrans %}{% if changes %}, {% blocktrans count counter=changes|length %}{{ counter }} of them replacing an existing grade{% plural %}{{ counter }} of them replacing an existing grade{% endblocktrans %}{% endif %}.</p>
+{% if warnings %}
+<section class="look-first" aria-labelledby="look-first-title">
+  <h3 id="look-first-title">{% trans "Look at this before you save" %}</h3>
+  {% for warning in warnings %}
+  <p>{{ warning.text }}</p>
+  {% if warning.students %}<ul>{% for line in warning.students %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% endfor %}
+</section>
+{% endif %}
 <form method="post">
   {% csrf_token %}
   <input type="hidden" name="action" value="confirm">
@@ -67,7 +77,7 @@
     </div>
     {% endif %}
   </div>
-  <div class="actions"><button class="action large" type="submit">{% trans "Confirm and save" %}</button></div>
+  <div class="actions"><button class="action large" type="submit" data-busy="{% trans "Saving" %}">{% trans "Confirm and save" %}</button></div>
 </form>
 {% endif %}
 {% include "grading/_import_files.html" %}
@@ -83,6 +93,8 @@
 <link rel="stylesheet" href="{% static 'vendor/tabulator-6.6.1.min.css' %}">
 <script src="{% static 'vendor/tabulator-6.6.1.min.js' %}" defer></script>
 <script src="{% static 'grading/grade_paste.js' %}" defer></script>
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>
 {% endif %}
 
 <script>

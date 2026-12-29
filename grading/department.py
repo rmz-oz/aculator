@@ -6,13 +6,13 @@ so the page costs a few grouped queries however many grades there are.
 
 from decimal import Decimal
 
-from django.conf import settings
 from django.db import connection
 
 from aculator_engine import display
 
 from .models import CourseOffering, POAction, ProgramOutcome, Term
 from .services import DEPARTMENT_MIN_STUDENTS, department_po_scores
+from .target import po_target
 
 TERMS_SHOWN = 4
 WEAKEST_COURSES = 3
@@ -26,7 +26,7 @@ def _po_order(code):
 
 def overview():
     """Rows for every PO, the terms shown, and the POs below target with their weakest courses."""
-    target = Decimal(settings.PO_TARGET)
+    target = Decimal(po_target())
     with connection.cursor() as cursor:
         # Each class report's PO mean, then those means averaged per term: every
         # course counts once, however many students it has. A repeated course
@@ -74,7 +74,7 @@ def overview():
     if below and terms:
         _weakest_courses(below, terms[-1])
     return {
-        "rows": rows, "terms": terms, "below": below, "target": settings.PO_TARGET,
+        "rows": rows, "terms": terms, "below": below, "target": po_target(),
         "below_count": sum(row["below"] for row in rows),
     }
 
@@ -111,6 +111,14 @@ def _trend(terms, cells, target):
     }
 
 
+def write_action(user, po, text):
+    """Keep what the head plans for an outcome, with the score of the day; an empty text takes it away."""
+    if not text:
+        POAction.objects.filter(program_outcome=po).delete()
+        return
+    POAction.objects.update_or_create(program_outcome=po, defaults={"text": text, "updated_by": user, "score_then": display(department_po_scores().get(po.code))})
+
+
 def term_matrix(term):
     """Every PO by every course of `term`, for the department export (#36).
 
@@ -144,7 +152,7 @@ def term_matrix(term):
         enough = sum(students for _mean, students in found) >= DEPARTMENT_MIN_STUDENTS
         means.append(display(sum(mean for mean, _students in found) / len(found)) if enough else None)
     return {
-        "term": term, "target": Decimal(settings.PO_TARGET), "pos": pos, "courses": courses, "department_means": means,
+        "term": term, "target": Decimal(po_target()), "pos": pos, "courses": courses, "department_means": means,
         "actions": dict(POAction.objects.values_list("program_outcome_id", "text")),
     }
 

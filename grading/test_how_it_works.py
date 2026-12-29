@@ -50,9 +50,8 @@ class HowItWorksPageTests(TestCase):
     def test_open_without_signing_in(self):
         response = self.client.get(reverse("how_it_works"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "From two grades to a program outcome.")
+        self.assertContains(response, "How aculator works")
         self.assertContains(response, "= <strong class=\"po\">85.0</strong>", html=False)
-        self.assertContains(response, 'aria-current="page">How it works</a>', html=False)
         self.assertContains(response, reverse("login"))
 
     @override_settings(PO_TARGET="85")
@@ -61,13 +60,13 @@ class HowItWorksPageTests(TestCase):
         self.assertContains(response, "target 85, not met", count=2)
         self.assertNotContains(response, "target 85, met")
 
-    def test_sign_in_page_links_to_it(self):
+    def test_sign_in_page_stays_free_of_links(self):
         response = self.client.get(reverse("login"))
-        self.assertContains(response, reverse("how_it_works"))
+        self.assertNotContains(response, reverse("how_it_works"))
 
     def test_turkish(self):
         response = self.client.get(reverse("how_it_works"), HTTP_ACCEPT_LANGUAGE="tr")
-        self.assertContains(response, "İki nottan bir program çıktısına.")
+        self.assertContains(response, "aculator nasıl çalışır")
         self.assertContains(response, "85,0")
         self.assertNotContains(response, "85.0")
         self.assertContains(response, "hedef 70, karşılandı", count=2)

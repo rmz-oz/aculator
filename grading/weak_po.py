@@ -16,6 +16,7 @@ from django.utils.translation import gettext as _
 from .access import HEAD, INSTRUCTOR
 from .models import Term
 from .services import DEPARTMENT_MIN_STUDENTS, SEASON_ORDER, display
+from .target import po_target
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +60,7 @@ def recipients(code, using="default"):
 
 def message(code, old, new):
     """Subject and body in every language of the site, like the student emails."""
-    target = Decimal(settings.PO_TARGET)
+    target = Decimal(po_target())
     subjects, parts = [], []
     for language, _name in settings.LANGUAGES:
         with translation.override(language):
@@ -74,13 +75,13 @@ def message(code, old, new):
                            "the target is %(target)s.") % values)
     body = "\n\n".join(parts)
     if settings.SITE_URL:
-        body += "\n\n" + settings.SITE_URL.rstrip("/") + reverse("home")
+        body += "\n\n" + settings.SITE_URL.rstrip("/") + reverse("home") + "?view=skills"
     return " / ".join(dict.fromkeys(subjects)), body
 
 
 def send(before, after, using="default"):
     """Send one alert per crossing and distinct eligible email address."""
-    for code, (old, new) in crossings(before, after, Decimal(settings.PO_TARGET)).items():
+    for code, (old, new) in crossings(before, after, Decimal(po_target())).items():
         try:
             subject, body = message(code, old, new)
             with get_connection() as connection:

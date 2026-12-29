@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% trans "Scan" %}, {{ assessment.offering.course.code }} {{ assessment.name }}{% endblock %}
+{% block ada %}{% endblock %}
 {% block content %}
 <div class="phone-scan">
-  <p class="eyebrow">{{ assessment.offering.course.code }} {{ assessment.name }}, {{ assessment.offering.term }}</p>
+  <h1>{{ assessment.offering.course.code }} {{ assessment.name }}</h1>
   <div class="viewer">
     <video id="video" playsinline muted></video>
     <canvas id="overlay" aria-hidden="true"></canvas>
@@ -11,7 +12,7 @@
   <p id="status" class="scan-status" role="status" aria-live="polite"></p>
   <div class="actions">
     <button id="start" class="action large" type="button">{% trans "Start the camera" %}</button>
-    <label class="action quiet" for="photo">{% trans "Take a photo instead" %}</label>
+    <label class="action quiet" for="photo">{% trans "Take one photo of many sheets" %}</label>
     <input id="photo" type="file" accept="image/*" capture="environment" hidden>
   </div>
   <ol id="done" class="scan-done" reversed></ol>
@@ -19,6 +20,8 @@
 </div>
 {{ phone|json_script:"scan-phone" }}
 <script src="{% static 'vendor/jsQR-1.4.0.js' %}" defer></script>
+<script src="{% static 'vendor/zxing-reader-3.1.9.js' %}" defer></script>
 <script src="{% static 'grading/digits.js' %}" defer></script>
+<script src="{% static 'grading/scan_decode.js' %}" defer></script>
 <script src="{% static 'grading/scan_phone.js' %}" defer></script>
 {% endblock %}

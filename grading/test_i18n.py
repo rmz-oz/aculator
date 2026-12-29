@@ -49,7 +49,7 @@ class LanguageSwitchTests(TestCase):
         response = self.client.get(reverse("home"), follow=True)
 
         self.assertContains(response, "Çıktılarım")  # "My outcomes"
-        self.assertContains(response, "TR</button>")
+        self.assertContains(response, ">TR</summary>")
 
     def test_switching_back_to_english_also_persists(self):
         self.client.force_login(self.user)

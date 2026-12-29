@@ -297,6 +297,36 @@ class GradeImportTests(TransactionTestCase):
         self.assertEqual(self.grade(0).score, D("12.50"))
         self.assertEqual(self.grade(1).score, D("0.00"))
 
+    def test_a_mark_somebody_changed_meanwhile_is_not_replaced_unseen(self):
+        def save(score, seen):
+            return self.client.post(self.url, {"rows": [{"student_number": "20230001", "score": score, "seen": seen}]},
+                                    content_type="application/json")
+
+        self.assertEqual(save("10", "").status_code, 200)
+        self.assertEqual(self.client.get(self.url).context["paste_students"]["20230001"]["mark"], "10")
+        stale = save("12", "")  # this page was opened before the 10 was there
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual((stale.json()["errors"][0]["mark"], stale.json()["errors"][0]["message"]), ("10", "Now 10"))
+        self.assertEqual(self.grade(0).score, D(10))
+        self.assertEqual(save("10,0", "").status_code, 200)  # both wrote the same
+        self.assertEqual(save("12", "10").status_code, 200)
+        self.assertEqual(self.grade(0).score, D(12))
+
+    def test_absent_and_no_mark_from_the_grid(self):
+        def save(**row):
+            return self.client.post(self.url, {"rows": [{"student_number": "20230001", "score": "", **row}]}, content_type="application/json")
+
+        self.assertEqual(save(score="10", seen="").status_code, 200)
+        self.assertEqual(save(do="delete", seen="9").status_code, 409)  # not the mark the page showed
+        self.assertEqual(save(do="absent", seen="10").json(), {"saved_count": 1})
+        self.assertEqual((self.grade(0).status, self.grade(0).score), ("absent", D(0)))
+        pk = self.grade(0).pk
+        self.assertEqual(save(do="delete", seen="absent").json(), {"saved_count": 1})
+        self.assertIsNone(self.grade(0))
+        self.assertEqual(set(GradeChange.objects.filter(grade_id=pk).values_list("changed_by", flat=True)), {self.instructor.username})
+        self.assertEqual(save(do="remove").status_code, 400)
+        self.assertEqual(save(student_number="1", do="absent").status_code, 400)
+
     def make_user(self, username, role):
         user = self.users.create_user(username=username)
         user.groups.add(Group.objects.get_or_create(name=role)[0])
