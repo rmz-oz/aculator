@@ -57,7 +57,7 @@ class WeakPOTests(TestCase):
         self.assertIn("PO2 hedefin altında", subject)
         self.assertIn("from 70.2 to 69.4", body)
         self.assertIn("70,2 puandan 69,4 puana", body)
-        self.assertTrue(body.endswith("https://example.com/"))
+        self.assertTrue(body.endswith("https://example.com/?view=skills"))
 
     def test_instructor_of_an_earlier_term_is_left_out(self):
         self.staff_emails()

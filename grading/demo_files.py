@@ -1,6 +1,6 @@
 """The import files of docs/demo_files, built from the demo data (#107).
 
-They name the students of CSE301 2026 Fall, so they go stale whenever the
+They name the students of CSE304 2026 Fall, so they go stale whenever the
 demo data changes who takes that course. `manage.py demo_files` writes them
 again and `manage.py demo_files --check` fails if the committed ones differ.
 """
@@ -18,8 +18,9 @@ from .demo_scenarios import CURRENT_TERM
 from .grade_import import parse_grade_files
 from .materialized_views import refresh_materialized_views
 from .models import Assessment, Enrollment, Grade
+from .target import po_target
 
-COURSE = "CSE301"
+COURSE = "CSE304"
 FOLDER = Path(settings.BASE_DIR) / "docs" / "demo_files"
 # Not about students: a workbook saved with a .csv name. Kept as it is.
 FIXED = ("07_xlsx_renamed.csv",)
@@ -149,7 +150,7 @@ def _weak_po_after(name):
                 for enrollment, score in parsed.rows
             )
             refresh_materialized_views()
-            crossed = weak_po.crossings(before, weak_po.snapshot("default"), Decimal(settings.PO_TARGET))
+            crossed = weak_po.crossings(before, weak_po.snapshot("default"), Decimal(po_target()))
             raise _Undo
     except _Undo:
         pass

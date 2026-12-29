@@ -1,0 +1,2674 @@
+{
+ "ATA101": {
+  "en": {
+   "content": "Ottoman and Turkish modernization, the birth of capitalism and industrialization in Europe, imperialism and its effects on the Ottoman Empire, nationalism and nation-states, causes of the collapse of the Ottoman Empire, the 1908 Revolution,The First World War, the struggle for independence and the establishment of a new state, Ataturk’s principles and revolutions are the main topics of this course.",
+   "ects": "1",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Midterm",
+     "percent": 40
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 60
+    }
+   ],
+   "objective": "the aim of the course is to examine the modernization of Ottoman Empire and Turkey. In this course, modernization in Europe and its reflections on the Ottoman Empire, the French Revolution, the declaration of independence of the USA, Industrial Revolution and the political, social and economic transformations brought by them will be examined. The main objective of the course is to introduce the different characteristics of Turkish revolution with the international dynamics of political and social revolutions.",
+   "outcomes": [
+    "Students learn the phenomenon of modernization.",
+    "Students learn geographical discoveries, Renaissance and reform movements, Enlightenment, French Revolution, the establishment of the United States and their impact on the Ottoman Empire.",
+    "Students learn the emergence of global trade, industrial revolution and their transformations.",
+    "Students learn the Industrial Revolution, imperialism and their effects on the Ottoman Empire.",
+    "Students understand the reasons of the Ottoman Empire's disintegration and disintegration.",
+    "Students comprehend the foundation of the Republic, Ataturk’s principles and revolutions with different dynamics."
+   ],
+   "prerequisite": "None",
+   "reading": [
+    "Halil İnalcık, Rönesans Avrupası: Türkiye’nin Batı Medeniyetiyle Özdeşleşme Süreci, “Kültür Değişimi: Tarih ve Sosyoloji”, İş Bankası Yn., 2011, ss. 293-373.",
+    "Sina Akşin, Kısa Türkiye Tarihi, İş Bankası Yn., 2. Baskı, 2016, ss. 113-227.",
+    "The Great Speech- M. Kemal Atatürk",
+    "Halil İnalcık, Rönesans Avrupası: Türkiye’nin Batı Medeniyetiyle Özdeşleşme Süreci, “Kültür Değişimi: Tarih ve Sosyoloji”, İş Bankası Yn., 2011, ss. 293-373. Sina Akşin, Kısa Türkiye Tarihi, İş Bankası Yn., 2. Baskı, 2016, ss. 113-227.",
+    "Documents",
+    "Arşiv belgeleri, kitaplar, gazeteler.",
+    "Assignments",
+    "Nutuk üzerine ödev.",
+    "Exams",
+    "Vize, Final"
+   ],
+   "title": "Ataturk's Principles and History of Revolution I",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Course Description, Introduction Of Tasks.",
+     "week": 1
+    },
+    {
+     "topic": "Modernization Of Europe; Enlightenment, The Birth Of Capitalism, Geographical Discoveries, Reforms.",
+     "week": 2
+    },
+    {
+     "topic": "French Revolution, US Independence, nationalism.",
+     "week": 3
+    },
+    {
+     "topic": "Industrial Revolution and colonialism movements and their effects on the Ottoman Empire.",
+     "week": 4
+    },
+    {
+     "topic": "Political Reform Movements In The Ottoman Empire.",
+     "week": 5
+    },
+    {
+     "topic": "Economic-Social Transformation In The Ottoman Empire.",
+     "week": 6
+    },
+    {
+     "topic": "MIDTERM",
+     "week": 7
+    },
+    {
+     "topic": "II. Constitutional Period.",
+     "week": 8
+    },
+    {
+     "topic": "World War I, The End Of Empire.",
+     "week": 9
+    },
+    {
+     "topic": "War of Idependence and the Period of Congresses.",
+     "week": 10
+    },
+    {
+     "topic": "The period of the Turkish Grand National Assembly.",
+     "week": 11
+    },
+    {
+     "topic": "Parliament and International Relations, Lausanne Ant.",
+     "week": 12
+    },
+    {
+     "topic": "Republic and revolutions.",
+     "week": 13
+    },
+    {
+     "topic": "Atatürk's principles and revolutions",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Osmanlı ve Türkiye modernleşmesi, Avrupa’da kapitalizm ve sanayileşmenin doğuşu, emperyalizm ve bunun Osmanlı’ya etkileri, milliyetçilik ve ulus-devletlerin kuruluşu, Osmanlı’nın yıkışını hazırlayan nedenler, 1908 devrimi, I. Dünya Savaşı, Kurtuluş mücadelesi ve yeni devletin kuruluşu, devrimler ve Atatürk ilkeleri dersin ana konularını oluşturur.",
+   "ects": "1",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Ara Sınav",
+     "percent": 40
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 60
+    },
+    {
+     "count": 2,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "ATA 101 dersinin amacı Osmanlı ve Türkiye modernleşmesini irdelemektir. Derste, Avrupa’da modernleşme ve bunun Osmanlı’ya yansımaları, Fransız Devrimi, ABD’nin bağımsızlık bildirgesi, sanayi devrimi ve bunların getirdiği siyasal, toplumsal, ekonomik dönüşümler incelenecektir. Türk devriminin farklı özelliklerinin, siyasal ve toplumsal devrimlerin uluslararası dinamiklerle beraber kavranması dersin temel amacıdır.",
+   "outcomes": [
+    "Öğrenciler, Modernleşme olgusunu öğrenirler.",
+    "Öğrenciler, coğrafi keşifler, Rönesans ve reform hareketleri, Aydınlanma Çağı, Fransız Devrimi, ABD’nin kurulması ve bunların Osmanlı’ya etkilerini öğrenirler.",
+    "Öğrenciler, küresel ticaretin ortaya çıkışı, sanayi devrimi ve bunların getirdiği dönüşümleri öğrenirler.",
+    "Öğrenciler, sanayi devrimi, emperyalizm ve bunların Osmanlı’ya etkilerini öğrenirler.",
+    "Öğrenciler, Osmanlı’nın parçalanma ve yıkılış nedenlerini kavrarlar.",
+    "Öğrenciler, cumhuriyetin kuruluşu, Atatürk devrimleri ve ilkelerini farklı dinamiklerle kavrarlar."
+   ],
+   "prerequisite": "Yok",
+   "reading": [
+    "Halil İnalcık, Rönesans Avrupası: Türkiye’nin Batı Medeniyetiyle Özdeşleşme Süreci, “Kültür Değişimi: Tarih ve Sosyoloji”, İş Bankası Yn., 2011, ss. 293-373.",
+    "Sina Akşin, Kısa Türkiye Tarihi, İş Bankası Yn., 2. Baskı, 2016, ss. 113-227.",
+    "Nutuk.",
+    "Halil İnalcık, Rönesans Avrupası: Türkiye’nin Batı Medeniyetiyle Özdeşleşme Süreci, “Kültür Değişimi: Tarih ve Sosyoloji”, İş Bankası Yn., 2011, ss. 293-373. Sina Akşin, Kısa Türkiye Tarihi, İş Bankası Yn., 2. Baskı, 2016, ss. 113-227.",
+    "Dökümanlar",
+    "Arşiv belgeleri, kitaplar, gazeteler.",
+    "Ödevler",
+    "Nutuk üzerine ödev.",
+    "Sınavlar",
+    "Vize, Final"
+   ],
+   "title": "Atatürk İlkeleri ve İnkılap Tarihi I",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Ders Tanıtımı, Görevlerin Tanıtımı.",
+     "week": 1
+    },
+    {
+     "topic": "Avrupa’nın Modernleşmesi; Aydınlanma, Kapitalizmin Doğuşu, Coğrafi Keşifler, Reformlar.",
+     "week": 2
+    },
+    {
+     "topic": "Fransız Devrimi, ABD Bağımsızlığı, Milliyetçilik.",
+     "week": 3
+    },
+    {
+     "topic": "Sanayi Devrimi ve Sömürgecilik Akımları ve bunların Osmanlı’ya etkileri.",
+     "week": 4
+    },
+    {
+     "topic": "Osmanlı’da Siyasal Reform Hareketleri.",
+     "week": 5
+    },
+    {
+     "topic": "Osmanlı’da Ekonomik-Toplumsal Dönüşüm.",
+     "week": 6
+    },
+    {
+     "topic": "VİZE SINAVI",
+     "week": 7
+    },
+    {
+     "topic": "II. Meşrutiyet Dönemi.",
+     "week": 8
+    },
+    {
+     "topic": "I. Dünya Savaşı, İmparatorluğun Sonu.",
+     "week": 9
+    },
+    {
+     "topic": "Kurtuluş Savaşı ve Kongreler Dönemi.",
+     "week": 10
+    },
+    {
+     "topic": "TBMM dönemi.",
+     "week": 11
+    },
+    {
+     "topic": "TBMM ve Uluslararası İlişkiler, Lozan Ant.",
+     "week": 12
+    },
+    {
+     "topic": "Cumhuriyet ve devrimler.",
+     "week": 13
+    },
+    {
+     "topic": "Atatürk İlkeleri ve devrimler.",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE101": {
+  "en": {
+   "content": "This course will provide a hands-on introduction to programming using Python to students with little or no prior experience in programming computers. The course will focus on planning and organizing programs, as well as the grammar of the Python programming language. Lectures will be interactive featuring in-class exercises with lots of support from the course staff. More advanced concepts in computer programming and software development will be introduced in the later stages of the course.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Midterm",
+     "percent": 20
+    },
+    {
+     "count": 3,
+     "name": "Project",
+     "percent": 45
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 25
+    },
+    {
+     "count": 10,
+     "name": "Laboratory Practice",
+     "percent": 10
+    }
+   ],
+   "objective": "The overarching goal in this course is to build an Engineer mindset in preparation for the upper level courses in engineering curriculum. More specifically, the course aims to teach computational problem-solving skills. In particular, understanding a problem, defining steps for a computational solution, and expressing the solution in a programming language is a major goal of this class. To this end, the course aims to enable students write small-to-medium scale computer programs that solve real life problems.",
+   "outcomes": [
+    "Learn the fundamental programming structures",
+    "Learn basic data structures",
+    "Learn basics of object-oriented programming"
+   ],
+   "prerequisite": "None",
+   "reading": [
+    "Available online for free at https://greenteapress.com/wp/think-python-2e/. Available at the bookstore as well.",
+    "Think Python by Allen Downey, 2nd Edition, Green Tea Press."
+   ],
+   "title": "Introduction to Programming",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Intro to the programming",
+     "week": 1
+    },
+    {
+     "topic": "The way of the program, Variables, expressions and statements",
+     "week": 2
+    },
+    {
+     "topic": "Functions, Iterations",
+     "week": 3
+    },
+    {
+     "topic": "Iteration, Boolean Expressions, Logical Operators",
+     "week": 4
+    },
+    {
+     "topic": "Conditional Execution",
+     "week": 5
+    },
+    {
+     "topic": "Fruitful functions, Recursion",
+     "week": 6
+    },
+    {
+     "topic": "Strings",
+     "week": 7
+    },
+    {
+     "topic": "Lists",
+     "week": 8
+    },
+    {
+     "topic": "Dictionaries",
+     "week": 9
+    },
+    {
+     "topic": "Tuples",
+     "week": 10
+    },
+    {
+     "topic": "Classes and objects",
+     "week": 11
+    },
+    {
+     "topic": "Objects, functions, and methods",
+     "week": 12
+    },
+    {
+     "topic": "Class- and instance-attributes, operator overloading",
+     "week": 13
+    },
+    {
+     "topic": "Inheritance, Polymorphism",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Bu ders, bilgisayar programlama konusunda çok az deneyime sahip veya hiç deneyimi olmayan öğrencilere Python kullanarak programlamaya uygulamalı bir giriş sağlayacaktır. Kurs, Python programlama dilinin dilbilgisinin yanı sıra programların planlanması ve düzenlenmesine odaklanacaktır. Dersler, kurs personelinin büyük desteği ile sınıf içi alıştırmalar içeren etkileşimli olacaktır. Dersin ilerleyen aşamalarında bilgisayar programlama ve yazılım geliştirmede daha ileri kavramlar tanıtılacaktır.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Ara Sınav",
+     "percent": 20
+    },
+    {
+     "count": 3,
+     "name": "Proje",
+     "percent": 45
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 25
+    },
+    {
+     "count": 10,
+     "name": "Laboratuvar Uygulaması",
+     "percent": 10
+    },
+    {
+     "count": 15,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu dersin temel amacı, mühendislik müfredatındaki üst düzey derslere hazırlanırken bir mühendis zihniyeti oluşturmaktır. Daha spesifik olarak, ders hesaplamalı problem çözme becerilerini öğretmeyi amaçlamaktadır. Özellikle, bir problemi anlamak, hesaplamalı bir çözüm için adımları tanımlamak ve Çözümü bir programlama dilinde ifade etmek bu sınıfın önemli bir amacıdır. Bu amaçla, öğrencilerin gerçek yaşam problemlerini çözen küçük ve orta ölçekli bilgisayar programları yazmalarını sağlamayı amaçlamaktadır.",
+   "outcomes": [
+    "Temel programlama yapılarını öğrenir",
+    "Temel veri yapılarını öğrenir",
+    "Nesne yönelimli programlamanın temellerini öğrenir."
+   ],
+   "prerequisite": "Yok",
+   "reading": [
+    "Available online for free at https://greenteapress.com/wp/think-python-2e/. Available at the bookstore as well.",
+    "Think Python by Allen Downey, 2nd Edition, Green Tea Press."
+   ],
+   "title": "Programlamaya Giriş",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Programlamaya giriş",
+     "week": 1
+    },
+    {
+     "topic": "Programın şekli, değişkenler, ifadeler ve deyimler",
+     "week": 2
+    },
+    {
+     "topic": "Fonksiyonlar, Yinelemeler",
+     "week": 3
+    },
+    {
+     "topic": "Yineleme, Boole İfadeleri, Mantıksal İşleçler",
+     "week": 4
+    },
+    {
+     "topic": "Koşullu Yürütme",
+     "week": 5
+    },
+    {
+     "topic": "Verimli fonksiyonlar, özyineleme",
+     "week": 6
+    },
+    {
+     "topic": "Dizeler",
+     "week": 7
+    },
+    {
+     "topic": "Listeler",
+     "week": 8
+    },
+    {
+     "topic": "Sözlükler",
+     "week": 9
+    },
+    {
+     "topic": "Demetler",
+     "week": 10
+    },
+    {
+     "topic": "Sınıflar ve nesneler",
+     "week": 11
+    },
+    {
+     "topic": "Nesneler, işlevler ve yöntemler",
+     "week": 12
+    },
+    {
+     "topic": "Sınıf ve örnek öznitelikleri, operatörün aşırı yüklenmesi",
+     "week": 13
+    },
+    {
+     "topic": "Miras, Polimorfizmi",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE102": {
+  "en": {
+   "content": "From filtering spam to recommending movies, books and music to end-users, the course content is mainly based on practical applications. All students are required to complete a set of mini projects which will allow students to practice what they learn in the classroom by building practical applications.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Midterm",
+     "percent": 20
+    },
+    {
+     "count": 5,
+     "name": "Project",
+     "percent": 50
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 30
+    }
+   ],
+   "objective": "The main goal of this course is to make students practice the programming skills that they acquired in CSE 101 – Intro. to Programming course. In particular, the course aims to teach widely used problem solving methodologies on real life examples.",
+   "outcomes": [
+    "Learn GUI programming in Python with Tkinter",
+    "Learn interacting with file-based structures in a program",
+    "Learn practical data mining techniques including collaborative filtering, classification, clustering."
+   ],
+   "prerequisite": "CSE 101",
+   "reading": [
+    "Programming Collective Intelligence by Toby Segaran. O’Reilly Press (2007, 1st edition)."
+   ],
+   "title": "Programming Practice",
+   "updated": "24.10.2024",
+   "weeks": [
+    {
+     "topic": "Introduction, Files",
+     "week": 1
+    },
+    {
+     "topic": "Databases, Pickling, Exceptions",
+     "week": 2
+    },
+    {
+     "topic": "GUI Programming – Widgets",
+     "week": 3
+    },
+    {
+     "topic": "GUI Programming – Layout Managers",
+     "week": 4
+    },
+    {
+     "topic": "GUI Programming – Events",
+     "week": 5
+    },
+    {
+     "topic": "Introduction to Collective Intelligence, Making Recommendations",
+     "week": 6
+    },
+    {
+     "topic": "Collaborative Filtering",
+     "week": 7
+    },
+    {
+     "topic": "Discovering Groups",
+     "week": 8
+    },
+    {
+     "topic": "Discovering Groups - Hierarchical Clustering",
+     "week": 9
+    },
+    {
+     "topic": "Searching and Ranking - Crawling",
+     "week": 10
+    },
+    {
+     "topic": "Searching and Ranking – Indexing and Querying",
+     "week": 11
+    },
+    {
+     "topic": "Searching and Ranking – Ranking",
+     "week": 12
+    },
+    {
+     "topic": "Document Filtering",
+     "week": 13
+    },
+    {
+     "topic": "Classification with Naïve Bayes, Lambda Functions",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Ders içeriği Spam filtreleme son kullanıcılar, film, kitap ve müzik önerme gibi pratik uygulamalara dayanmaktadır. Tüm öğrenciler, öğrencilerin pratik uygulamalar oluşturarak sınıfta öğrendiklerini uygulamalarına izin verecek bir dizi mini projeyi tamamlamalıdır.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Ara Sınav",
+     "percent": 20
+    },
+    {
+     "count": 5,
+     "name": "Proje",
+     "percent": 50
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 30
+    },
+    {
+     "count": 7,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu dersin temel amacı, öğrencilerin CSE 101-Intro'da edindikleri programlama becerilerini uygulamalarını sağlamaktır. Özellikle, bu ders gerçek yaşam örneklerinde yaygın olarak kullanılan problem çözme yöntemlerini öğretmeyi amaçlamaktadır.",
+   "outcomes": [
+    "TKİNTER ile PYTHON'DA GUI programlamayı öğrenirler.",
+    "Bir programdaki dosya tabanlı yapılarla etkileşim kurmayı öğrenir.",
+    "İşbirlikçi filtreleme, sınıflandırma, kümeleme dahil olmak üzere pratik veri madenciliği tekniklerini öğrenin."
+   ],
+   "prerequisite": "CSE 101",
+   "reading": [
+    "Programming Collective Intelligence by Toby Segaran. O’Reilly Press (2007, 1st edition)."
+   ],
+   "title": "Programlama Pratiği",
+   "updated": "24.10.2024",
+   "weeks": [
+    {
+     "topic": "Giriş, Dosyalar",
+     "week": 1
+    },
+    {
+     "topic": "Veritabanları, Dekapaj, İstisnalar",
+     "week": 2
+    },
+    {
+     "topic": "GUI programlama-widget'lar",
+     "week": 3
+    },
+    {
+     "topic": "GUI programlama-Düzen yöneticileri",
+     "week": 4
+    },
+    {
+     "topic": "GUI programlama-etkinlikler",
+     "week": 5
+    },
+    {
+     "topic": "Kolektif zekaya giriş, önerilerde bulunma",
+     "week": 6
+    },
+    {
+     "topic": "İşbirlikçi Filtreleme",
+     "week": 7
+    },
+    {
+     "topic": "Grupları Keşfetme",
+     "week": 8
+    },
+    {
+     "topic": "Grupları Keşfetme-Hiyerarşik Kümeleme",
+     "week": 9
+    },
+    {
+     "topic": "Arama ve sıralama-tarama",
+     "week": 10
+    },
+    {
+     "topic": "Arama ve sıralama-indeksleme ve sorgulama",
+     "week": 11
+    },
+    {
+     "topic": "Arama ve sıralama-sıralama",
+     "week": 12
+    },
+    {
+     "topic": "Belge Filtreleme",
+     "week": 13
+    },
+    {
+     "topic": "Naive Bayes ile sınıflandırma, Lambda fonksiyonları",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE201": {
+  "en": {
+   "content": "Computation Models, Big-Oh Notation, Reasoning about Algorithm Efficiency.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Assignment",
+     "percent": 60
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 40
+    }
+   ],
+   "objective": "This course gives an introduction to some of the basic algorithms and data structures in use on computers today. The course will concentrate on developing correct algorithms through appropriate data structures, understanding these algorithms performance characteristics, and estimating their potential effectiveness in applications.",
+   "outcomes": [
+    "Learn to develop algorithms to solve problems with computers and analyze the efficiency of these algorithms",
+    "Be able to prove the correctness of given algorithms",
+    "Have a basic understanding of elementary data structures"
+   ],
+   "prerequisite": "CSE 101",
+   "reading": [
+    "Algorithm Design Manual. Steven Skiena, Second Edition, Springer, 2008."
+   ],
+   "title": "Algorithms I",
+   "updated": "17.01.2024",
+   "weeks": [
+    {
+     "topic": "Introduction to Algorithm Design",
+     "week": 1
+    },
+    {
+     "topic": "Reasoning about Correctness",
+     "week": 2
+    },
+    {
+     "topic": "Modeling the Problem",
+     "week": 3
+    },
+    {
+     "topic": "The RAM Model of Computation",
+     "week": 4
+    },
+    {
+     "topic": "The Big Oh Notation",
+     "week": 5
+    },
+    {
+     "topic": "The Big Oh Notation",
+     "week": 6
+    },
+    {
+     "topic": "Growth Rates and Dominance Relations",
+     "week": 7
+    },
+    {
+     "topic": "Reasoning About Efficiency",
+     "week": 8
+    },
+    {
+     "topic": "Minimum spanning trees—shortest paths",
+     "week": 9
+    },
+    {
+     "topic": "Contiguous vs. Linked Data Structures",
+     "week": 10
+    },
+    {
+     "topic": "Stacks and Queues",
+     "week": 11
+    },
+    {
+     "topic": "Dictionaries",
+     "week": 12
+    },
+    {
+     "topic": "Binary Search Trees",
+     "week": 13
+    },
+    {
+     "topic": "Hashing and Strings",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Hesaplama modelleri, Big-Oh notasyonu, algoritma verimliliği hakkında akıl yürütme.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Ödev",
+     "percent": 60
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 40
+    },
+    {
+     "count": 2,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu ders, günümüzde bilgisayarlarda kullanılan bazı temel algoritmalara ve veri yapılarına giriş niteliğindedir. Ders, uygun veri yapıları aracılığıyla doğru algoritmalar geliştirmeye, bu algoritmaların performans özelliklerini anlamaya ve uygulamalardaki potansiyel etkinliklerini tahmin etmeye odaklanacaktır.",
+   "outcomes": [
+    "Bilgisayarlarla ilgili problemleri çözmek için algoritmalar geliştirmeyi ve bu algoritmaların verimliliğini analiz etmeyi öğrenir.",
+    "Verilen algoritmaların doğruluğunu kanıtlayabilir.",
+    "Temel veri yapıları hakkında temel bir anlayışa sahip olur."
+   ],
+   "prerequisite": "CSE 101",
+   "reading": [
+    "Algorithm Design Manual. Steven Skiena, Second Edition, Springer, 2008."
+   ],
+   "title": "Algoritmalar I",
+   "updated": "17.01.2024",
+   "weeks": [
+    {
+     "topic": "Algoritma Dizaynına Giriş",
+     "week": 1
+    },
+    {
+     "topic": "Doğruluk hakkında akıl yürütme",
+     "week": 2
+    },
+    {
+     "topic": "Problem modellemesi",
+     "week": 3
+    },
+    {
+     "topic": "RAM hesaplama modeli",
+     "week": 4
+    },
+    {
+     "topic": "Big Oh Notasyonu",
+     "week": 5
+    },
+    {
+     "topic": "Big Oh notasyonu",
+     "week": 6
+    },
+    {
+     "topic": "Büyüme oranları ve hakimiyet ilişkileri",
+     "week": 7
+    },
+    {
+     "topic": "Verimlilik Hakkında Akıl Yürütme",
+     "week": 8
+    },
+    {
+     "topic": "Minimum yayılan ağaçlar-en kısa yollar",
+     "week": 9
+    },
+    {
+     "topic": "Bitişik ve Bağlantılı Veri Yapıları",
+     "week": 10
+    },
+    {
+     "topic": "Yığınlar ve kuyruklar",
+     "week": 11
+    },
+    {
+     "topic": "Sözlükler",
+     "week": 12
+    },
+    {
+     "topic": "İkili Arama Ağaçları",
+     "week": 13
+    },
+    {
+     "topic": "Karma ve dizeleri",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE202": {
+  "en": {
+   "content": "Conquer, Graph Algorithms, Dynamic Programming.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 3,
+     "name": "Midterm",
+     "percent": 60
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 40
+    }
+   ],
+   "objective": "In this course, students will learn advanced algorithmic approaches applied on practical computer science problems. Sorting, searching and graph algorithms are taught as a foundation. Students will gain a deeper understanding of computationally challenging computer science problems.",
+   "outcomes": [
+    "Grasp of advanced algorithms (sorting, searching and graph algorithms) used in computer science problem solving.",
+    "Application of advanced algorithms on computer science problems.",
+    "Understanding of algorithm complexity."
+   ],
+   "prerequisite": "CSE 101",
+   "reading": [
+    "Algorithm Design Manual. Steven Skiena, Second Edition, Springer, 2008."
+   ],
+   "title": "Algorithms II",
+   "updated": "21.02.2024",
+   "weeks": [
+    {
+     "topic": "Elementary sorts",
+     "week": 1
+    },
+    {
+     "topic": "Merge sort",
+     "week": 2
+    },
+    {
+     "topic": "Quick sort",
+     "week": 3
+    },
+    {
+     "topic": "Heap sort",
+     "week": 4
+    },
+    {
+     "topic": "Bucket sort",
+     "week": 5
+    },
+    {
+     "topic": "Binary search",
+     "week": 6
+    },
+    {
+     "topic": "Divide and conquer",
+     "week": 7
+    },
+    {
+     "topic": "Graph data structures",
+     "week": 8
+    },
+    {
+     "topic": "Graph search",
+     "week": 9
+    },
+    {
+     "topic": "Traversing graph",
+     "week": 10
+    },
+    {
+     "topic": "Minimum spanning trees",
+     "week": 11
+    },
+    {
+     "topic": "Shortest paths",
+     "week": 12
+    },
+    {
+     "topic": "Dynamic Programming",
+     "week": 13
+    }
+   ]
+  },
+  "tr": {
+   "content": "Conquer, Graf Algoritmaları, Dinamik Programlama.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 3,
+     "name": "Ara Sınav",
+     "percent": 60
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 40
+    },
+    {
+     "count": 4,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu derste öğrenciler uygulamalı bilgisayar bilimleri problemlerinde uygulanan ileri algoritmik yaklaşımları öğreneceklerdir. Sıralama, arama ve grafik algoritmaları temel olarak öğretilir. Öğrenciler, hesaplamalı olarak zorlu bilgisayar bilimi problemlerini daha derin bir şekilde anlayacaklardır.",
+   "outcomes": [
+    "Bilgisayar bilimlerinde problem çözmede kullanılan gelişmiş algoritmaları (sıralama, arama ve grafik algoritmaları) kavrar.",
+    "Gelişmiş algoritmaları bilgisayar bilimi problemlerine uygular.",
+    "Algoritmanın karmaşıklığını anlar."
+   ],
+   "prerequisite": "CSE 101",
+   "reading": [
+    "Algorithm Design Manual. Steven Skiena, Second Edition, Springer, 2008."
+   ],
+   "title": "Algoritmalar II",
+   "updated": "21.02.2024",
+   "weeks": [
+    {
+     "topic": "Temel sıralar",
+     "week": 1
+    },
+    {
+     "topic": "Birleştirme sıralama",
+     "week": 2
+    },
+    {
+     "topic": "Çabuk sıralama",
+     "week": 3
+    },
+    {
+     "topic": "Yığın sıralama",
+     "week": 4
+    },
+    {
+     "topic": "Kova sıralama",
+     "week": 5
+    },
+    {
+     "topic": "İkili arama",
+     "week": 6
+    },
+    {
+     "topic": "Böl ve fethet",
+     "week": 7
+    },
+    {
+     "topic": "Grafik veri yapıları",
+     "week": 8
+    },
+    {
+     "topic": "Grafik arama",
+     "week": 9
+    },
+    {
+     "topic": "Geçiş grafiği",
+     "week": 10
+    },
+    {
+     "topic": "Minimum yayılan ağaçlar",
+     "week": 11
+    },
+    {
+     "topic": "en kısa yollar",
+     "week": 12
+    },
+    {
+     "topic": "Dinamik Programlama",
+     "week": 13
+    }
+   ]
+  }
+ },
+ "CSE301": {
+  "en": {
+   "content": "Instruction Set Architectures, Computer Arithmetic, Processor Design, Memory Hierarchy and Caches",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 4,
+     "name": "Midterm",
+     "percent": 50
+    },
+    {
+     "count": 5,
+     "name": "Assignment",
+     "percent": 10
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 40
+    }
+   ],
+   "objective": "This course is an introduction to computer architecture and the factors influencing the design of the elements that make up modern computing systems. The objective is two-fold, first to provide a background on how computers are designed, and help students who are interested in computer systems, VLSI and microprocessor design to gain a perspective on the requirements of such systems. Second, to illustrate the effect of computer architecture on higher-level software, and help students understand the fundamental pros and cons of design decisions made at a low level.",
+   "outcomes": [
+    "Understand how a processor works, including memory hierarchy",
+    "Understand the hardware/software interface (Assembly languages)",
+    "Understand the computer architectural techniques to improve the performance of the computers"
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "Computer Organization and Design: The Hardware/Software Interface by Patterson and Hennessy, Morgan Kaufmann, Fifth Edition, 2013."
+   ],
+   "title": "Computer Architecture",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Introduction to Digital Logic Design",
+     "week": 1
+    },
+    {
+     "topic": "Introduction to Computer Architecture, Performance Measurement",
+     "week": 2
+    },
+    {
+     "topic": "Instruction Set Architectures, Arithmetic Instructions, Logical Operations",
+     "week": 3
+    },
+    {
+     "topic": "Memory Access, Instruction Representations, Number Representations",
+     "week": 4
+    },
+    {
+     "topic": "Conditional Operations, Addressing, Procedure Call Instructions/Procedure Calling",
+     "week": 5
+    },
+    {
+     "topic": "Computer Arithmetic",
+     "week": 6
+    },
+    {
+     "topic": "Floating Point Representation and Operations",
+     "week": 7
+    },
+    {
+     "topic": "Processors: Data and Control Path",
+     "week": 8
+    },
+    {
+     "topic": "Pipelining, Pipeline Hazards",
+     "week": 9
+    },
+    {
+     "topic": "Structural Hazards, Data Hazards, Forwarding",
+     "week": 10
+    },
+    {
+     "topic": "Control Hazards, Branch Prediction",
+     "week": 11
+    },
+    {
+     "topic": "Memory Hierarchy, Principle of Locality",
+     "week": 12
+    },
+    {
+     "topic": "Direct Mapped Cache",
+     "week": 13
+    },
+    {
+     "topic": "Associative Caches, Replacement Policies",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Komut seti mimarileri, bilgisayar aritmetiği, işlemci tasarımı, bellek hiyerarşisi ve Önbellekleri",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 4,
+     "name": "Ara Sınav",
+     "percent": 50
+    },
+    {
+     "count": 5,
+     "name": "Ödev",
+     "percent": 10
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 40
+    },
+    {
+     "count": 10,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu ders, bilgisayar mimarisine ve modern bilgisayar sistemlerini oluşturan elemanların tasarımını etkileyen faktörlere bir giriş niteliğindedir. Amaç, öncelikle bilgisayarların nasıl tasarlandığına dair bir arka plan sağlamak ve bilgisayar sistemleri, VLSI ve mikroişlemci tasarımı ile ilgilenen öğrencilerin bu tür sistemlerin gereksinimleri hakkında bir bakış açısı kazanmalarına yardımcı olmaktır. Bir diğer amacı ise, bilgisayar mimarisinin üst düzey yazılımlar üzerindeki etkisini göstermek ve öğrencilerin düşük düzeyde alınan tasarım kararlarının temel artılarını ve eksilerini anlamalarına yardımcı olmaktır.",
+   "outcomes": [
+    "Bellek hiyerarşisi de dahil olmak üzere bir işlemcinin nasıl çalıştığını kavrar.",
+    "Donanım/yazılım arayüzünü (montaj dilleri) anlar.",
+    "Bilgisayarların performansını artırmak için bilgisayar mimari tekniklerini anlar."
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "Computer Organization and Design: The Hardware/Software Interface by Patterson and Hennessy, Morgan Kaufmann, Fifth Edition, 2013."
+   ],
+   "title": "Bilgisayar Mimarisi",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Sayısal mantık tasarımına giriş",
+     "week": 1
+    },
+    {
+     "topic": "Bilgisayar mimarisine giriş, performans ölçümü",
+     "week": 2
+    },
+    {
+     "topic": "Komut Seti Mimarileri, Aritmetik Talimatlar, Mantıksal İşlemler",
+     "week": 3
+    },
+    {
+     "topic": "Bellek Erişimi, Talimat Gösterimleri, Sayı Gösterimleri",
+     "week": 4
+    },
+    {
+     "topic": "Koşullu İşlemler, Adresleme, Prosedür Çağrısı Talimatları / Prosedür Çağrısı",
+     "week": 5
+    },
+    {
+     "topic": "Bilgisayar Aritmetiği",
+     "week": 6
+    },
+    {
+     "topic": "Kayan nokta gösterimi ve işlemleri",
+     "week": 7
+    },
+    {
+     "topic": "İşlemciler: veri ve kontrol yolu",
+     "week": 8
+    },
+    {
+     "topic": "Boru Hattı, Boru Hattı Tehlikeleri",
+     "week": 9
+    },
+    {
+     "topic": "Yapısal Tehlikeler, Veri Tehlikeleri, Yönlendirme",
+     "week": 10
+    },
+    {
+     "topic": "Kontrol Tehlikeleri, Şube Tahmini",
+     "week": 11
+    },
+    {
+     "topic": "Bellek hiyerarşisi, yerellik İlkesi",
+     "week": 12
+    },
+    {
+     "topic": "Doğrudan Eşlenen Önbellek",
+     "week": 13
+    },
+    {
+     "topic": "İlişkisel Önbellekler, Değiştirme Politikaları",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE302": {
+  "en": {
+   "content": "Principles and design issues of operating systems (OS). Process management and scheduling, CPU scheduling, and memory management. Concurrency issues. Input/Output systems, file system, and virtual memory. OS security considerations. Hands-on OS projects using a high-level programming language.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Midterm",
+     "percent": 30
+    },
+    {
+     "count": 5,
+     "name": "Assignment",
+     "percent": 35
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 35
+    }
+   ],
+   "objective": "The aim of this course is to teach the basic concepts of the operating systems found in all modern computer systems (process management, file/information management, memory management, input/output management) in detail.",
+   "outcomes": [
+    "Understanding the basic concepts of operating systems.",
+    "Learning the basics of processes, memory, file management, input/output.",
+    "Understanding Inter- and intra process synchronizations."
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "Linux Kernel Development, 3 rd Ed Robert Love, Addison Wesley, 2010",
+    "Operating System Concepts – Silberschatz et al., Wiley Publishing, 9 th Edition, 2009."
+   ],
+   "title": "Operating Systems",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Introduction",
+     "week": 1
+    },
+    {
+     "topic": "Os Operations and Structures",
+     "week": 2
+    },
+    {
+     "topic": "Processes",
+     "week": 3
+    },
+    {
+     "topic": "Threads",
+     "week": 4
+    },
+    {
+     "topic": "Synchronization,Semaphores and Monitors",
+     "week": 5
+    },
+    {
+     "topic": "Deadlock",
+     "week": 6
+    },
+    {
+     "topic": "Midterm",
+     "week": 7
+    },
+    {
+     "topic": "Security",
+     "week": 8
+    },
+    {
+     "topic": "Scheduling",
+     "week": 9
+    },
+    {
+     "topic": "Memory management",
+     "week": 10
+    },
+    {
+     "topic": "Virtualization",
+     "week": 11
+    },
+    {
+     "topic": "Virtual Memory",
+     "week": 12
+    },
+    {
+     "topic": "File Systems",
+     "week": 13
+    },
+    {
+     "topic": "Secondary Storage",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "İşletim sistemlerinin (OS) ilkeleri ve tasarım konuları. Süreç yönetimi ve çizelgeleme, CPU çizelgeleme ve bellek yönetimi. Eşzamanlılık sorunları. Giriş / çıkış sistemleri, dosya sistemi ve sanal bellek. OS güvenlik konuları. Üst düzey bir programlama dili kullanarak uygulamalı işletim sistemi projeleri.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Ara Sınav",
+     "percent": 30
+    },
+    {
+     "count": 5,
+     "name": "Ödev",
+     "percent": 35
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 35
+    },
+    {
+     "count": 7,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu dersin amacı, tüm modern bilgisayar sistemlerinde (süreç yönetimi, dosya/bilgi yönetimi, bellek yönetimi, giriş/çıkış yönetimi) bulunan işletim sistemlerinin temel kavramlarını ayrıntılı olarak öğretmektir.",
+   "outcomes": [
+    "İşletim sistemlerinin temel kavramlarını kavrayabilir.",
+    "Süreçlerin temellerini öğrenir: bellek, dosya yönetimi, giriş / çıkış.",
+    "Süreçler arası ve süreç içi senkronizasyonları anlar."
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "Linux Kernel Development, 3 rd Ed Robert Love, Addison Wesley, 2010",
+    "Operating System Concepts – Silberschatz et al., Wiley Publishing, 9 th Edition, 2009."
+   ],
+   "title": "İşletim Sistemleri",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Giriş",
+     "week": 1
+    },
+    {
+     "topic": "İşletim sistemi işlemleri ve yapıları",
+     "week": 2
+    },
+    {
+     "topic": "İşlemler",
+     "week": 3
+    },
+    {
+     "topic": "Konular",
+     "week": 4
+    },
+    {
+     "topic": "Senkronizasyon, semaforlar ve monitörler",
+     "week": 5
+    },
+    {
+     "topic": "Çıkmaz",
+     "week": 6
+    },
+    {
+     "topic": "Midterm",
+     "week": 7
+    },
+    {
+     "topic": "Güvenlik",
+     "week": 8
+    },
+    {
+     "topic": "Planlama",
+     "week": 9
+    },
+    {
+     "topic": "Bellek yönetimi",
+     "week": 10
+    },
+    {
+     "topic": "Sanallaştırma",
+     "week": 11
+    },
+    {
+     "topic": "Sanal Bellek",
+     "week": 12
+    },
+    {
+     "topic": "Dosya Sistemleri",
+     "week": 13
+    },
+    {
+     "topic": "İkincil Depolama",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE311": {
+  "en": {
+   "content": "Software Development Processes, SCRUM, Test Driven Development, Unit Testing, Version Control Systems, Continuous Integration, Web Development, MVC Architecture.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 5,
+     "name": "Midterm",
+     "percent": 75
+    },
+    {
+     "count": 1,
+     "name": "Project",
+     "percent": 25
+    }
+   ],
+   "objective": "This class teaches you how to apply widely adopted agile development methods in Python. For advancing your software development knowledge and skills, you will develop web applications (webapps) using Django.",
+   "outcomes": [
+    "Get a hands-on experience on agile software development process/methods: SCRUM, team building, product features as user stories, user-story based project management via Slack, and team communication via Slack.",
+    "Learn and do web development with Django. Get a grasp of the Model View Controller (MVC) architecture.",
+    "Learn and use online code repository Github, continuous integration (CI) tool Travis, and test driven development (TDD) with Python’s unittest library."
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "How to Think Like a Computer Scientist by Allen B. Downey et al. GNU Free Document (2012).",
+    "Software in 30 Days by Ken Schwaber and Jeff Sutherland. Wiley (2012).",
+    "Agile Software Development with Scrum by Ken Schwaber and Mike Beedle. Prentice Hall (2002).",
+    "Foundations of Agile Python Development by J. Younker. Apress (2008).",
+    "The Definitive Guide to Django: Web Development Done Right by Jacob Kaplan–Moss and Adrian Holovaty. Apress (2008)."
+   ],
+   "title": "Software",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Agile vs. Waterfall 1- Chapter 1",
+     "week": 1
+    },
+    {
+     "topic": "User Stories, Pair Programming",
+     "week": 2
+    },
+    {
+     "topic": "Teams, Story Estimation",
+     "week": 3
+    },
+    {
+     "topic": "Quiz 1",
+     "week": 4
+    },
+    {
+     "topic": "Post-it board, MVP",
+     "week": 5
+    },
+    {
+     "topic": "Quiz 2",
+     "week": 6
+    },
+    {
+     "topic": "Testing unittest",
+     "week": 7
+    },
+    {
+     "topic": "Quiz 3",
+     "week": 8
+    },
+    {
+     "topic": "Git",
+     "week": 9
+    },
+    {
+     "topic": "Quiz 4",
+     "week": 10
+    },
+    {
+     "topic": "Continuous Integration Travis",
+     "week": 11
+    },
+    {
+     "topic": "Quiz 5",
+     "week": 12
+    },
+    {
+     "topic": "Project Demos",
+     "week": 13
+    },
+    {
+     "topic": "Project Demos",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Yazılım geliştirme süreçleri, SCRUM, test odaklı geliştirme, birim testi, sürüm kontrol sistemleri, sürekli entegrasyon, Web Geliştirme, MVC mimarisi.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 5,
+     "name": "Ara Sınav",
+     "percent": 75
+    },
+    {
+     "count": 1,
+     "name": "Proje",
+     "percent": 25
+    },
+    {
+     "count": 6,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu sınıf, Python'da yaygın olarak kabul edilen çevik geliştirme yöntemlerini nasıl uygulayacağınızı öğretir. Öğrenciler, yazılım geliştirme bilgi ve becerilerinizi geliştirmek için Django kullanarak web uygulamaları (webapps) geliştirme fırsatı bulacaklardır.",
+   "outcomes": [
+    "Çevik yazılım geliştirme süreci/yöntemleri hakkında uygulamalı bir deneyim edinir: SCRUM, ekip oluşturma, kullanıcı hikayeleri olarak ürün özellikleri, slack ile kullanıcı hikayesi tabanlı proje yönetimi ve slack ile ekip iletişimini öğrenir.",
+    "Django ile web geliştirmeyi öğrenir ve yapar. Model Görünüm denetleyicisi (MVC) mimarisini kavrar.",
+    "Python'un unittest kütüphanesi ile çevrimiçi kod deposu Github, sürekli entegrasyon (CI) aracı ve test odaklı geliştirme (TDD) öğrenir ve kullanır."
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "How to Think Like a Computer Scientist by Allen B. Downey et al. GNU Free Document (2012).",
+    "Software in 30 Days by Ken Schwaber and Jeff Sutherland. Wiley (2012).",
+    "Agile Software Development with Scrum by Ken Schwaber and Mike Beedle. Prentice Hall (2002).",
+    "Foundations of Agile Python Development by J. Younker. Apress (2008).",
+    "The Definitive Guide to Django: Web Development Done Right by Jacob Kaplan–Moss and Adrian Holovaty. Apress (2008)."
+   ],
+   "title": "Yazılım",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Agile vs. Waterfall Bölüm 1",
+     "week": 1
+    },
+    {
+     "topic": "Kullanıcı Hikayeleri, Çift Programlama",
+     "week": 2
+    },
+    {
+     "topic": "Takımlar, Hikaye Tahmini",
+     "week": 3
+    },
+    {
+     "topic": "Quiz 1",
+     "week": 4
+    },
+    {
+     "topic": "Post-it board, MVP",
+     "week": 5
+    },
+    {
+     "topic": "Quiz 2",
+     "week": 6
+    },
+    {
+     "topic": "Test birim",
+     "week": 7
+    },
+    {
+     "topic": "Quiz 3",
+     "week": 8
+    },
+    {
+     "topic": "Git",
+     "week": 9
+    },
+    {
+     "topic": "Quiz 4",
+     "week": 10
+    },
+    {
+     "topic": "Sürekli Entegrasyon Travis",
+     "week": 11
+    },
+    {
+     "topic": "Quiz 5",
+     "week": 12
+    },
+    {
+     "topic": "Proje Demoları",
+     "week": 13
+    },
+    {
+     "topic": "Proje Demoları",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE321": {
+  "en": {
+   "content": "Relational Model, SQL, Entity Relationship, Data Aggregation, Indexes, Transactions and Concurrency.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Midterm",
+     "percent": 25
+    },
+    {
+     "count": 1,
+     "name": "Project",
+     "percent": 45
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 30
+    }
+   ],
+   "objective": "This course covers the fundamental principles of database systems. Entity-relationship model, database schema design, relational model, schema refinement and normal forms, integrity constraints, and structured query language (SQL) are the main topics that the course focuses on. Besides, students are exposed to database-supported application development aspects that include embedded SQL, cursors, dynamic SQL, database connectivity, result sets, and stored procedures.",
+   "outcomes": [
+    "Employ the entity-relationship model to create conceptual database design for a database application",
+    "Translate conceptual design (ER models) into logical design (relational model)",
+    "Apply normal forms to alleviate any possible redundancy issues",
+    "Formulate SQL queries to query and modify data in a database",
+    "Design software tools that use databases to manage their data"
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "Database System Concepts – Sixth Edition, McGraw-Hill, by Abraham Silberschatz, Henry F. Korth, S. Sudarshan, ISBN: 978-0073523323"
+   ],
+   "title": "Data Systems",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Overview of Database Systems",
+     "week": 1
+    },
+    {
+     "topic": "Relational Model",
+     "week": 2
+    },
+    {
+     "topic": "SQL – Basic Structure of Queries, Joins",
+     "week": 3
+    },
+    {
+     "topic": "SQL – Set Operators, Nested Subqueries",
+     "week": 4
+    },
+    {
+     "topic": "SQL – Grouping and Aggregation",
+     "week": 5
+    },
+    {
+     "topic": "DML, Intro to Entity Relationship Model",
+     "week": 6
+    },
+    {
+     "topic": "Entity Relationship Model Design Principles",
+     "week": 7
+    },
+    {
+     "topic": "Translating an ER model into a relational model",
+     "week": 8
+    },
+    {
+     "topic": "Functional Dependency Theory",
+     "week": 9
+    },
+    {
+     "topic": "Normal Forms (BCNF and 3NF)",
+     "week": 10
+    },
+    {
+     "topic": "Multivalued Dependencies, 4NF",
+     "week": 11
+    },
+    {
+     "topic": "Transactions – ACID Properties and Logging",
+     "week": 12
+    },
+    {
+     "topic": "Transactions – Concurrency, Scheduling, and Anomalies",
+     "week": 13
+    },
+    {
+     "topic": "Indexes",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "İlişkisel Model, SQL, varlık ilişkisi, Veri Toplama, dizinler, işlemler ve eşzamanlılık.",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Ara Sınav",
+     "percent": 25
+    },
+    {
+     "count": 1,
+     "name": "Proje",
+     "percent": 45
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 30
+    },
+    {
+     "count": 3,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu ders veritabanı sistemlerinin temel ilkelerini kapsar. Varlık-ilişki modeli, veritabanı şeması tasarımı, ilişkisel model, şema iyileştirme ve normal formlar, bütünlük kısıtlamaları ve yapılandırılmış sorgu dili (SQL) dersin odaklandığı ana konulardır. Ayrıca, öğrenciler gömülü SQL, imleçler, dinamik SQL, veritabanı bağlantısı, sonuç kümeleri ve saklı yordamları içeren veritabanı destekli Uygulama Geliştirme yönlerini öğrenirler.",
+   "outcomes": [
+    "Bir veritabanı uygulaması için kavramsal veritabanı tasarımı oluşturmak için varlık-ilişki modelini kullanır.",
+    "Kavramsal tasarımı (ER modelleri) mantıksal tasarıma (ilişkisel model) çevirir.",
+    "Olası fazlalık sorunlarını hafifletmek için normal formlar uygular.",
+    "Bir veritabanındaki verileri sorgulamak ve değiştirmek için SQL sorgularını formüle eder.",
+    "Verilerini yönetmek için veritabanlarını kullanan yazılım araçları tasarlar."
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "Database System Concepts – Sixth Edition, McGraw-Hill, by Abraham Silberschatz, Henry F. Korth, S. Sudarshan, ISBN: 978-0073523323"
+   ],
+   "title": "Veri Sistemleri",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Veritabanı sistemlerine genel bakış",
+     "week": 1
+    },
+    {
+     "topic": "İlişkisel Model",
+     "week": 2
+    },
+    {
+     "topic": "SQL-sorguların temel yapısı, birleştirmeler",
+     "week": 3
+    },
+    {
+     "topic": "SQL-set işleçleri, iç içe geçmiş alt sorgular",
+     "week": 4
+    },
+    {
+     "topic": "SQL-gruplama ve toplama",
+     "week": 5
+    },
+    {
+     "topic": "DML, varlık ilişkisi modeline giriş",
+     "week": 6
+    },
+    {
+     "topic": "Varlık İlişkileri Modeli Tasarım İlkeleri",
+     "week": 7
+    },
+    {
+     "topic": "Bir ER modelini ilişkisel bir modele çevirme",
+     "week": 8
+    },
+    {
+     "topic": "Fonksiyonel Bağımlılık Teorisi",
+     "week": 9
+    },
+    {
+     "topic": "Normal formlar (BCNF ve 3NF)",
+     "week": 10
+    },
+    {
+     "topic": "Çok değerli bağımlılıklar, 4NF",
+     "week": 11
+    },
+    {
+     "topic": "İşlemler-ACID özellikleri ve günlüğü",
+     "week": 12
+    },
+    {
+     "topic": "İşlemler-eşzamanlılık, zamanlama ve anomaliler",
+     "week": 13
+    },
+    {
+     "topic": "Indexes",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE331": {
+  "en": {
+   "content": "Data exploration, prediction, inference, visualization, statistical analysis",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 2,
+     "name": "Midterm",
+     "percent": 45
+    },
+    {
+     "count": 4,
+     "name": "Assignment",
+     "percent": 25
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 30
+    }
+   ],
+   "objective": "The course is an introduction to the methods and tools to draw conclusions from data set through exploration, prediction and inferences. Exploration is the process of identifying patterns in data. Prediction uses the data we have to make informed guesses about values we want to know. Inference involves quantifying our degree of certainty. Objective of the course is to introduce data exploration, prediction and inference techniques and to showcase the application of these techniques to datasets.",
+   "outcomes": [
+    "Learn the concepts in data exploration, prediction and inference.",
+    "Learn and use data visualization techniques.",
+    "Learn exploratory techniques for summarizing data.",
+    "Use Python packages for data exploration, statistical analysis and data visualization."
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "Lecture notes and https://www.inferentialthinking.com/",
+    "Computational and Inferential Thinking: The Foundations of Data Science by Ani Adhikari and John DeNero."
+   ],
+   "title": "Exploratory Data Analysis",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Introduction, Causality and Experiments",
+     "week": 1
+    },
+    {
+     "topic": "Data Representations: Arrays and Tables",
+     "week": 2
+    },
+    {
+     "topic": "Visualization: Line and Scatter Plot, Bar Chart",
+     "week": 3
+    },
+    {
+     "topic": "Histograms, Functions, Groups",
+     "week": 4
+    },
+    {
+     "topic": "Join, Randomness",
+     "week": 5
+    },
+    {
+     "topic": "Sampling and Empirical Distributions",
+     "week": 6
+    },
+    {
+     "topic": "Midterm 1",
+     "week": 7
+    },
+    {
+     "topic": "Testing Hypotheses, Comparing Two Samples",
+     "week": 8
+    },
+    {
+     "topic": "Estimation: Confidence Intervals",
+     "week": 9
+    },
+    {
+     "topic": "Why the Mean Matters",
+     "week": 10
+    },
+    {
+     "topic": "Prediction",
+     "week": 11
+    },
+    {
+     "topic": "Midterm 2",
+     "week": 12
+    },
+    {
+     "topic": "Inference for Regression",
+     "week": 13
+    },
+    {
+     "topic": "Classification",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Veri arama, tahmin, çıkarım, görselleştirme, istatistiksel analiz",
+   "ects": "6",
+   "grading": [
+    {
+     "count": 2,
+     "name": "Ara Sınav",
+     "percent": 45
+    },
+    {
+     "count": 4,
+     "name": "Ödev",
+     "percent": 25
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 30
+    },
+    {
+     "count": 7,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu ders, araştırma, tahmin ve çıkarımlar yoluyla veri kümesinden sonuç çıkarmak için yöntem ve araçlara bir giriş niteliğindedir. Keşif, verilerdeki kalıpları belirleme sürecidir. Tahmin, bilmek istediğimiz değerler hakkında bilinçli tahminler yapmak için sahip olduğumuz verileri kullanır. Çıkarım, kesinlik derecemizi ölçmeyi içerir. Dersin amacı, veri araştırma, tahmin ve çıkarım tekniklerini tanıtmak ve bu tekniklerin veri kümelerine uygulanmasını sergilemektir.",
+   "outcomes": [
+    "Veri arama, tahmin ve çıkarım kavramlarını öğrenir.",
+    "Veri görselleştirme tekniklerini öğrenir ve kullanır.",
+    "Verileri özetlemek için keşif tekniklerini öğrenir.",
+    "Veri arama, istatistiksel analiz ve veri görselleştirme için Python paketlerini kullanır."
+   ],
+   "prerequisite": "CSE 102",
+   "reading": [
+    "Ders notları ve https://www.inferentialthinking.com/",
+    "Computational and Inferential Thinking: The Foundations of Data Science by Ani Adhikari and John DeNero."
+   ],
+   "title": "Keşifsel Veri Analizi",
+   "updated": "12.09.2023",
+   "weeks": [
+    {
+     "topic": "Giriş, nedensellik ve deneyler",
+     "week": 1
+    },
+    {
+     "topic": "Veri gösterimleri: diziler ve tablolar",
+     "week": 2
+    },
+    {
+     "topic": "Görselleştirme: çizgi ve dağılım grafiği, çubuk grafik",
+     "week": 3
+    },
+    {
+     "topic": "Histogramlar, Fonksiyonlar, Gruplar",
+     "week": 4
+    },
+    {
+     "topic": "Birleştirme, Rastgelelik",
+     "week": 5
+    },
+    {
+     "topic": "Örnekleme ve ampirik dağılımlar",
+     "week": 6
+    },
+    {
+     "topic": "Ara Sınav 1",
+     "week": 7
+    },
+    {
+     "topic": "Hipotez Testi, İki Örneklem Karşılaştırma",
+     "week": 8
+    },
+    {
+     "topic": "Tahmin: Güven Aralıkları",
+     "week": 9
+    },
+    {
+     "topic": "Ortalama neden önemlidir",
+     "week": 10
+    },
+    {
+     "topic": "Tahmin",
+     "week": 11
+    },
+    {
+     "topic": "Ara Sınav 2",
+     "week": 12
+    },
+    {
+     "topic": "Regresyon için çıkarım",
+     "week": 13
+    },
+    {
+     "topic": "Sınıflandrma",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE411": {
+  "en": {
+   "content": "Tensorflow, neural networks and their variants, loading and preprocessing data with tensorflow, using fast.ai library, Convolutional Neural Networks (CNN) and Recurrent Neural Networks (RNN",
+   "ects": "7",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Midterm",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Assignment",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Project",
+     "percent": 40
+    }
+   ],
+   "objective": "The objective of this course is to introduce and discuss neural networks and their variants. Starting from a single neuron, we will learn about simple artificial neural networks, how to train them using fast.ai library, and how to optimize their performance. Then we will delve into Convolutional Neural Networks and Recurrent Neural Networks, and their training and optimization on relevant datasets.",
+   "outcomes": [
+    "Understand artificial neural networks",
+    "Understand deep learning",
+    "Implement deep learning applications using python and fast.ai",
+    "Do a project using concepts related to deep learning"
+   ],
+   "prerequisite": "CSE 332",
+   "reading": [
+    "Aurelien Geron, Hands-on machine learning with sci-kit learn and tensorflow, 3rd edition",
+    "Deep Learning for Coders (https://learning.oreilly.com/library/view/deep-learning-for/9781492045519/)"
+   ],
+   "title": "Artificial Intelligence",
+   "updated": "11.06.2025",
+   "weeks": [
+    {
+     "topic": "Tensorflow playground intro",
+     "week": 1
+    },
+    {
+     "topic": "Deep Learning for coders intro",
+     "week": 2
+    },
+    {
+     "topic": "Fine tuning neural network hyperparameters",
+     "week": 3
+    },
+    {
+     "topic": "Training deep neural networks part I",
+     "week": 4
+    },
+    {
+     "topic": "Training deep neural networks part II",
+     "week": 5
+    },
+    {
+     "topic": "Training with tensorflow",
+     "week": 6
+    },
+    {
+     "topic": "Training with tensorflow Part II",
+     "week": 7
+    },
+    {
+     "topic": "Midterm",
+     "week": 8
+    },
+    {
+     "topic": "Loading and Preprocessing data with tensorflow",
+     "week": 9
+    },
+    {
+     "topic": "Loading and Preprocessing data with tensorflow part II",
+     "week": 10
+    },
+    {
+     "topic": "Presentations",
+     "week": 11
+    },
+    {
+     "topic": "Presentations",
+     "week": 12
+    },
+    {
+     "topic": "Presentations",
+     "week": 13
+    },
+    {
+     "topic": "Presentations",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Tensorflow, sinir ağları ve varyantları, TensorFlow ile veri yükleme ve ön işleme, fast.ai kütüphanesinin kullanımı, Convolutional Neural Networks (CNN) ve Recurrent Neural Networks (RNN",
+   "ects": "7",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Ara Sınav",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Ödev",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Proje",
+     "percent": 40
+    },
+    {
+     "count": 3,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu dersin amacı, sinir ağlarını ve bunların çeşitli varyantlarını tanıtmak ve tartışmaktır. Tek bir nörondan başlayarak, basit yapay sinir ağlarını, bunları fast.ai kütüphanesini kullanarak nasıl eğiteceğimizi ve performanslarını nasıl optimize edeceğimizi öğreneceğiz. Ardından, Convolutional Neural Networks (CNN) ve Recurrent Neural Networks (RNN) konularına dalacak, bu ağların ilgili veri setlerinde eğitim ve optimizasyon süreçlerini inceleyeceğiz.",
+   "outcomes": [
+    "Yapay sinir ağlarını anlamak",
+    "Derin öğrenmeyi anlamak",
+    "Python ve fast.ai kullanarak derin öğrenme uygulamaları geliştirmek",
+    "Derin öğrenmeyle ilgili kavramları kullanarak bir proje yap"
+   ],
+   "prerequisite": "CSE 332",
+   "reading": [
+    "Aurelien Geron, Hands-on machine learning with sci-kit learn and tensorflow, 3rd edition",
+    "Deep Learning for Coders (https://learning.oreilly.com/library/view/deep-learning-for/9781492045519/)"
+   ],
+   "title": "Yapay Zeka",
+   "updated": "11.06.2025",
+   "weeks": [
+    {
+     "topic": "Tensorflow playground giriş",
+     "week": 1
+    },
+    {
+     "topic": "Derin öğrenme giriş",
+     "week": 2
+    },
+    {
+     "topic": "Neural network hiperparametreleri ve fine tuning",
+     "week": 3
+    },
+    {
+     "topic": "Deep neural networks, bölüm I",
+     "week": 4
+    },
+    {
+     "topic": "Deep neural networks, bölüm II",
+     "week": 5
+    },
+    {
+     "topic": "Tensorflow kullanımı",
+     "week": 6
+    },
+    {
+     "topic": "Tensorflow kullanımı, bölüm II",
+     "week": 7
+    },
+    {
+     "topic": "Ara Sınav",
+     "week": 8
+    },
+    {
+     "topic": "TensorFlow ile veri yükleme ve ön işleme",
+     "week": 9
+    },
+    {
+     "topic": "TensorFlow ile veri yükleme ve ön işleme",
+     "week": 10
+    },
+    {
+     "topic": "Sunum",
+     "week": 11
+    },
+    {
+     "topic": "Sunum",
+     "week": 12
+    },
+    {
+     "topic": "Sunum",
+     "week": 13
+    },
+    {
+     "topic": "Sunum",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE412": {
+  "en": {
+   "content": "Machine learning methods and their application in the healthcare",
+   "ects": "7",
+   "grading": [
+    {
+     "count": 2,
+     "name": "Midterm",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Project",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 40
+    }
+   ],
+   "objective": "This course introduces students to the application of AI in healthcare, with a focus on how machine learning and deep learning technologies can be used to improve healthcare. Students will explore the ethical, legal, and social implications of these technologies in clinical settings and examine case studies where AI has been successfully integrated into healthcare systems. The course includes hands-on projects using AI tools, frameworks, and datasets, along with discussions of current and future challenges in the field.",
+   "outcomes": [
+    "Understand the fundamentals of AI and its specific applications in healthcare.",
+    "Critically evaluate the potential of AI to transform key healthcare areas such as medical image analysis, clinical decision support, personalized medicine, robotic surgery, diagnostics, drug discovery, and workflow automation.",
+    "Apply AI tools and models to healthcare-related data",
+    "Analyze ethical, legal, and regulatory concerns surrounding the use of AI in healthcare.",
+    "Assess the impact of AI on healthcare systems, policy, and society."
+   ],
+   "prerequisite": "None",
+   "reading": [
+    "Lawry, T. (2020). AI in health: a leader’s guide to winning in the new age of intelligent health systems. HIMSS Publishing.",
+    "Panesar, A. (2019). Machine learning and AI for healthcare (pp. 1-73). Coventry, UK: Apress.",
+    "Suri, A. (2022). Practical AI for Healthcare Professionals.",
+    "Bohr, A., & Memarzadeh, K. (Eds.). (2020). Artificial intelligence in healthcare. Academic Press."
+   ],
+   "title": "AI in Healthcare",
+   "updated": "11.06.2025",
+   "weeks": [
+    {
+     "topic": "Introduction to Artificial Intelligence in Healthcare",
+     "week": 1
+    },
+    {
+     "topic": "Getting Started with Machine Learning",
+     "week": 2
+    },
+    {
+     "topic": "Predictive Analytics in Healthcare",
+     "week": 3
+    },
+    {
+     "topic": "Natural Language Processing in Healthcare",
+     "week": 4
+    },
+    {
+     "topic": "Reinforcement Learning in Healthcare",
+     "week": 5
+    },
+    {
+     "topic": "Midterm I (during class)",
+     "week": 6
+    },
+    {
+     "topic": "Generative AI in Healthcare",
+     "week": 7
+    },
+    {
+     "topic": "Transfer Learning in Healthcare",
+     "week": 8
+    },
+    {
+     "topic": "Federated Learning in Healthcare",
+     "week": 9
+    },
+    {
+     "topic": "Explainable AI (XAI) in Healthcare",
+     "week": 10
+    },
+    {
+     "topic": "Midterm II (during class)",
+     "week": 11
+    },
+    {
+     "topic": "Challenges, Limitations, Future Trends, and Emerging Applications of AI in Healthcare",
+     "week": 12
+    },
+    {
+     "topic": "Lab",
+     "week": 13
+    },
+    {
+     "topic": "Lab",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Makine öğrenimi yöntemleri ve sağlık sektöründeki uygulamaları",
+   "ects": "7",
+   "grading": [
+    {
+     "count": 2,
+     "name": "Ara Sınav",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Proje",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Final Sınavı",
+     "percent": 40
+    },
+    {
+     "count": 4,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu ders, yapay zekânın sağlık alanındaki uygulamalarını tanıtarak, makine öğrenimi ve derin öğrenme teknolojilerinin sağlık hizmetlerini nasıl iyileştirebileceğine odaklanır. Öğrenciler, bu teknolojilerin klinik ortamlardaki etik, hukuki ve sosyal etkilerini inceleyecek ve yapay zekânın sağlık sistemlerine başarıyla entegre edildiği vaka çalışmalarını değerlendireceklerdir. Ders kapsamında, yapay zekâ araçları, çerçeveleri ve veri setleriyle yürütülecek uygulamalı projelerin yanı sıra, alandaki güncel ve gelecekteki zorluklar da ele alınacaktır.",
+   "outcomes": [
+    "Yapay zekânın temel prensiplerini ve sağlık alanındaki özel uygulamalarını kavramak.",
+    "Yapay zekânın; tıbbi görüntü analizi, klinik karar destek sistemleri, kişiselleştirilmiş tıp, robotik cerrahi, tanı, ilaç keşfi ve iş akışı otomasyonu gibi temel sağlık alanlarını dönüştürme potansiyelini eleştirel bir bakış açısıyla değerlendirmek.",
+    "Sağlıkla ilgili veriler üzerinde yapay zekâ araçlarını ve modellerini uygulamak.",
+    "Sağlık alanında yapay zekâ kullanımına ilişkin etik, hukuki ve düzenleyici sorunları analiz etmek.",
+    "Yapay zekânın sağlık sistemleri, politikalar ve toplum üzerindeki etkisini değerlendirmek."
+   ],
+   "prerequisite": "Yok",
+   "reading": [
+    "Lawry, T. (2020). AI in health: a leader’s guide to winning in the new age of intelligent health systems. HIMSS Publishing.",
+    "Panesar, A. (2019). Machine learning and AI for healthcare (pp. 1-73). Coventry, UK: Apress.",
+    "Suri, A. (2022). Practical AI for Healthcare Professionals.",
+    "Bohr, A., & Memarzadeh, K. (Eds.). (2020). Artificial intelligence in healthcare. Academic Press."
+   ],
+   "title": "Sağlıkta Yapay Zeka",
+   "updated": "11.06.2025",
+   "weeks": [
+    {
+     "topic": "Sağlıkta Yapay Zekâya Giriş",
+     "week": 1
+    },
+    {
+     "topic": "Makine Öğrenimine Başlangıç",
+     "week": 2
+    },
+    {
+     "topic": "Sağlıkta Öngörücü Analitik",
+     "week": 3
+    },
+    {
+     "topic": "Sağlıkta Doğal Dil İşleme",
+     "week": 4
+    },
+    {
+     "topic": "Sağlıkta Pekiştirmeli Öğrenme",
+     "week": 5
+    },
+    {
+     "topic": "1. Ara Sınav (ders sırasında)",
+     "week": 6
+    },
+    {
+     "topic": "Sağlıkta Üretken Yapay Zekâ",
+     "week": 7
+    },
+    {
+     "topic": "Sağlıkta Transfer Öğrenme",
+     "week": 8
+    },
+    {
+     "topic": "Sağlıkta Federatif Öğrenme",
+     "week": 9
+    },
+    {
+     "topic": "Sağlıkta Açıklanabilir Yapay Zekâ (XAI)",
+     "week": 10
+    },
+    {
+     "topic": "2. Ara Sınav (ders sırasında)",
+     "week": 11
+    },
+    {
+     "topic": "Yapay Zekânın Sağlıkta Zorlukları, Sınırlılıkları, Gelecek Trendleri ve Yeni Uygulamaları",
+     "week": 12
+    },
+    {
+     "topic": "Laboratuvar Çalışması",
+     "week": 13
+    },
+    {
+     "topic": "Laboratuvar Çalışması",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE422": {
+  "en": {
+   "content": "",
+   "ects": "7",
+   "grading": [
+    {
+     "count": 2,
+     "name": "Midterm",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 50
+    },
+    {
+     "count": 1,
+     "name": "Assignment -Presentation",
+     "percent": 20
+    }
+   ],
+   "objective": "Chief goals of the IR are indexing text and searching for useful documents in a collection. Provide a systematic overview of both traditional and advanced methods for text retrieval and web search.",
+   "outcomes": [
+    "Understand the basic concepts of information retrieval",
+    "Explain the limitations of different information retrieval techniques",
+    "Perform the evaluation and critical analysis of the performance of the retrieval system"
+   ],
+   "prerequisite": "None",
+   "reading": [
+    "W. Bruce Croft, Donald Metzler, and Trevor Strohman. Search Engines - Information Retrieval in Practice, Cambridge University Press, 2009.",
+    "R. Baeza-Yates, B. Ribeiro-Neto, Modern Information Retrieval, Addison-Wesley, 2011 (2nd Edition).",
+    "Christopher D. Manning, Prabhakar Raghavan, Hinrich Schütze. Introduction to Information Retrieval, Cambridge University Press, 2008."
+   ],
+   "title": "Information Retrieval",
+   "updated": "",
+   "weeks": [
+    {
+     "topic": "Introduction",
+     "week": 1
+    },
+    {
+     "topic": "Boolean Retrieval The term vocabulary and postings lists",
+     "week": 2
+    },
+    {
+     "topic": "Dictionaries and tolerant retrieval Index construction and compression",
+     "week": 3
+    },
+    {
+     "topic": "Parametric and zone indexes Term frequency and weighting",
+     "week": 4
+    },
+    {
+     "topic": "The vector space model for scoring Variant tf-idf functions",
+     "week": 5
+    },
+    {
+     "topic": "Efficient scoring and ranking",
+     "week": 6
+    },
+    {
+     "topic": "Midterm",
+     "week": 7
+    },
+    {
+     "topic": "Information retrieval system evaluation",
+     "week": 8
+    },
+    {
+     "topic": "Relevance feedback and query expansion",
+     "week": 9
+    },
+    {
+     "topic": "Global methods for query reformulation",
+     "week": 10
+    },
+    {
+     "topic": "Student presentations",
+     "week": 11
+    },
+    {
+     "topic": "Probabilistic information retrieval Review of basic probability theory",
+     "week": 12
+    },
+    {
+     "topic": "The Probability Ranking Principle The Binary Independence Model",
+     "week": 13
+    },
+    {
+     "topic": "Text classification and Naive Bayes Vector space classification, matrix decompositions, and latent semantic indexing",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "",
+   "ects": "7",
+   "grading": [
+    {
+     "count": 2,
+     "name": "Ara Sınav",
+     "percent": 30
+    },
+    {
+     "count": 1,
+     "name": "Yarıyıl Sonu Sınavı",
+     "percent": 50
+    },
+    {
+     "count": 1,
+     "name": "Ödev-Sunum",
+     "percent": 20
+    },
+    {
+     "count": 4,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Enformasyon Sistemlerinin temel amaçları, metinlerin dizinlenmesi ve bir koleksiyon içerisindeki faydalı belgelerin aranmasıdır. Hem geleneksel hem de ileri düzey metin erişim ve web arama yöntemlerine ilişkin sistematik bir genel bakış sunmak.",
+   "outcomes": [
+    "Bilgi erişiminin temel kavramlarını anlamak",
+    "Farklı bilgi erişim tekniklerinin sınırlamalarını açıklamak",
+    "Geri alma sisteminin performansının değerlendirilmesi ve eleştirel analizinin yapılması"
+   ],
+   "prerequisite": "Yok",
+   "reading": [
+    "W. Bruce Croft, Donald Metzler, and Trevor Strohman. Search Engines - Information Retrieval in Practice, Cambridge University Press, 2009.",
+    "R. Baeza-Yates, B. Ribeiro-Neto, Modern Information Retrieval, Addison-Wesley, 2011 (2nd Edition).",
+    "Christopher D. Manning, Prabhakar Raghavan, Hinrich Schütze. Introduction to Information Retrieval, Cambridge University Press, 2008."
+   ],
+   "title": "Enformasyon Sistemleri",
+   "updated": "",
+   "weeks": [
+    {
+     "topic": "Giriş",
+     "week": 1
+    },
+    {
+     "topic": "Boolean Erişim Terim sözlüğü ve gönderim listeleri",
+     "week": 2
+    },
+    {
+     "topic": "Sözlükler ve toleranslı erişim Dizin oluşturma ve sıkıştırma",
+     "week": 3
+    },
+    {
+     "topic": "Parametrik ve bölge dizinleri Terim frekansı ve ağırlıklandırma",
+     "week": 4
+    },
+    {
+     "topic": "Vektör uzayı modeliyle puanlama Değişken tf-idf fonksiyonları",
+     "week": 5
+    },
+    {
+     "topic": "Verimli puanlama ve sıralama",
+     "week": 6
+    },
+    {
+     "topic": "Ara Sınav",
+     "week": 7
+    },
+    {
+     "topic": "Enformasyon Sistemleri Değerlendirmesi",
+     "week": 8
+    },
+    {
+     "topic": "Alakalılık Geri Bildirimi ve Sorgu Genişletme",
+     "week": 9
+    },
+    {
+     "topic": "Sorgu Yeniden Biçimlendirme için Küresel Yöntemler",
+     "week": 10
+    },
+    {
+     "topic": "Öğrenci Sunumları",
+     "week": 11
+    },
+    {
+     "topic": "Olasılıksal Enformasyon Erişimi Temel olasılık teorisinin gözden geçirilmesi",
+     "week": 12
+    },
+    {
+     "topic": "Olasılık Sıralama İlkesi İkili Bağımsızlık Modeli",
+     "week": 13
+    },
+    {
+     "topic": "Metin Sınıflandırma ve Naive Bayes Vektör uzayı sınıflandırması, matris ayrıştırmaları ve örtük anlamsal indeksleme",
+     "week": 14
+    }
+   ]
+  }
+ },
+ "CSE433": {
+  "en": {
+   "content": "Machine learning algorithms",
+   "ects": "7",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Midterm",
+     "percent": 35
+    },
+    {
+     "count": 5,
+     "name": "Assignment",
+     "percent": 20
+    },
+    {
+     "count": 1,
+     "name": "Final Exam",
+     "percent": 45
+    }
+   ],
+   "objective": "This course is an introduction to machine learning algorithms including supervised and unsupervised learning. It has a practical perspective and showcases important machine learning software libraries in Python.",
+   "outcomes": [
+    "Understand fundamental machine learning algorithms and their parameters",
+    "Implement a machine learning pipeline",
+    "Select the right algorithm for the right job",
+    "Understand how to measure and improve a machine learning algorithm’s performance"
+   ],
+   "prerequisite": "CSE 331",
+   "reading": [
+    "Hand-on Machine Learning with Scikit-Learn , Keras and Tensorflow by Aurelien Geron, O’Reilly, 2nd Edition, 2019."
+   ],
+   "title": "Machine Learning",
+   "updated": "11.06.2025",
+   "weeks": [
+    {
+     "topic": "Introduction to Machine Learning",
+     "week": 1
+    },
+    {
+     "topic": "End-to-end machine learning flow: Working with data, performance measure, training/test set split, data visualization and exploration",
+     "week": 2
+    },
+    {
+     "topic": "End-to-end machine learning project: Data preparation, selecting/training a model, model evaluation, fine-tuning model, cross-validation",
+     "week": 3
+    },
+    {
+     "topic": "Classification: Performance measures, confusion matrix, precision/recall, F1-score, ROC curve, AUC, multiclass classification",
+     "week": 4
+    },
+    {
+     "topic": "Linear regression, Gradient Descent, SGD",
+     "week": 5
+    },
+    {
+     "topic": "Polynomial Regression, Overfitting vs Underfitting, Learning Curves, Regularization",
+     "week": 6
+    },
+    {
+     "topic": "Logistic Regression, Multinomial Logistic Regression",
+     "week": 7
+    },
+    {
+     "topic": "Support Vector Machines",
+     "week": 8
+    },
+    {
+     "topic": "KNN, Decision Trees",
+     "week": 9
+    },
+    {
+     "topic": "Midterm",
+     "week": 10
+    },
+    {
+     "topic": "Ensemble Learning and Random Forest",
+     "week": 11
+    },
+    {
+     "topic": "Clustering",
+     "week": 12
+    },
+    {
+     "topic": "Dimensionality Reduction, Text Representations",
+     "week": 13
+    },
+    {
+     "topic": "Introduction to Artificial Neural Networks/Deep Learning",
+     "week": 14
+    }
+   ]
+  },
+  "tr": {
+   "content": "Makine öğrenmesi algoritmaları",
+   "ects": "7",
+   "grading": [
+    {
+     "count": 1,
+     "name": "Ara Sınav",
+     "percent": 35
+    },
+    {
+     "count": 5,
+     "name": "Ödev",
+     "percent": 20
+    },
+    {
+     "count": 1,
+     "name": "Final Sınavı",
+     "percent": 45
+    },
+    {
+     "count": 7,
+     "name": "Toplam :",
+     "percent": 100
+    }
+   ],
+   "objective": "Bu ders, gözetimli ve gözetimsiz öğrenme dahil olmak üzere makine öğrenmesi algoritmalarına bir giriş niteliğindedir. Pratik bir bakış açısına sahiptir ve Python'daki önemli makine öğrenmesi yazılım kütüphaneleri gösterir.",
+   "outcomes": [
+    "Temel makine öğrenmesi algoritmalarını ve parametrelerini anlamak",
+    "Bir makine öğrenmesi akışını uygulamak",
+    "Doğru iş için doğru algoritmayı seçebilmek",
+    "Bir makine öğrenmesi algoritmasının performansını nasıl ölçebileceğini ve iyileştireceğinizi öğrenmek"
+   ],
+   "prerequisite": "CSE 331",
+   "reading": [
+    "Hand-on Machine Learning with Scikit-Learn , Keras and Tensorflow by Aurelien Geron, O’Reilly, 2nd Edition, 2019."
+   ],
+   "title": "Makine Öğrenimi",
+   "updated": "11.06.2025",
+   "weeks": [
+    {
+     "topic": "Makine öğrenmesine giriş",
+     "week": 1
+    },
+    {
+     "topic": "Uçtan uca makine öğrenmesi akışı: Verilerle çalışma, performans ölçümü, eğitim/test seti ayrımı, veri görselleştirme ve keşif",
+     "week": 2
+    },
+    {
+     "topic": "Uçtan uca makine öğrenimi projesi: Veri hazırlama, model seçme/eğitme, model değerlendirme, modelde ince ayar, çapraz doğrulama",
+     "week": 3
+    },
+    {
+     "topic": "Sınıflandırma: Performans ölçüleri, karışıklık matrisi, kesinlik/hatırlama, F1 puanı, ROC eğrisi, AUC, çok sınıflı sınıflandırma",
+     "week": 4
+    },
+    {
+     "topic": "Lineer regresyonon, Gradyan Azalma, SGD",
+     "week": 5
+    },
+    {
+     "topic": "Polinom Regresyon, Aşırı Uyum ve Eksik Uyum, Öğrenme Eğrileri, Düzenlileştirme",
+     "week": 6
+    },
+    {
+     "topic": "Lojistik Regresyon, Çok Terimli Lojistik Regresyon",
+     "week": 7
+    },
+    {
+     "topic": "Destekçi Vektör Makineleri",
+     "week": 8
+    },
+    {
+     "topic": "KNN, Karar Ağaçları",
+     "week": 9
+    },
+    {
+     "topic": "Ara sınav",
+     "week": 10
+    },
+    {
+     "topic": "Kolektif Öğrenme ve Rassal Orman",
+     "week": 11
+    },
+    {
+     "topic": "Kümeleme",
+     "week": 12
+    },
+    {
+     "topic": "Boyut Azaltma, Metin Temsilleri",
+     "week": 13
+    },
+    {
+     "topic": "Yapay Sinir Ağları/Derin Öğrenmeye Giriş",
+     "week": 14
+    }
+   ]
+  }
+ }
+}

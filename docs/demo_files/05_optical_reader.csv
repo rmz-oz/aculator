@@ -1,71 +1,71 @@
 Öğrenci No	Ad Soyad	Doğru	Yanlış	Not
-fake_student_0003	Student3 Demo	25	0	98,0
-fake_student_0006	Student6 Demo	22	3	87,3
-fake_student_0009	Student9 Demo	19	6	75,2
-fake_student_0012	Student12 Demo	15	10	60,5
-fake_student_0030	Student30 Demo	15	10	58,7
-fake_student_0035	Student35 Demo	17	8	66,4
-fake_student_0038	Student38 Demo	25	0	98,0
-fake_student_0047	Student47 Demo	15	10	60,7
-fake_student_0053	Student53 Demo	15	10	58,4
-fake_student_0055	Student55 Demo	21	4	85,7
-fake_student_0061	Student61 Demo	16	9	62,3
-fake_student_0062	Student62 Demo	14	11	56,5
-fake_student_0064	Student64 Demo	13	12	50,4
-fake_student_0070	Student70 Demo	18	7	73,9
-fake_student_0077	Student77 Demo	12	13	47,4
-fake_student_0078	Student78 Demo	18	7	71,6
-fake_student_0081	Student81 Demo	13	12	51,8
-fake_student_0082	Student82 Demo	18	7	73,4
-fake_student_0089	Student89 Demo	25	0	98,0
-fake_student_0091	Student91 Demo	18	7	71,1
-fake_student_0092	Student92 Demo	16	9	62,7
-fake_student_0100	Student100 Demo	22	3	87,3
-fake_student_0105	Student105 Demo	11	14	43,8
-fake_student_0107	Student107 Demo	13	12	51,9
-fake_student_0112	Student112 Demo	14	11	54,4
-fake_student_0113	Student113 Demo	21	4	83,0
-fake_student_0117	Student117 Demo	20	5	79,9
-fake_student_0119	Student119 Demo	13	12	50,8
-fake_student_0121	Student121 Demo	18	7	73,2
-fake_student_0128	Student128 Demo	19	6	76,2
-fake_student_0134	Student134 Demo	15	10	58,5
-fake_student_0137	Student137 Demo	14	11	57,0
-fake_student_0141	Student141 Demo	15	10	58,2
-fake_student_0142	Student142 Demo	10	15	40,2
-fake_student_0146	Student146 Demo	16	9	63,8
-fake_student_0158	Student158 Demo	23	2	92,2
-fake_student_0185	Student185 Demo	16	9	64,8
-fake_student_0190	Student190 Demo	15	10	60,1
-fake_student_0198	Student198 Demo	23	2	91,8
-fake_student_0203	Student203 Demo	14	11	55,3
-fake_student_0209	Student209 Demo	22	3	88,0
-fake_student_0211	Student211 Demo	18	7	72,8
-fake_student_0219	Student219 Demo	25	0	98,0
-fake_student_0224	Student224 Demo	17	8	67,0
-fake_student_0230	Student230 Demo	23	2	90,7
-fake_student_0233	Student233 Demo	15	10	59,2
-fake_student_0235	Student235 Demo	15	10	61,1
-fake_student_0242	Student242 Demo	14	11	57,9
-fake_student_0246	Student246 Demo	18	7	73,6
-fake_student_0249	Student249 Demo	20	5	78,8
-fake_student_0261	Student261 Demo	22	3	89,1
-fake_student_0267	Student267 Demo	18	7	70,3
-fake_student_0268	Student268 Demo	19	6	77,2
-fake_student_0269	Student269 Demo	17	8	67,2
-fake_student_0278	Student278 Demo	13	12	50,5
-fake_student_0291	Student291 Demo	14	11	57,9
-fake_student_0293	Student293 Demo	18	7	72,5
-fake_student_0294	Student294 Demo	15	10	58,2
-fake_student_0300	Student300 Demo	14	11	54,3
-fake_student_0302	Student302 Demo	19	6	74,7
-fake_student_0314	Student314 Demo	20	5	79,2
-fake_student_0320	Student320 Demo	16	9	62,9
-fake_student_0323	Student323 Demo	18	7	72,0
-fake_student_0328	Student328 Demo	18	7	71,2
-fake_student_0332	Student332 Demo	25	0	98,0
-fake_student_0334	Student334 Demo	14	11	56,0
-fake_student_0341	Student341 Demo	17	8	69,4
-fake_student_0355	Student355 Demo	16	9	62,7
-fake_student_0378	Student378 Demo	17	8	66,4
-fake_student_0398	Student398 Demo	20	5	81,1
+fake_student_0003	Student3	25	0	98,0
+fake_student_0006	Student6	22	3	87,3
+fake_student_0009	Student9	19	6	75,2
+fake_student_0012	Student12	15	10	60,5
+fake_student_0030	Student30	15	10	58,7
+fake_student_0035	Student35	17	8	66,4
+fake_student_0038	Student38	25	0	98,0
+fake_student_0047	Student47	15	10	60,7
+fake_student_0053	Student53	15	10	58,4
+fake_student_0055	Student55	21	4	85,7
+fake_student_0061	Student61	16	9	62,3
+fake_student_0062	Student62	14	11	56,5
+fake_student_0064	Student64	13	12	50,4
+fake_student_0070	Student70	18	7	73,9
+fake_student_0077	Student77	12	13	47,4
+fake_student_0078	Student78	18	7	71,6
+fake_student_0081	Student81	13	12	51,8
+fake_student_0082	Student82	18	7	73,4
+fake_student_0089	Student89	25	0	98,0
+fake_student_0091	Student91	18	7	71,1
+fake_student_0092	Student92	16	9	62,7
+fake_student_0100	Student100	22	3	87,3
+fake_student_0105	Student105	11	14	43,8
+fake_student_0107	Student107	13	12	51,9
+fake_student_0112	Student112	14	11	54,4
+fake_student_0113	Student113	21	4	83,0
+fake_student_0117	Student117	20	5	79,9
+fake_student_0119	Student119	13	12	50,8
+fake_student_0121	Student121	18	7	73,2
+fake_student_0128	Student128	19	6	76,2
+fake_student_0134	Student134	15	10	58,5
+fake_student_0137	Student137	14	11	57,0
+fake_student_0141	Student141	15	10	58,2
+fake_student_0142	Student142	10	15	40,2
+fake_student_0146	Student146	16	9	63,8
+fake_student_0158	Student158	23	2	92,2
+fake_student_0185	Student185	16	9	64,8
+fake_student_0190	Student190	15	10	60,1
+fake_student_0198	Student198	23	2	91,8
+fake_student_0203	Student203	14	11	55,3
+fake_student_0209	Student209	22	3	88,0
+fake_student_0211	Student211	18	7	72,8
+fake_student_0219	Student219	25	0	98,0
+fake_student_0224	Student224	17	8	67,0
+fake_student_0230	Student230	23	2	90,7
+fake_student_0233	Student233	15	10	59,2
+fake_student_0235	Student235	15	10	61,1
+fake_student_0242	Student242	14	11	57,9
+fake_student_0246	Student246	18	7	73,6
+fake_student_0249	Student249	20	5	78,8
+fake_student_0261	Student261	22	3	89,1
+fake_student_0267	Student267	18	7	70,3
+fake_student_0268	Student268	19	6	77,2
+fake_student_0269	Student269	17	8	67,2
+fake_student_0278	Student278	13	12	50,5
+fake_student_0291	Student291	14	11	57,9
+fake_student_0293	Student293	18	7	72,5
+fake_student_0294	Student294	15	10	58,2
+fake_student_0300	Student300	14	11	54,3
+fake_student_0302	Student302	19	6	74,7
+fake_student_0314	Student314	20	5	79,2
+fake_student_0320	Student320	16	9	62,9
+fake_student_0323	Student323	18	7	72,0
+fake_student_0328	Student328	18	7	71,2
+fake_student_0332	Student332	25	0	98,0
+fake_student_0334	Student334	14	11	56,0
+fake_student_0341	Student341	17	8	69,4
+fake_student_0355	Student355	16	9	62,7
+fake_student_0378	Student378	17	8	66,4
+fake_student_0398	Student398	20	5	81,1

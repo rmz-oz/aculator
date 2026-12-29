@@ -1,18 +1,20 @@
 {% load i18n %}<section aria-labelledby="paste-grades-title">
-  <h2 id="paste-grades-title">{% trans "Paste grades from Excel" %}</h2>
+  <h2 id="paste-grades-title">{% trans "Type or paste the marks" %}</h2>
+  {% if paste_rows %}
   <p id="paste-grades-help">
-    {% blocktrans %}For one column, check that Excel follows the student order shown here; the name and current grade help you check.
-    Click the first score cell and paste. For two columns, paste student
-    numbers and scores into the first student number cell. Leave a score
-    blank to keep that student's grade unchanged.{% endblocktrans %}
+    {% trans "Type each mark in its blue box and press Enter for the next student. You can also paste a whole column from Excel into the first box." %}
   </p>
-
   <form id="paste-grades" method="post">
     {% csrf_token %}
     <div id="grade-grid" tabindex="0" aria-describedby="paste-grades-help"></div>
     <p id="paste-grades-status" aria-live="polite"></p>
-    <button class="action" type="submit" disabled>{% trans "Save pasted grades" %}</button>
+    <button class="key-link" type="submit" disabled><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="check" %}</span>{% trans "Save the marks" %}</button>
   </form>
+  {% else %}
+  <p>{% blocktrans with code=assessment.offering.course.code %}{{ code }} has no class list yet, so there are no names to type a mark next to. These ways work without one:{% endblocktrans %}</p>
+  <p class="ways"><a class="key-link" href="{% url 'scan_start' assessment.pk %}"><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="phone" %}</span>{% trans "Read the papers with your phone" %}</a>
+  <a class="key-link" href="{% url 'mark_sheet' assessment.offering.pk %}?exam={{ assessment.pk }}"><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="edit" %}</span>{% trans "Type the marks in the mark sheet" %}</a></p>
+  {% endif %}
 
   {{ paste_rows|json_script:"grade-grid-data" }}
   {{ paste_students|json_script:"grade-grid-students" }}

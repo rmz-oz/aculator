@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Sign in" %}, aculator{% endblock %}
+{% block content %}
+{% if person %}
+<h1>{% blocktrans with name=person.first_name|default:person.username %}Hello {{ name }}{% endblocktrans %}</h1>
+<form method="post">{% csrf_token %}<div class="actions"><button class="action large" type="submit">{% trans "Sign in" %}</button></div></form>
+{% else %}
+<h1>{% trans "This link no longer works" %}</h1>
+<p class="says">{% trans "A link works once, for 15 minutes. Ask for a new one." %}</p>
+<div class="actions"><a class="action large" href="{% url 'email_link' %}">{% trans "Send me a new link" %}</a></div>
+{% endif %}
+{% endblock %}

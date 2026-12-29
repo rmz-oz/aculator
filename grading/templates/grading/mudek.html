@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load i18n l10n static %}
+{% block title %}MÜDEK, aculator{% endblock %}
+{% block content %}
+{# The head's page for the accreditation visit. Without JavaScript the four parts stand under each other. #}
+<h1 class="sr-only">MÜDEK</h1>
+{% if desk %}{% include "grading/_desk.html" %}{% endif %}
+<div class="visit" data-visit>
+<nav class="visit-parts switch" aria-label="{% trans "Parts of this page" %}">
+  <a href="#readiness" aria-current="true">{% trans "Are we ready?" %}</a>
+  <a href="#questions">{% trans "The evaluator's questions" %}</a>
+  <a href="#parts">{% trans "Parts" %}</a>
+  <a href="#class">{% trans "Graduating class" %}</a>
+  <a href="#without">{% trans "If a course goes" %}</a>
+  <a href="#news">{% trans "New at MÜDEK" %}</a>
+</nav>
+
+<section id="readiness" aria-labelledby="readiness-title">
+  <h2 id="readiness-title">{% blocktrans with n=ready all=checks|length %}{{ n }} of {{ all }} things are ready{% endblocktrans %}</h2>
+  <ul class="visit-list">
+    {% for check in checks %}
+    <li>{% if check.ready %}<div class="visit-line"><span class="is-ready">{% trans "Ready" %}</span><span><strong>{{ check.title }}</strong><span class="said">{{ check.said }}</span></span></div>
+      {% else %}<details><summary class="visit-line"><span class="is-missing">{% trans "Missing" %}</span><span><strong>{{ check.title }}</strong><span class="said">{{ check.said }}</span></span></summary>
+        <ul class="visit-gaps">{% for gap in check.gaps %}<li><span>{{ gap.text }}</span><span>{% if gap.who %}{{ gap.who|join:", " }}{% elif gap.offering and check.key != "teachers" %}{% trans "No instructor is recorded" %}{% endif %}</span><span>{% if gap.url %}<a class="action" href="{{ gap.url }}">{{ gap.do }}</a>{% endif %}</span></li>{% endfor %}</ul>
+      </details>{% endif %}</li>
+    {% endfor %}
+  </ul>
+
+  <h2 id="loop">{% trans "Did our actions work?" %}</h2>
+  {% for item in loop %}
+  <div class="visit-loop">
+    <p class="scores">{% if item.then is not None %}<span><b>{{ item.then }}</b> {{ item.action.updated_at|date:"j F Y" }}</span>{% endif %}<span><b class="{% if item.row.below %}low{% endif %}">{% if item.now is not None %}{{ item.now }}{% else %}{% trans "none" %}{% endif %}</b> {% trans "today" %}</span></p>
+    <div><p><strong>{{ item.row.po.code }} {{ item.row.name }}</strong></p><p>{{ item.action.text }}</p><p>{{ item.said }}{% if item.moved %} {% trans "Other courses and exams can move it too, so say what else changed." %}{% endif %}</p>
+      {% if item.by_term %}<p>{% trans "Term by term:" %} {% for term, value, low in item.by_term %}{{ term }} <b class="{% if low %}low{% else %}po{% endif %}">{{ value }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}</div>
+  </div>
+  {% empty %}<p>{% trans "No action has been written yet." %}</p>{% endfor %}
+
+  {% if letters %}
+  <h2 id="letters">{% trans "Ask the instructors for what is missing" %}</h2>
+  <p>{% trans "Everyone gets one message with their own gaps. Read it, change it, then send it. It waits on their first page until they say it is done." %}</p>
+  {% for letter in letters %}
+  <details class="visit-letter" id="letter-{{ letter.to.pk|unlocalize }}"{% if sent == letter.to.pk|stringformat:"d" %} open{% endif %}>
+    <summary><strong>{{ letter.name }}</strong> <span>{% if letter.sent %}{% blocktrans with day=letter.sent.sent_at|date:"j F" %}sent on {{ day }}, not done yet{% endblocktrans %}{% else %}{% blocktrans count n=letter.n %}{{ n }} thing missing{% plural %}{{ n }} things missing{% endblocktrans %}{% endif %}</span></summary>
+    <form method="post" action="{% url 'requests_send' %}">
+      {% csrf_token %}<input type="hidden" name="to" value="{{ letter.to.pk|unlocalize }}">
+      <label class="sr-only" for="text-{{ letter.to.pk|unlocalize }}">{% blocktrans with name=letter.name %}Message to {{ name }}{% endblocktrans %}</label>
+      <textarea id="text-{{ letter.to.pk|unlocalize }}" name="text" rows="6" maxlength="2000">{% if letter.sent %}{{ letter.sent.text }}{% else %}{{ letter.text }}{% endif %}</textarea>
+      {% if sent == letter.to.pk|stringformat:"d" %}<p class="is-ready" role="status">{% trans "Sent." %}</p>{% endif %}
+      <button class="action" type="submit">{% if letter.sent %}{% trans "Send again" %}{% else %}{% blocktrans with name=letter.name %}Send to {{ name }}{% endblocktrans %}{% endif %}</button>
+    </form>
+  </details>
+  {% endfor %}
+  {% endif %}
+</section>
+
+<section id="questions" aria-labelledby="questions-title">
+  <h2 id="questions-title">{% trans "Where is the evidence?" %}</h2>
+  {% for row in trails %}
+  <details class="visit-ask" id="ask-{{ row.po.code }}">
+    <summary><strong>{% blocktrans with code=row.po.code name=row.name %}How did you measure {{ code }}, {{ name }}?{% endblocktrans %}</strong>
+      <span class="said">{% if row.courses %}{% blocktrans count n=row.courses|length with mean=row.mean|default_if_none:"" %}In {{ n }} course. The department's mean is {{ mean }}.{% plural %}In {{ n }} courses. The department's mean is {{ mean }}.{% endblocktrans %}{% if row.below %} <span class="is-missing">{% blocktrans %}Below {{ target }}.{% endblocktrans %}</span>{% endif %}{% else %}<span class="is-missing">{% trans "We cannot answer this: no course measures it." %}</span>{% endif %}</span></summary>
+    {% if row.official %}<p>{% blocktrans with n=row.official %}This is outcome {{ n }} on MÜDEK's own list.{% endblocktrans %}</p>{% endif %}
+    {% if row.below %}<p>{% if row.action %}<strong>{% trans "What we do about it:" %}</strong> {{ row.action.text }}{% else %}<strong>{% trans "The next question will be what you do about it." %}</strong> <a class="action" href="{% url 'home' %}?view=skills#action-{{ row.po.code }}">{% trans "Write what will be done" %}</a>{% endif %}</p>{% endif %}
+    {% for course in row.courses %}
+    <details class="visit-course"><summary><strong>{{ course.offering.course.code }}</strong> <span>{{ course.offering.course.name }}, {{ course.offering.term }}</span> <b class="{% if course.low %}low{% endif %}">{{ course.mean }}</b></summary>
+      <ul>{% for lo in course.los %}<li><strong>{{ lo.code }}</strong> {{ lo.text }}
+        <span class="works">{% for work in lo.works %}{{ work.name }}{% if work.questions %} ({% trans "questions" %} {{ work.questions|join:", " }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span></li>{% endfor %}</ul>
+      <p>{% blocktrans count n=course.students %}{{ n }} student{% plural %}{{ n }} students{% endblocktrans %}. <a class="action" href="{% url 'course_report' course.offering.pk %}">{% trans "Open the class report" %}</a></p>
+    </details>
+    {% endfor %}
+  </details>
+  {% endfor %}
+</section>
+
+<section id="parts" aria-labelledby="parts-title">
+  <h2 id="parts-title">{% blocktrans with n=split_n all=all_n %}{{ n }} of {{ all }} outcomes are scored part by part{% endblocktrans %}</h2>
+  <p>{% trans "MÜDEK asks for a result for every part of an outcome. Open one and tick the part each learning outcome shows. One without a tick counts for every part." %}</p>
+  {% for o in split %}
+  <details class="visit-ask" id="part-{{ o.po.code }}"{% if saved_part == o.po.code %} open{% endif %}>
+    <summary><strong>{{ o.po.code }} {{ o.name }}</strong>
+      <span class="said">{% if o.split %}{% for p in o.parts %}<span class="piece">{{ p.text }} <b class="{% if p.low or p.mean is None %}low{% else %}po{% endif %}">{% if p.mean is None %}{% trans "no result" %}{% else %}{{ p.mean }}{% endif %}</b></span>{% endfor %}{% else %}{% blocktrans count n=o.names|length %}Scored as a whole. MÜDEK lists {{ n }} part.{% plural %}Scored as a whole. MÜDEK lists {{ n }} parts.{% endblocktrans %}{% endif %}</span></summary>
+    <form method="post" action="{% url 'parts_save' %}">
+      {% csrf_token %}<input type="hidden" name="po" value="{{ o.po.code }}">
+      {% if o.los %}
+      <div class="table-wrap" tabindex="0" role="region" aria-label="{{ o.po.code }}"><table class="tick">
+        <thead><tr><th scope="col">{% trans "Learning outcome" %}</th>{% for code, text in o.names %}<th scope="col">{{ text }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for lo in o.los %}<tr><th scope="row"><b>{{ lo.course }} {{ lo.code }}</b> {{ lo.text }}<input type="hidden" name="lo-{{ lo.id|unlocalize }}" value=""></th>{% for code, text, on in lo.marks %}<td><input type="checkbox" name="lo-{{ lo.id|unlocalize }}" value="{{ code }}" aria-label="{{ lo.course }} {{ lo.code }}, {{ text }}"{% if on %} checked{% endif %}></td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p>{% trans "No course measures this outcome, so its parts stay empty until one does." %}</p>{% endif %}
+      <p class="visit-keys"><button class="action" type="submit">{% if o.split %}{% trans "Save" %}{% else %}{% trans "Score these parts separately" %}{% endif %}</button>{% if o.split %}<button class="action quiet" type="submit" name="join" value="1">{% trans "Score it as a whole again" %}</button>{% endif %}{% if saved_part == o.po.code %}<span class="is-ready" role="status">{% trans "Saved." %}</span>{% endif %}</p>
+    </form>
+  </details>
+  {% endfor %}
+</section>
+
+<section id="class" aria-labelledby="class-title">
+  <h2 id="class-title">{% if class_of.saved %}{% blocktrans count n=class_of.students|length with year=class_of.year|unlocalize %}Class of {{ year }}: {{ n }} student{% plural %}Class of {{ year }}: {{ n }} students{% endblocktrans %}{% else %}{% blocktrans count n=class_of.students|length with year=class_of.year|unlocalize %}{{ n }} student may graduate in {{ year }}{% plural %}{{ n }} students may graduate in {{ year }}{% endblocktrans %}{% endif %}</h2>
+  {% if not class_of.saved %}<p>{% trans "This is our guess: they take a course now, and started four years ago or take a fourth year course. Correct the list, then save it." %}</p>{% endif %}
+  {% if unknown %}<p class="is-missing" role="status">{% blocktrans %}No student here has the number {{ unknown }}.{% endblocktrans %}</p>{% endif %}
+  {% if class_of.students %}
+  <h3>{% blocktrans %}Who reached {{ target }}{% endblocktrans %}</h3>
+  <ul class="reach">{% for o in class_of.outcomes %}
+    <li><strong>{{ o.po.code }} <span>{{ o.name }}</span></strong><progress max="{{ class_of.students|length }}" value="{{ o.reached }}" aria-hidden="true"></progress><span>{% if o.scored %}{% blocktrans with n=o.reached all=class_of.students|length %}{{ n }} of {{ all }}{% endblocktrans %}{% else %}<span class="is-missing">{% trans "no result" %}</span>{% endif %}</span></li>
+    {% if o.parts|length > 1 %}{% for p in o.parts %}<li class="piece"><strong>{{ p.text }}</strong><progress max="{{ class_of.students|length }}" value="{{ p.reached }}" aria-hidden="true"></progress><span>{% blocktrans with n=p.reached all=class_of.students|length %}{{ n }} of {{ all }}{% endblocktrans %}</span></li>{% endfor %}{% endif %}
+  {% endfor %}</ul>
+  <p><a class="action" href="{% url 'graduates_excel' %}">{% trans "Download for Excel, with every part" %}</a></p>
+  {% endif %}
+  <form method="post" action="{% url 'graduates_save' %}">
+    {% csrf_token %}
+    {% if class_of.students %}
+    <h3 id="everyone">{% trans "Every student" %}</h3>
+    <p>{% blocktrans %}Blue: {{ target }} or more in every part. Red: a part is below. Black: a part has no result yet. Empty: no result at all.{% endblocktrans %}</p>
+    <div class="table-wrap class-table" tabindex="0" role="region" aria-labelledby="everyone"><table>
+      <thead><tr><th scope="col">{% trans "Student" %}</th>{% for o in class_of.outcomes %}<th scope="col" title="{{ o.name }}">{{ o.po.code }}</th>{% endfor %}<th scope="col">{% trans "Reached" %}</th></tr></thead>
+      <tbody>{% for s in class_of.students %}<tr><th scope="row"><input type="checkbox" name="student" value="{{ s.student.pk|unlocalize }}" checked aria-label="{% blocktrans with who=s.name|default:s.student.username %}{{ who }} is graduating{% endblocktrans %}"><a href="{% url 'student_profile' s.student.pk %}">{{ s.name|default:s.student.username }}</a></th>{% for c in s.cells %}<td class="{% if c.low %}below{% elif c.reached %}po{% endif %}">{{ c.score|default_if_none:"" }}</td>{% endfor %}<td>{{ s.reached }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    <label for="add-numbers">{% trans "Add students by their numbers" %}</label>
+    <textarea id="add-numbers" name="add" rows="2"></textarea>
+    <p class="visit-keys"><button class="action" type="submit">{% trans "Save the list" %}</button></p>
+  </form>
+</section>
+
+<section id="without" aria-labelledby="without-title">
+  <h2 id="without-title">{% trans "What if a course is no longer taught?" %}</h2>
+  <p>{% trans "Press a course to take it away. Press it again to bring it back." %}</p>
+  <div class="without" data-without data-target="{{ target }}" data-label="{% trans "Courses" %}" data-all="{% trans "All courses are here. The number is how many courses measure the outcome." %}" data-none="{% trans "no longer measured" %}" data-never="{% trans "not measured now" %}" data-one="{% trans "only {course} left" %}" data-left="{% trans "{n} of {all} left" %}" data-now="{% trans "{n} courses" %}" data-lost="{% trans "Nobody would measure {codes}." %}" data-thin="{% trans "One course would be left for {codes}." %}" data-fine="{% trans "Every measured outcome would still have at least two courses." %}" data-mean="{% trans "mean {a}, then {b}" %}"></div>
+  {{ supports|json_script:"supports-data" }}
+</section>
+
+<section id="news" aria-labelledby="news-title">
+  <h2 id="news-title">{% blocktrans count n=to_fix %}{{ n }} rule needs your attention{% plural %}{{ n }} rules need your attention{% endblocktrans %}</h2>
+  <ul class="visit-news">{% for item in news %}<li><time datetime="{{ item.day|date:"Y-m-d" }}">{{ item.day|date:"j F Y" }}</time><span><a class="action" href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a><span class="said">{{ item.text }}</span></span></li>{% endfor %}</ul>
+  <ul class="visit-list">
+    {% for rule in rules %}
+    <li><details{% if not rule.ready and forloop.first %} open{% endif %}><summary class="visit-line"><span class="{% if rule.ready %}is-ready{% elif rule.by_hand %}by-hand{% else %}is-missing{% endif %}">{% if rule.ready %}{% trans "In order" %}{% elif rule.by_hand %}{% trans "By hand" %}{% else %}{% trans "Look at it" %}{% endif %}</span><span><strong>{{ rule.title }}</strong><span class="said">{{ rule.here }}</span></span></summary>
+      <p class="rule">{{ rule.rule }} (MÜDEK, {{ rule.where }} {{ rule.clause }}){% if rule.url %} <a class="action" href="{{ rule.url }}">{{ rule.do }}</a>{% endif %}</p></details></li>
+    {% endfor %}
+  </ul>
+  {% if years %}
+  <h2 id="years">{% trans "First years and last years" %}</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="years"><table>
+    <thead><tr><th scope="col">{% trans "Outcome" %}</th><th scope="col">{% trans "Years 1 and 2" %}</th><th scope="col">{% trans "Years 3 and 4" %}</th></tr></thead>
+    <tbody>{% for y in years %}<tr><th scope="row">{{ y.code }} <span class="po-name">{{ y.name }}</span></th><td class="{% if y.early_low %}below{% else %}po{% endif %}">{{ y.early|default_if_none:"" }}</td><td class="{% if y.late_low %}below{% else %}po{% endif %}">{{ y.late|default_if_none:"" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p>{% trans "Each number is the mean of the courses' latest classes, so it can differ a little from the department's mean." %}</p>
+  {% endif %}
+  <p>{% blocktrans with day=checked|date:"j F Y" %}Read from MÜDEK's own documents on {{ day }}. MÜDEK gives no passing number: {{ target }} is the department's own target.{% endblocktrans %} <a class="action" href="{% url 'home' %}?view=skills#target">{% trans "Change the target" %}</a> <a class="action" href="{{ documents }}" target="_blank" rel="noopener">{% trans "MÜDEK's documents" %}</a></p>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if desk %}<script src="{% static 'grading/cover_send.js' %}"></script>
+<script src="{% static 'grading/drop.js' %}"></script>
+<script src="{% static 'grading/desk.js' %}"></script>
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>{% endif %}
+<script src="{% static 'grading/parts.js' %}"></script>
+<script src="{% static 'grading/mudek.js' %}"></script>
+{% endblock %}

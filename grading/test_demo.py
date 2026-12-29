@@ -7,8 +7,9 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from . import access
-from .demo import DEMO_HEAD, DEMO_INSTRUCTOR, DEMO_STUDENT, ensure_demo_accounts
-from .models import CourseOffering, Enrollment, Grade
+from .demo import DEMO_HEAD, DEMO_INSTRUCTOR, DEMO_STUDENT, FORMER_INSTRUCTOR, ensure_demo_accounts
+from .models import Assessment, CourseOffering, Enrollment, Grade, ScanSession
+from .services import student_po_scores
 
 
 def quiet(*args, **kwargs):
@@ -38,10 +39,11 @@ class DemoAccountsTests(TestCase):
     def test_instructor_teaches_offerings_with_students(self):
         instructor = get_user_model().objects.get(username=DEMO_INSTRUCTOR)
         offerings = CourseOffering.objects.filter(instructors=instructor)
-        self.assertEqual(set(offerings.values_list("course__code", flat=True)), {"CSE203", "CSE301"})
+        self.assertEqual(set(offerings.values_list("course__code", flat=True)), {"CSE302", "CSE303", "CSE304"})
         self.assertTrue(access.visible_enrollments(instructor).exists())
 
     def test_running_again_adds_nothing(self):
+        quiet("demo_data", "--if-empty")
         grades = Grade.objects.count()
         users = get_user_model().objects.count()
         quiet("demo_data", "--if-empty")
@@ -63,11 +65,26 @@ class DemoSwitchTests(TestCase):
         self.assertNotContains(self.client.get(reverse("login")), "Demo, sign in as")
 
     @override_settings(DEMO=True)
-    def test_login_page_offers_the_three_roles(self):
-        page = self.client.get(reverse("login"))
-        self.assertContains(page, "Demo, sign in as")
-        for role in ("student", "instructor", "head"):
-            self.assertContains(page, reverse("demo_switch", args=[role]))
+    def test_the_demo_people_sign_in_with_their_names(self):
+        self.assertNotContains(self.client.get(reverse("login")), "Demo, sign in as")
+        for typed, password, first in (("esin", "esin", "Esin"), ("Doruk@acibadem.edu.tr", "DORUK", "Doruk"), ("ahmet ", "ahmet", "Ahmet")):
+            self.assertRedirects(self.client.post(reverse("login"), {"username": typed, "password": password}), reverse("home"), fetch_redirect_response=False)
+            self.assertEqual(self.client.get(reverse("home"), follow=True).context["user"].first_name, first)
+            self.client.logout()
+        for typed, password in (("esin", "doruk"), ("ramiz", "ramiz"), ("esin@example.com", "esin"), ("nobody", "nobody"), ("fake_student_0001", "fake_student_0001"), ("", "")):
+            self.assertEqual(self.client.post(reverse("login"), {"username": typed, "password": password}).status_code, 200, typed)
+        with self.settings(DEMO=False):
+            self.assertEqual(self.client.post(reverse("login"), {"username": "esin", "password": "esin"}).status_code, 200)
+        get_user_model().objects.create_user("real", password="x").groups.add(Group.objects.get(name=access.STUDENT))
+        self.assertEqual(self.client.post(reverse("login"), {"username": "ahmet", "password": "ahmet"}).status_code, 200)  # not next to real students
+
+    def test_an_email_address_is_as_good_as_the_username(self):
+        user = get_user_model().objects.create_user("ayse", email="ayse@acibadem.edu.tr", password="right")
+        self.assertEqual(self.client.post(reverse("login"), {"username": "Ayse@acibadem.edu.tr", "password": "wrong"}).status_code, 200)
+        self.assertEqual(self.client.post(reverse("login"), {"username": "Ayse@acibadem.edu.tr", "password": "right"}).status_code, 302)
+        self.client.logout()
+        get_user_model().objects.create_user("other", email=user.email, password="right")
+        self.assertEqual(self.client.post(reverse("login"), {"username": user.email, "password": "right"}).status_code, 200)
 
     @override_settings(DEMO=True)
     def test_student_lands_on_their_profile(self):
@@ -82,16 +99,23 @@ class DemoSwitchTests(TestCase):
     def test_switching_changes_the_role(self):
         self.switch("instructor")
         page = self.client.get(reverse("home"))
-        self.assertContains(page, "Deniz Demo, instructor")
-        self.assertContains(page, "CSE301")
+        self.assertContains(page, "Doruk, instructor")
+        self.assertContains(page, "CSE304")
         self.assertNotContains(page, "CSE101")
 
         self.switch("head")
         page = self.client.get(reverse("home"))
-        self.assertContains(page, "Selin Demo, head of department")
+        self.assertContains(page, "Ahmet, head of department")
         self.assertContains(page, "CSE101")
 
     @override_settings(DEMO=True)
+    def test_the_instructor_button_goes_on_to_the_page_that_was_asked_for(self):
+        asked = "/assessments/1/scan/"
+        self.assertContains(self.client.get(reverse("login"), {"next": asked}), f'name="next" value="{asked}"', count=1)
+        for target, end in ((asked, asked), ("https://example.com/", reverse("home"))):
+            response = self.client.post(reverse("demo_switch", args=["instructor"]), {"next": target})
+            self.assertRedirects(response, end, fetch_redirect_response=False)
+
     def test_get_and_unknown_roles_do_nothing(self):
         self.assertEqual(self.client.get(reverse("demo_switch", args=["head"])).status_code, 405)
         self.assertEqual(self.switch("admin").status_code, 404)
@@ -148,12 +172,14 @@ class DemoScenarioTests(TestCase):
         quiet("demo_data", students=60)
 
     def test_scenarios_are_in(self):
+        from . import demo_term
         from .demo_scenarios import UNMEASURED_PO
         from .models import LearningOutcome, LOPOWeight, Term
 
         self.assertFalse(LOPOWeight.objects.filter(component__program_outcome__code=UNMEASURED_PO).exists())
         current = CourseOffering.objects.filter(term__year=2026, term__season="fall")
-        self.assertFalse(Grade.objects.filter(assessment__offering__in=current).exclude(assessment__name="Midterm").exists())
+        self.assertFalse(Grade.objects.filter(assessment__offering__in=current).exclude(
+            assessment__offering__course__code__in=demo_term.CLASSES).exclude(assessment__name="Midterm").exists())
         self.assertTrue(Grade.objects.filter(status=Grade.Status.ABSENT).exists())
         self.assertTrue(Term.objects.filter(season="summer").exists())
         self.assertEqual(CourseOffering.objects.get(course__code="CSE491").enrollments.count(), 3)
@@ -161,6 +187,27 @@ class DemoScenarioTests(TestCase):
                          .enrollments.count(), 200)
         self.assertFalse(LearningOutcome.objects.filter(
             offering__course__code="CSE303", offering__term__year=2026, offering__term__season="spring").exists())
+
+    def test_a_former_instructor_hands_everything_over(self):
+        old = get_user_model().objects.create(username=FORMER_INSTRUCTOR, first_name="Former")
+        course = CourseOffering.objects.get(course__code="CSE491")
+        course.instructors.set([old])
+        table = ScanSession.objects.create(assessment=Assessment.objects.create(offering=course, name="Paper"), created_by=old, question_max=[10])
+        ensure_demo_accounts()
+        old.refresh_from_db()
+        table.refresh_from_db()
+        self.assertEqual((old.is_active, table.created_by.username, [u.username for u in course.instructors.all()]), (False, DEMO_INSTRUCTOR, [DEMO_INSTRUCTOR]))
+
+    def test_the_term_of_the_demo(self):
+        """Doruk teaches 311, 321, 331 and 433; Esin takes six courses and four more finals, is good, and is in Doruk's class."""
+        users = get_user_model().objects
+        doruk, esin = (users.get(username=name) for name in (DEMO_INSTRUCTOR, DEMO_STUDENT))
+        now = CourseOffering.objects.filter(term__year=2026, term__season="fall")
+        self.assertEqual(set(now.filter(instructors=doruk).values_list("course__code", flat=True)), {"CSE311", "CSE321", "CSE331", "CSE433"})
+        self.assertEqual(now.filter(enrollments__student=esin).count(), 10)
+        self.assertFalse(now.get(course__code="CSE433").enrollments.exists())  # its papers are read with the phone
+        self.assertTrue(access.visible_enrollments(doruk).filter(student=esin).exists())
+        self.assertTrue(all(score >= 70 for score in student_po_scores(esin).values() if score is not None))
 
     def test_no_grade_above_its_maximum(self):
         from django.db.models import F

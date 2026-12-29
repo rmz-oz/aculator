@@ -1,0 +1,24 @@
+{% load i18n %}
+{# The ring of skills with the little calculator in the middle and Ada, the big one, talking beside it (ring.js). The scores are also in the lists below it. #}
+<section class="skills" data-who="{{ ring.who }}" aria-label="{% trans "Skills" %}">
+  <div class="skills-talk">
+    <canvas class="calculator" aria-hidden="true" data-solo="big" data-dress="none"></canvas>
+    <div class="bubble" aria-live="polite"></div>
+    <div class="skills-move" hidden></div>
+    <div class="skills-next"></div>
+    <form class="skills-ask" method="post" action="{% url 'ask' %}"{% if claude %} data-claude{% endif %}>
+      {% csrf_token %}
+      <label class="sr-only" for="skills-question">{% trans "Ask us" %}</label>
+      <input type="text" id="skills-question" name="question" autocomplete="off" maxlength="200" placeholder="{% trans "Ask Ada in your own words" %}">
+      <button class="send" type="submit"><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="next" %}</span><span class="sr-only">{% trans "Ask" %}</span></button>
+    </form>
+    <div class="skills-hints"></div>
+  </div>
+  <div class="skills-stage">
+    <div class="skills-ring"></div>
+    <canvas class="calculator inside" aria-hidden="true" data-solo="little" data-dress="none"></canvas>
+  </div>
+  <div class="skills-pad"></div>
+  <template class="skills-arrow"><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="next" %}</span></template>
+</section>
+{{ ring|json_script:"skills-data" }}{{ ring_words|json_script:"skills-words" }}

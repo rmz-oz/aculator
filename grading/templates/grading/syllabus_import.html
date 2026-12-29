@@ -2,9 +2,8 @@
 {% load i18n %}
 {% block title %}{% blocktrans with code=offering.course.code %}{{ code }} learning outcomes{% endblocktrans %}, aculator{% endblock %}
 {% block content %}
-<p class="eyebrow"><a href="{% url 'course_report' offering.pk %}">{{ offering.course.code }} {{ offering.course.name }}</a>, {{ offering.term }}</p>
-<h1>{% trans "Learning outcomes from the course catalogue" %}</h1>
-<p class="lede">{% blocktrans %}The learning outcomes and their contribution to each program outcome are read from the university's Bologna catalogue. Nothing is saved until you check them and select Save.{% endblocktrans %}</p>
+{% url "course_report" offering.pk as back %}{% blocktrans with code=offering.course.code asvar back_label %}Back to {{ code }}{% endblocktrans %}
+<div class="titled">{% include "grading/_back.html" with url=back label=back_label %}<h1>{% blocktrans with code=offering.course.code %}{{ code }} learning outcomes from the catalogue{% endblocktrans %}</h1></div>
 
 {% if errors %}
 <section class="problems" role="alert" aria-labelledby="problems-title">
@@ -54,13 +53,14 @@
   </table>
   </div>
   {% if kept %}<p class="muted">{% blocktrans with codes=kept|join:", " %}{{ codes }} stay as they are.{% endblocktrans %}</p>{% endif %}
-  <div class="actions"><button class="action large" type="submit">{% trans "Save learning outcomes and levels" %}</button></div>
+  <div class="actions"><button class="action large" type="submit" data-busy="{% trans "Saving" %}">{% trans "Save learning outcomes and levels" %}</button></div>
 </form>
 {% else %}
 <form method="post">
   {% csrf_token %}
   <div class="actions">
-    <button class="action large" type="submit" name="action" value="fetch">{% blocktrans with code=offering.course.code %}Read {{ code }} from the catalogue{% endblocktrans %}</button>
+    <button class="action large" type="submit" name="action" value="fetch" data-busy="{% trans "Reading" %}" data-act="read">{% blocktrans with code=offering.course.code %}Read {{ code }} from the catalogue{% endblocktrans %}</button>
+    <span class="muted">{% trans "You check it before anything is saved." %}</span>
   </div>
 </form>
 <form method="post" enctype="multipart/form-data">

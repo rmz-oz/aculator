@@ -16,7 +16,7 @@ jobs:
       - name: The app answers and has the demo data
         run: |
           curl -fsS http://localhost:8000/healthz/
-          curl -fsS http://localhost:8000/accounts/login/ | grep -q "Demo, sign in as"
+          curl -fsS http://localhost:8000/accounts/login/ | grep -q "aculator"
           docker compose exec -T web python manage.py shell -v 0 -c "
           from grading.models import Grade
           from django.contrib.auth import get_user_model

@@ -2,11 +2,12 @@
 {% load i18n static %}
 {% block title %}{{ po_code }}, {{ student.get_full_name|default:student.username }}{% endblock %}
 {% block content %}
-<p class="eyebrow"><a href="{% url 'student_profile' student.pk %}{% if from_report %}?from={{ from_report.pk }}{% endif %}">{{ student.get_full_name|default:student.username }}</a>, {% trans "how the score was computed" %}</p>
-<h1>{{ po_code }} <span class="po">{{ score }}</span></h1>
-<p class="lede sum">{{ score }} = {% for g in grades %}{{ g.name }} <strong class="po">{{ g.contribution }}</strong>{% if not forloop.last %} + {% endif %}{% endfor %}</p>
+{% if student.pk == user.pk %}{% trans "Back to your outcomes" as back_label %}{% else %}{% blocktrans with code=student.get_full_name|default:student.username asvar back_label %}Back to {{ code }}{% endblocktrans %}{% endif %}
+<div class="titled"><a class="key back" href="{% url 'student_profile' student.pk %}{% if from_report %}?from={{ from_report.pk }}{% endif %}" aria-label="{{ back_label }}" title="{{ back_label }}">{% include "grading/icon.html" with name="next" %}</a><h1>{{ po_code }} <span class="po">{{ score }}</span></h1></div>
+<p class="po-title">{{ po_name }}{% if student.pk != user.pk %}{% if po_name %}, {% endif %}{{ student.get_full_name|default:student.username }}{% endif %}</p>
+<p class="sum">{{ score }} = {% for g in grades %}{{ g.name }} <strong class="po">{{ g.contribution }}</strong>{% if not forloop.last %} + {% endif %}{% endfor %}</p>
 {% if thin %}<p class="notice">{% trans "Only one assessment so far. The profile shows this as thin evidence, not as a score, until a second one is graded." %}</p>{% endif %}
-<p class="muted">{% trans "Each grade, as a percentage of its maximum, counts with the weight it reaches the PO with: through the learning outcomes it feeds, the PO components, and the ECTS of its course. Rounded here for reading; the sum is exact before rounding." %}</p>
+<details class="why"><summary>{% trans "How each grade counts" %}</summary><p>{% trans "Each grade, as a percentage of its maximum, counts with the weight it reaches the PO with: through the learning outcomes it feeds, the PO components, and the ECTS of its course. Rounded here for reading; the sum is exact before rounding." %}</p></details>
 
 <h2>{% blocktrans with po=po_code %}From grades to {{ po }}{% endblocktrans %}</h2>
 <p class="slope-narrow muted">{% trans "The chart needs a wider screen. The tables below show the same numbers." %}</p>

@@ -1,8 +1,14 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% trans "Not found" %}, aculator{% endblock %}
 {% block content %}
+<canvas class="calculator" aria-hidden="true" data-show='{"text": "404", "act": "lost"}'></canvas>
 <h1>{% trans "Page not found" %}</h1>
-<p class="lede">{% trans "This page does not exist, or your account cannot open it." %}</p>
+<p class="says">{% trans "This page does not exist, or your account cannot open it." %}</p>
 {% if user.is_authenticated %}<div class="actions"><a class="action large" href="{% url 'home' %}">{% trans "Back to your start page" %}</a></div>{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>
 {% endblock %}

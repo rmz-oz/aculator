@@ -1,0 +1,26 @@
+{% load i18n static %}
+{# Ada on every page (ada.js): in the corner, or under her own bubble where she already stands. Pages with a field of their own keep theirs. #}
+<aside class="ada" aria-label="Ada" hidden data-user="{{ user.pk }}" data-ask="{% url 'calendar_ask' %}" data-change="{% url 'calendar_change' %}" data-home="{% url 'home' %}" data-mail="{% if ada.mail %}{% url 'message' %}{% endif %}"{% if ada.claude %} data-claude{% endif %} data-three="{% static 'vendor/three-0.188.0.subset.min.js' %}" data-calculator="{% static 'grading/calculator.js' %}">
+  <div class="ada-panel" id="ada-panel" hidden>
+    <button type="button" class="ada-close" aria-label="{% trans "Close" %}">×</button>
+    <div class="bubble" aria-live="polite"></div>
+    <div class="talk-next"></div>
+    <form class="skills-ask"{% if not ada.claude %} hidden{% endif %}>
+      {% csrf_token %}
+      <label class="sr-only" for="ada-question">{% trans "Ask us" %}</label>
+      <input type="text" id="ada-question" name="question" autocomplete="off" maxlength="500" placeholder="{% trans "Ask Ada in your own words" %}">
+      <button class="send" type="submit"><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="next" %}</span><span class="sr-only">{% trans "Ask" %}</span></button>
+    </form>
+  </div>
+  <button type="button" class="ada-open" aria-expanded="false" aria-controls="ada-panel" aria-label="{% trans "Ask Ada" %}"></button>
+</aside>
+<script type="application/json" id="ada-words">{
+  "hello": "{% blocktrans with name=user.first_name|default:user.username|escapejs %}How can I help, {{ name }}?{% endblocktrans %}", "display": "{% trans "Ask Ada" %}",
+  "hints": [{% if session.covers and board %}"{% trans "Which marks should I look at, and why?" %}",{% endif %} "{% trans "What can I do on this page?" %}", "{% trans "What should I do this week?" %}"],
+  "hint_icons": [{% if session.covers and board %}"eye", {% endif %}"ask", "clock"],
+  "thinking": "{% trans "We are thinking" %}", "hmm": "{% trans "Let me think" %}", "here": "{% trans "Here it is" %}", "back": "{% trans "Back" %}", "done": "{% trans "Done." %}", "you": "{% trans "You asked" %}",
+  "failed": "{% trans "I cannot answer that right now." %}", "only_mail": "{% trans "You can write to the people who make aculator." %}",
+  "write": "{% trans "Report a problem" %}", "title": "{% trans "Your message to the aculator team" %}", "subject": "{% trans "Subject" %}", "body": "{% trans "Message" %}", "adds": "{% trans "Your name and this page go with it." %}",
+  "send": "{% trans "Send" %}", "no": "{% trans "No need" %}", "sending": "{% trans "Sending" %}", "sent": "{% trans "It is on its way. Thank you." %}", "not_sent": "{% trans "It could not be sent. Your text is still here, try again in a moment." %}"
+}</script>
+<script src="{% static 'grading/ada.js' %}"></script>

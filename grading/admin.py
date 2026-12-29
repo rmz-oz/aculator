@@ -175,3 +175,25 @@ class LOPOWeightAdmin(admin.ModelAdmin):
 class POActionAdmin(admin.ModelAdmin):
     list_display = ("program_outcome", "text", "score_then", "updated_by", "updated_at")
     readonly_fields = ("updated_at",)
+
+
+@admin.register(m.PlanItem)
+class PlanItemAdmin(admin.ModelAdmin):
+    list_display = ("date", "offering", "kind", "week", "title")
+    list_filter = ("kind", "offering__course")
+    search_fields = ("title", "title_tr", "offering__course__code")
+    list_select_related = ("offering__course", "offering__term")
+
+
+@admin.register(m.CourseFile)
+class CourseFileAdmin(admin.ModelAdmin):
+    list_display = ("name", "offering", "kind", "size", "created_at")
+    list_filter = ("kind", "offering__course")
+    list_select_related = ("offering__course", "offering__term")
+    fields = ("offering", "kind", "name")
+
+    def has_add_permission(self, request):
+        return False  # files come from the calendar page, which checks them
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).defer("data")

@@ -1,199 +1,190 @@
-
-#import "template.typ": report, fig
+#import "template.typ": *
 #import "coverage.typ": coverage
+#import "charts.typ": flow, points, velocity, member, frequency, branches, pipeline
+#import "use_cases.typ": use-cases
 
 #show: report.with(
-  course: "CSE 311 Software Engineering, final report",
-  title: "aculator",
+  course: "CSE 311 Software Engineering",
   team: "Django Unchained",
-  members: ("Yaren Sargın", "Esin Sarıaltın", "Rana İlgi Yılmaz", "Ramiz Özdemir"),
-  repo: "https://github.com/rmz-oz/aculator",
+  members: ("Ramiz Özdemir", "Esin Sarıaltın", "Yaren Sargın", "Rana İlgi Yılmaz"),
+  repo: "github.com/rmz-oz/aculator",
 )
 
-#show raw: set par(leading: 0.3em)
+= Punchline, key ingredient and backlog
+*Punchline.* aculator turns the grades a department already has into program outcome scores for every student, and every score can be followed back to the grades behind it.
 
-#let workflow(path) = read(path).split("\n").filter(line => line.trim() != "" and not line.trim().starts-with("#"))
-#let ci = workflow("../.github/workflows/ci.yml")
-#let deploy = workflow("../.github/workflows/deploy.yml")
+*Key ingredient.* Two layers of weighted averages: grades make the learning outcomes (LO) of a course, and learning outcomes make the eleven program outcomes (PO) of the department. Across courses, scores are weighted by ECTS credits. Nothing is rounded in between.
+// decisions 0003 and 0004
 
-= Punchline and backlog
+#figure(flow(), kind: image, caption: [The worked example of the project guidelines. Numbers on the lines are weights. Program outcome 1 is (86.0 × 1.0 + 82.86 × 0.5) / 1.5 = 84.95, shown as 85.0.])
 
-Aculator transforms course grades into Learning Outcome (LO) and Program Outcome (PO) scores, helping departments evaluate student achievement and identify areas for improvement.
+*Backlog.* The first backlog came out of a planning meeting on 29 October. We ran it on GitHub: one issue per task, one milestone per sprint, and a GitHub Projects board kept by Rana as product owner. All 70 issues are closed; the last ones, among them the demo rehearsal (\#39) and the user test (\#55), on 29 December. The decisions we keep are 16 short notes in `docs/decisions/`.
+// 21 issues on 29 October; 66 closed on 28 December; #37 and #40 on 29 December
 
-The key ingredient is the weighted calculation of outcome scores using assessment grades, LO-PO mappings and ECTS weights.
+#figure(use-cases(), kind: image, caption: [What each role does. Blue lines go to a service outside aculator or to another person's page. Every role also has the calendar, the syllabuses and Ada, the assistant.])
 
-The backlog was managed using GitHub Projects, set up by Ramiz and managed by Rana as the product owner. Tasks were assigned through GitHub Issues, estimated using planning poker and story points, and organized into weekly sprints.
+= Division of work, difficulty and velocity
+We split the work by role in the first planning meeting. Every issue in a sprint has one owner.
 
-= Who did what, estimates and velocity
-
-- *Yaren Sargın:* Database design, ER diagram, fake data generation, materialized views, database partitioning, performance measurements, load testing, elective suggestions and weak PO alerts.
-
-- *Esin Sarıaltın:* Core models, LO and PO calculation, grade import, grade history, API development, Moodle integration and calculation engine.
-
-- *Rana İlgi Yılmaz:* Product ownership, backlog management, frontend development, student profile, course reports, accessibility and bilingual interface.
-
-- *Ramiz Özdemir:* Team leadership, software architecture, CI/CD, deployment, permissions, database backups and report templates.
-
-Difficulty was estimated through planning poker and recorded using story points.
-
-The project consisted of eight one-week sprints.
-
-#table(
-  columns: (auto, auto, auto),
-  inset: 5pt,
-  [*Sprint*], [*Planned*], [*Completed*],
-  [1], [22], [20],
-  [2], [34], [34],
-  [3], [29], [29],
-  [4], [28], [30],
-  [5], [33], [26],
-  [6], [36], [21],
-  [7], [30], [17],
-  [8], [25], [25],
+#tbl(
+  columns: (96pt, 1fr), align: (left, left), header: ([Member], [Carried out]),
+  [*Ramiz Özdemir*], [Project setup, CI and deployment (\#23, \#30), roles (\#68), page frame, browser tests (\#90), score explanations (\#97), backups (\#99), grade partitions (\#113), score tables (\#115), makeup exams (\#120), Bologna catalogue (\#121), score emails (\#128), search (\#129), department page (\#131), reading papers with a phone (\#143 to \#145), calendar, mark sheet, accreditation file, MÜDEK page and Ada],
+  [*Esin Sarıaltın*], [Core models (\#26), LO and PO calculation (\#71, \#78), property tests (\#91), grade import from CSV and Excel (\#92, \#110), evidence levels (\#95), grade history (\#109), read only API (\#119), calculation engine as a package (\#124), ALMS grades (\#125), optical reader lists (\#136)],
+  [*Yaren Sargın*], [ER diagram (\#64), generated data (\#66), materialized views (\#74, \#114), size and index measurements (\#94), term on every grade (\#112), load tests (\#127), elective suggestions (\#137), alerts for weak outcomes (\#138), CSE 311 report draft (\#150)],
+  [*Rana İlgi Yılmaz*], [Project board, sprint notes and sketches (\#63, \#76), course report page (\#75), sign in and student profile (\#93), accessibility checks (\#111), Turkish and English interface (\#118), class threshold and department export (\#147), CSE 321 report draft (\#149)],
 )
 
-The average velocity across all eight sprints was 25.25 story points per sprint.
+*Difficulty.* We estimated with planning poker: story points 1, 2, 3, 5 and 8, written on the issue as a label. An 8 usually meant splitting the issue.
 
-#pagebreak(weak: true)
-#set page(margin: (x: 2.9cm, y: 1cm))
+*Sprints.* One week each, Thursday to Thursday, from 29 October to 24 December. We completed eight.
 
-= Contributions
+*Velocity.* The eight sprints finished 197 points, *24.6 points per sprint* on average.
+// scripts/sprint_stats.py: 20, 34, 29, 30, 26, 21, 17; Sprint 8: #20, #36, #38, #96 = 15, and #37 = 5 with the report
+// planned: docs/sprints.md; points by label: gh api issues
 
-GitHub Insights was used to examine individual contributions and repository code frequency.
-
-#table(
-  columns: (auto, auto, auto, auto),
-  inset: 5pt,
-  [*Contributor*], [*Commits*], [*Additions*], [*Deletions*],
-  [Ramiz], [73], [43716], [3328],
-  [Esin], [17], [6667], [372],
-  [Yaren], [12], [4424], [143],
-  [Rana], [7], [4110], [564],
+#grid(
+  columns: (170pt, 1fr), column-gutter: 30pt,
+  figure(points((("1 pt", 9), ("2 pt", 16), ("3 pt", 22), ("5 pt", 18), ("8 pt", 2))), caption: [Issues per story point value.]),
+  figure(velocity(((22, 20), (34, 34), (29, 29), (28, 30), (33, 26), (36, 21), (30, 17), (25, 20))), caption: [Points planned (grey) and done (blue) in each sprint.]),
 )
 
-Yaren Sargın contributed using two GitHub accounts (sarginyaren and YarenSargin). Their contributions are combined in the table but displayed separately in the figures.
+We also did work that had no points, such as the department page. It is not in the velocity, and it is one reason why Sprint 6 looks slow. In Sprint 7 three issues were not started. Sprint 8 counts 12 points that we closed after 24 December, and leaves out the 5 points of the user test and the demo rehearsal.
+// docs/sprints.md, reviews of Sprint 5 to 7
 
-Commit counts reflect repository activity rather than individual productivity or task difficulty.
-
-#fig("data/cse311-charts/ramiz.png", [Ramiz Özdemir’s contributions.], width: 125%)
-
-#fig("data/cse311-charts/esin.png", [Esin Sarıaltın’s contributions.], width: 125%)
-
-#fig("data/cse311-charts/yaren.png", [Yaren Sargın’s contributions (sarginyaren).], width: 125%)
-
-#fig("data/cse311-charts/yaren2.png", [Yaren Sargın’s second account contributions (YarenSargin).], width: 125%)
-
-#pagebreak(weak: true)
-
-#fig("data/cse311-charts/rana.png", [Rana İlgi Yılmaz’s contributions.], width: 125%)
-
-#fig("data/cse311-charts/code-frequency.png", [Weekly code additions and deletions.], width: 125%)
+= GitHub activity
+#figure(
+  grid(
+    columns: (1fr, 1fr), column-gutter: 26pt, row-gutter: 12pt, align: left,
+    member("Ramiz Özdemir", "rmz-oz"), member("Esin Sarıaltın", "esinsarialtin"),
+    member("Yaren Sargın", "sarginyaren"), member("Rana İlgi Yılmaz", "ranayilmazz"),
+  ),
+  caption: [Contributors: commits to `main` per week until 29 December, one scale for all four. Same data as the Contributors tab. GitHub counts a squashed commit once for its author and once for every co-author.],
+)
+#figure(frequency(), kind: image, caption: [Code frequency: lines added (blue) and removed (grey) per week. The week of 13 December has 10,102 lines of a QR library that we keep in the repository.])
 
 = Branching model
+We used *GitHub Flow*: a short branch from `main` for each issue, one pull request, a squash merge, and the branch is deleted.
 
-The team followed GitHub Flow.
+#figure(branches(), kind: image, caption: [Life of a branch. The name says the type and the issue.])
 
-Short-lived feature and fix branches were created from main. Changes were submitted through pull requests, reviewed by teammates and squash-merged after successful CI checks.
+- *Development branch:* none. For four people and one week sprints, a second long lived branch would only add merges.
+- *Release branch:* none. The end of a sprint is a tag on `main`, such as `sprint-7`.
+- *Deployment branch:* `main` itself. What is on `main` is what runs. Going back means deploying the image of an older commit.
 
-There were no separate long-lived development or release branches. The main branch was also the deployment branch.
-
-The main ruleset restricted branch deletion and force pushes, required pull requests with at least one approval and conversation resolution, and required the test status check to pass.
-
-#pagebreak(weak: true)
-#set page(margin: (x: 2.2cm, y: 2.2cm))
+A ruleset protects `main`: no direct or forced push, one approval, every review thread resolved and the `test` job green. The repository admin can merge without the approval; 35 of the 75 pull requests merged by 28 December have one. Half of the 75 were merged within two hours.
+// gh api rulesets/24973065; reviews with state APPROVED; median 1.9 hours
 
 = CI and CD
+#figure(pipeline(), kind: image, caption: [From a push to the running site. Every arrow runs by itself, except the review.])
 
-Continuous Integration was implemented using GitHub Actions. The CI workflow runs on pull requests and pushes to main.
+Four workflows are in `.github/workflows/`. The excerpts below keep the main steps.
 
-It uses Python 3.12 and PostgreSQL 16, performs linting, migration checks, automated tests, coverage analysis and Playwright browser tests.
+#code([*CI*, `ci.yml`, the `test` job])[```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    services:
+      postgres:
+        image: postgres:16       # ports and health check left out
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install -r requirements-dev.txt
+      - run: python manage.py compilemessages
+      - run: ruff check .
+      - run: python manage.py makemigrations --check --dry-run
+      - name: Run tests (fail if none ran)
+        run: |
+          set -o pipefail
+          coverage run manage.py test 2>&1 | tee test.log
+          grep -qE "^Ran [1-9][0-9]* test" test.log
+```]
 
-Continuous Deployment runs after successful CI on main. A Docker image is built, pushed to GitHub Container Registry and deployed to Render.
+#code([*CD*, `deploy.yml`, starts when CI has passed on `main`])[```yaml
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && ...
+    steps:
+      - uses: docker/build-push-action@v7
+        with:
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:sha-${{ env.SHA }}
+      - name: Trigger Render deploy
+        run: curl -fsS -X POST "$HOOK&imgURL=..."
+      - name: Wait for the new version
+        run: |
+          for i in $(seq 1 30); do
+            live=$(curl -fsS "$APP_URL/healthz/" |
+              jq -r .version || true)
+            [ "$live" = "$SHA" ] && echo "live: $live" && exit 0
+            sleep 10
+          done
+          echo "$SHA not live after 5 minutes"; exit 1
+```]
 
-The latest verified CI run (233) succeeded in 3 minutes and 30 seconds.
+#code([*Backup*, `backup.yml`, every night])[```yaml
+on:
+  schedule:
+    - cron: "0 0 * * *"          # 03:00 Istanbul
+jobs:
+  backup:
+    steps:
+      - run: sh scripts/backup.sh "$DATABASE_URL" backup
+      - uses: actions/upload-artifact@v7     # encrypted, 30 days
+  restore-test:
+    needs: backup
+    steps:
+      - run: sh scripts/restore.sh backup/*.dump.gpg "$DATABASE_URL"
+      - run: python manage.py migrate --check
+```]
 
-The latest verified deployment run (73) succeeded in 2 minutes and 49 seconds.
+== What the runs show
+#tbl(
+  columns: (auto, 1fr, auto, auto, auto, auto),
+  align: (left, left, right, right, right, right),
+  header: ([Workflow], [Runs on], [Runs], [Passed], [Failed], [Median]),
+  [CI], [every pull request and `main`], [242], [222], [20], [106 s],
+  [Deploy], [green CI on `main`], [73], [69], [4], [81 s],
+  [Image], [pull requests that change the Docker image], [64], [62], [2], [55 s],
+  [Backup], [every night], [43], [42], [1], [87 s],
+)
+// gh run list, 2026-12-29 02:12, last attempt of each run; median of updatedAt - startedAt over successful runs
 
-#raw(ci.slice(0, 44).join("\n"), lang: "yaml", block: true)
-
-#pagebreak(weak: true)
-
-#raw(ci.slice(44, 98).join("\n"), lang: "yaml", block: true)
-
-#pagebreak(weak: true)
-
-#raw(ci.slice(98).join("\n"), lang: "yaml", block: true)
-
-#raw(deploy.slice(0, 40).join("\n"), lang: "yaml", block: true)
-
-#pagebreak(weak: true)
-
-#raw(deploy.slice(40).join("\n"), lang: "yaml", block: true)
+- *All 20 failed CI runs were on pull requests,* none on `main`. The last three were build errors in the drafts of these reports, found by the `report` job.
+- *One change, end to end.* Pull request \#147 reached `main` on 25 December. CI ran 432 unit and 40 browser tests in 3.5 minutes, and the new commit was live 2 minutes 45 seconds later.
+- *The 4 failed deploys and the failed backup* were on 3 and 4 December, when the free database had expired. The wait step gave up after five minutes and turned the run red. We recreated the database from the backup of 2 December.
+- *The backup of 28 December* was restored into an empty PostgreSQL 16: 42 tables and views, identical to the source.
+// CI 51677958486 22:24:59 to 22:28:29; Deploy 51678427431, live 22:31:15; Backup run of 2026-12-28; docs/sprints.md Sprint 6
 
 #coverage("data/coverage.json")
 
-#pagebreak(weak: true)
-
+#block(breakable: false)[
 = Getting Real
+Principles we used from _Getting Real_ by 37signals, with the chapter each one comes from.
+// docs/getting-real.md; chapter 48: #42, #95
 
-The following principles from #link("https://basecamp.com/gettingreal")[Getting Real] (37signals) were applied in aculator, as recorded in the project's Getting Real log. Planned principles are excluded.
-
-#block[
-  #set text(size: 10pt)
-  #set par(leading: 0.48em)
-  #table(
-    columns: (31%, 47%, 22%),
-    align: left + top,
-    stroke: (x: none, y: 0.35pt + rgb("#BEC5CC")),
-    inset: (x: 4pt, y: 5pt),
-    fill: (x, y) => if y == 0 { rgb("#F3F4F6") },
-
-    table.header(
-      [*Chapter*],
-      [*What we did*],
-      [*Where*],
-    ),
-
-    [*7. Fix Time and Budget, Flex Scope*],
-    [Fixed the 12 Nov mid-semester and 29 Dec demo dates and one-week sprints. Scope was adjusted; the animated character remained optional.],
-    [milestones, \#40],
-
-    [*8. Have an Enemy*],
-    [Compared an existing Django CO-PO tool (IJERT 2025) and avoided its intermediate rounding and course-bound LOs.],
-    [decisions 0002, 0003],
-
-    [*20. Make Opinionated Software*],
-    [Chose one weighting approach: 1-to-5 LO-PO levels and ECTS across courses, rather than a settings page with every option.],
-    [decision 0004],
-
-    [*29. Race to Running Software*],
-    [The first PR delivered a running Django app on PostgreSQL with CI; deployment came in the first sprint, before any feature.],
-    [\#23, \#30],
-
-    [*10. Less Mass*],
-    [Used server-rendered Django templates instead of a separate React app: one language, one repository and one deployment.],
-    [grading/templates],
-
-    [*13. Embrace Constraints*],
-    [With four people and eight weeks, divided features into basic, recommended and ambitious sets and selected the recommended scope.],
-    [\#41 to \#57],
-
-    [*60. Don't Do Dead Documents*],
-    [Used short decision notes rather than a functional specification; kept the architecture diagram in D2 so it could be regenerated.],
-    [docs/decisions, docs/architecture.d2],
-
-    [*38. Meetings Are Toxic*],
-    [Resolved design questions through GitHub Discussions; limited meetings to 30 minutes for planning.],
-    [Discussion \#21],
-
-    [*39. Seek and Celebrate Small Victories*],
-    [Merged small, issue-linked pull requests regularly so progress was delivered in manageable increments.],
-    [closed PRs],
-
-    [*62. Use Real Words*],
-    [Used the real Elif example numbers from the guidelines in mock-ups rather than placeholder text.],
-    [\#41],
-  )
+#tbl(
+  columns: (150pt, 1fr), inset: (x: 6pt, y: 4pt),
+  header: ([Chapter], [What we did]),
+  [*7. Fix Time and Budget, Flex Scope*], [The two demo dates and one week sprints were fixed, so scope moved. The animated character waited until the end and became Ada.],
+  [*8. Have an Enemy*], [The closest existing tool (a Django CO-PO tool, IJERT 2025) rounds between steps and ties outcomes to a course. We do neither.],
+  [*10. Less Mass*], [Django templates instead of a separate front end: one language, one repository, one deploy.],
+  [*13. Embrace Constraints*], [Four people and eight weeks. Of a plain, a recommended and an ambitious version of each feature, we took the middle one.],
+  [*20. Make Opinionated Software*], [One way to weight outcomes, instead of a page of settings.],
+  [*29. Race to Running Software*], [The first code we merged was a running app with CI. It was online in the first sprint.],
+  [*38. Meetings Are Toxic*], [How to weight courses was settled in writing (Discussion \#21). Meetings were 30 minutes, for planning.],
+  [*39. Seek and Celebrate Small Victories*], [Small pull requests that close one issue, so something was merged almost every day.],
+  [*48. Three State Solution*], ["Not enough evidence" is a state of its own, apart from a score or no data.],
+  [*60. Don't Do Dead Documents*], [No functional specification. Short decision notes, and class and table diagrams generated from the code.],
+  [*62. Use Real Words*], [Sketches used the worked example of the guidelines.],
+)
 ]
-
-#text(size: 9pt)[Source: #link("https://github.com/rmz-oz/aculator/blob/main/docs/getting-real.md")[docs/getting-real.md]. Chapter titles and references follow the project log.]

@@ -1,27 +1,27 @@
 {
-  "date": "2026-12-05",
-  "tests": 405,
-  "total": 91.3,
+  "date": "2026-12-29",
+  "tests": 592,
+  "total": 90.6,
   "areas": [
     {
       "name": "Scoring engine",
       "percent": 100.0,
-      "size": 110
+      "size": 112
     },
     {
       "name": "Management commands",
-      "percent": 80.8,
-      "size": 694
+      "percent": 77.0,
+      "size": 773
     },
     {
       "name": "Web app",
-      "percent": 93.4,
-      "size": 3585
+      "percent": 91.6,
+      "size": 11059
     },
     {
       "name": "Settings and URLs",
-      "percent": 77.8,
-      "size": 90
+      "percent": 80.2,
+      "size": 121
     }
   ]
 }

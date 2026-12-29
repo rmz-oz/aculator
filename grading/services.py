@@ -15,6 +15,7 @@ from .models import (
     Grade,
     LOPOWeight,
     ProgramOutcome,
+    QuestionScore,
 )
 
 display = aculator_engine.display
@@ -80,8 +81,12 @@ def replaced_grades(grades):
     return left_out
 
 
-def _component_results(enrollments):
-    """Return LO scores, component scores, and LO and PO evidence counts by enrollment."""
+def _component_results(enrollments, unsaved=None):
+    """Return LO scores, component scores, and LO and PO evidence counts by enrollment.
+
+    `unsaved` maps (enrollment id, assessment id) to (score, max_score): grades
+    counted as if they were saved, for showing what an import would do.
+    """
     offering_of = {e.pk: e.offering_id for e in enrollments}
     offerings = set(offering_of.values())
 
@@ -105,8 +110,20 @@ def _component_results(enrollments):
             grade.score,
             grade.assessment.max_score,
         )
-    for enrollment_id, assessment_id in replaced_grades(grades):
+    left_out = replaced_grades(grades)
+    for (enrollment_id, assessment_id), result in (unsaved or {}).items():
+        if (enrollment_id, assessment_id) not in left_out:
+            grades_by_enrollment[enrollment_id][assessment_id] = result
+    for enrollment_id, assessment_id in left_out:
         grades_by_enrollment[enrollment_id].pop(assessment_id, None)
+
+    # The questions' own word on each LO, while it belongs to the grade that counts.
+    question_scores = defaultdict(dict)
+    for enrollment_id, assessment_id, lo_id, score, grade_score in QuestionScore.objects.filter(
+        enrollment_id__in=offering_of,
+    ).values_list("enrollment_id", "assessment_id", "learning_outcome_id", "score", "grade_score"):
+        if grades_by_enrollment[enrollment_id].get(assessment_id, (None,))[0] == grade_score:
+            question_scores[enrollment_id][assessment_id, lo_id] = score
 
     lo_weights = defaultdict(list)
     rows = AssessmentLOWeight.objects.filter(
@@ -141,17 +158,18 @@ def _component_results(enrollments):
             grades_by_enrollment.get(enrollment_id, {}),
             lo_weights[offering_id],
             component_weights[offering_id],
+            question_scores.get(enrollment_id),
         )
         for enrollment_id, offering_id in offering_of.items()
     }
 
 
-def scores_with_evidence_by_enrollment(enrollments):
+def scores_with_evidence_by_enrollment(enrollments, unsaved=None):
     """Return LO and PO scores and their evidence counts by enrollment."""
     return {
         enrollment_id: (los, _po_display_scores(components), lo_counts, po_counts)
         for enrollment_id, (los, components, lo_counts, po_counts)
-        in _component_results(enrollments).items()
+        in _component_results(enrollments, unsaved).items()
     }
 
 

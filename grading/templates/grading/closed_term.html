@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% blocktrans with term=offering.term %}{{ term }} is closed{% endblocktrans %}, aculator{% endblock %}
 {% block content %}
-<p class="eyebrow"><a href="{% url 'course_report' offering.pk %}">{{ offering.course.code }} {{ offering.course.name }}</a>, {{ offering.term }}</p>
-<h1>{% blocktrans with term=offering.term %}{{ term }} is closed{% endblocktrans %}</h1>
-<p class="lede">{% trans "Its grades are final and the students have seen them. A change here moves their program outcome scores and, if score emails are on, tells them so." %}</p>
+{% url "course_report" offering.pk as back %}{% blocktrans with code=offering.course.code asvar back_label %}Back to {{ code }}{% endblocktrans %}
+<div class="titled">{% include "grading/_back.html" with url=back label=back_label %}<h1>{% blocktrans with code=offering.course.code term=offering.term %}{{ code }}, {{ term }} is closed{% endblocktrans %}</h1></div>
+<canvas class="calculator" aria-hidden="true" data-show='{"text": "{{ offering.term.year }}", "act": "lock"}'></canvas>
+<p class="says">{% trans "Its grades are final and the students have seen them. A change here moves their program outcome scores and, if score emails are on, tells them so." %}</p>
 <p class="problems" role="alert">{% trans "Nothing was saved." %}</p>
 <form method="post" action="{% url 'open_closed_term' offering.pk %}">
   {% csrf_token %}
@@ -12,4 +13,9 @@
   <button class="action large" type="submit">{% blocktrans with term=offering.term %}Edit {{ term }} anyway{% endblocktrans %}</button>
 </form>
 <p class="muted">{% trans "Then go back and save again." %}</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>
 {% endblock %}

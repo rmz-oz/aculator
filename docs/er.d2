@@ -53,6 +53,9 @@ grading_assessment: {
   max_score: numeric
   offering_id: bigint {constraint: [foreign_key]}
   replaces_id: bigint {constraint: [foreign_key]}
+  held_on: date
+  percent: numeric
+  questions: jsonb
   style: {
     fill: "#0D1117"
     stroke: "#FFFFFF"
@@ -91,12 +94,34 @@ grading_course: {
   }
 }
 
+grading_coursefile: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  kind: varchar
+  name: varchar
+  content_type: varchar
+  size: integer
+  data: bytea
+  found: jsonb
+  created_at: timestamptz
+  offering_id: bigint {constraint: [foreign_key]}
+  uploaded_by_id: integer {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
 grading_courseoffering: {
   shape: sql_table
   id: bigint {constraint: [primary_key]}
   course_id: bigint {constraint: [foreign_key]}
   term_id: bigint {constraint: [foreign_key]}
   ects: smallint
+  syllabus_text: jsonb
+  beside: jsonb
   style: {
     fill: "#0D1117"
     stroke: "#FFFFFF"
@@ -110,6 +135,35 @@ grading_courseoffering_instructors: {
   id: bigint {constraint: [primary_key]}
   courseoffering_id: bigint {constraint: [foreign_key]}
   user_id: integer {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+grading_coursesyllabus: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  data: jsonb
+  read_at: timestamptz
+  course_id: bigint {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+grading_departmenttarget: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  value: smallint
+  reason: text
+  changed_at: timestamptz
+  changed_by_id: integer {constraint: [foreign_key]}
   style: {
     fill: "#0D1117"
     stroke: "#FFFFFF"
@@ -164,6 +218,35 @@ grading_gradechange: {
   }
 }
 
+grading_graduatingstudent: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  year: smallint
+  student_id: integer {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+grading_headrequest: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  text: text
+  sent_at: timestamptz
+  done_at: timestamptz
+  sent_by_id: integer {constraint: [foreign_key]}
+  to_id: integer {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
 grading_learningoutcome: {
   shape: sql_table
   id: bigint {constraint: [primary_key]}
@@ -184,6 +267,39 @@ grading_lopoweight: {
   weight: smallint
   learning_outcome_id: bigint {constraint: [foreign_key]}
   component_id: bigint {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+grading_markreminder: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  sent_at: timestamptz
+  assessment_id: bigint {constraint: [foreign_key]}
+  sent_by_id: integer {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+grading_planitem: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  kind: varchar
+  week: smallint
+  date: date
+  given_on: date
+  title: varchar
+  title_tr: varchar
+  offering_id: bigint {constraint: [foreign_key]}
+  source_id: bigint {constraint: [foreign_key]}
   style: {
     fill: "#0D1117"
     stroke: "#FFFFFF"
@@ -235,6 +351,22 @@ grading_programoutcome: {
   }
 }
 
+grading_questionscore: {
+  shape: sql_table
+  id: bigint {constraint: [primary_key]}
+  score: numeric
+  grade_score: numeric
+  assessment_id: bigint {constraint: [foreign_key]}
+  enrollment_id: bigint {constraint: [foreign_key]}
+  learning_outcome_id: bigint {constraint: [foreign_key]}
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
 grading_scansession: {
   shape: sql_table
   id: bigint {constraint: [primary_key]}
@@ -243,6 +375,8 @@ grading_scansession: {
   created_at: timestamptz
   assessment_id: bigint {constraint: [foreign_key]}
   created_by_id: integer {constraint: [foreign_key]}
+  covers: boolean
+  parts: jsonb
   style: {
     fill: "#0D1117"
     stroke: "#FFFFFF"
@@ -256,12 +390,14 @@ grading_scansheet: {
   id: bigint {constraint: [primary_key]}
   student_number: varchar
   scores: jsonb
-  written_total: integer
+  written_total: double
   confidence: jsonb
   crops: jsonb
   edited: jsonb
   updated_at: timestamptz
   session_id: bigint {constraint: [foreign_key]}
+  name: varchar
+  absent: boolean
   style: {
     fill: "#0D1117"
     stroke: "#FFFFFF"
@@ -330,21 +466,35 @@ grading_assessment.offering_id -> grading_courseoffering.id
 grading_assessment.replaces_id -> grading_assessment.id
 grading_assessmentloweight.assessment_id -> grading_assessment.id
 grading_assessmentloweight.learning_outcome_id -> grading_learningoutcome.id
+grading_coursefile.offering_id -> grading_courseoffering.id
+grading_coursefile.uploaded_by_id -> auth_user.id
 grading_courseoffering.course_id -> grading_course.id
 grading_courseoffering.term_id -> grading_term.id
 grading_courseoffering_instructors.courseoffering_id -> grading_courseoffering.id
 grading_courseoffering_instructors.user_id -> auth_user.id
+grading_coursesyllabus.course_id -> grading_course.id
+grading_departmenttarget.changed_by_id -> auth_user.id
 grading_enrollment.offering_id -> grading_courseoffering.id
 grading_enrollment.student_id -> auth_user.id
 grading_grade.assessment_id -> grading_assessment.id
 grading_grade.enrollment_id -> grading_enrollment.id
 grading_grade.term_id -> grading_term.id
+grading_graduatingstudent.student_id -> auth_user.id
+grading_headrequest.sent_by_id -> auth_user.id
+grading_headrequest.to_id -> auth_user.id
 grading_learningoutcome.offering_id -> grading_courseoffering.id
 grading_lopoweight.component_id -> grading_pocomponent.id
 grading_lopoweight.learning_outcome_id -> grading_learningoutcome.id
+grading_markreminder.assessment_id -> grading_assessment.id
+grading_markreminder.sent_by_id -> auth_user.id
+grading_planitem.offering_id -> grading_courseoffering.id
+grading_planitem.source_id -> grading_coursefile.id
 grading_poaction.program_outcome_id -> grading_programoutcome.id
 grading_poaction.updated_by_id -> auth_user.id
 grading_pocomponent.program_outcome_id -> grading_programoutcome.id
+grading_questionscore.assessment_id -> grading_assessment.id
+grading_questionscore.enrollment_id -> grading_enrollment.id
+grading_questionscore.learning_outcome_id -> grading_learningoutcome.id
 grading_scansession.assessment_id -> grading_assessment.id
 grading_scansession.created_by_id -> auth_user.id
 grading_scansheet.session_id -> grading_scansession.id

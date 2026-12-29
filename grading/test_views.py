@@ -1,6 +1,8 @@
 import html
 import re
+from datetime import date
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -175,8 +177,13 @@ class CourseReportViewTests(TestCase):
         # session, user, role, then offering, LOs, enrollments, the terms to read grades from (#33),
         # LO and PO scores from the views, grades, LO weights, PO weights,
         # the assessments and their grades for the raw scores,
-        # and whether the viewer may import grades here
-        with self.assertNumQueries(15):
+        # whether the viewer may import grades here, and the names of the program outcomes
+        with self.assertNumQueries(17):
+            self.client.get(reverse("course_report", args=[self.offering.pk]))
+        for i in range(10, 30):
+            student = get_user_model().objects.create_user(username=f"extra{i}")
+            Enrollment.objects.create(offering=self.offering, student=student)
+        with self.assertNumQueries(17):
             self.client.get(reverse("course_report", args=[self.offering.pk]))
 
     def test_report_marks_scores_below_target_and_orders_names_by_number(self):
@@ -292,13 +299,32 @@ class HomeViewTests(TestCase):
         self.assertContains(response, f'aria-label="Class report, CSE311 {self.term}"')
         self.assertContains(response, f'aria-label="Class report, CSE311 {spring}"')
 
-    def test_newest_term_is_open_and_earlier_terms_fold(self):
+    def test_newest_term_comes_first(self):
         spring = Term.objects.create(year=2027, season=Term.Season.SPRING)
         CourseOffering.objects.create(course=self.course, term=spring).instructors.add(self.teacher)
         content = self.get_home(self.teacher).content.decode()
-        open_part, _, folded = content.partition('<details class="term">')
-        self.assertIn(f'<h2 class="term">{spring}</h2>', open_part)
-        self.assertIn(f'<h2 class="term">{self.term}</h2>', folded)
+        self.assertLess(content.index(f'data-term="{spring}"'), content.index(f'data-term="{self.term}"'))
+
+    def test_card_names_the_missing_marks_and_the_lowest_outcome(self):
+        Assessment.objects.create(offering=self.offering, name="Late quiz", max_score=10, held_on=date(2020, 1, 1))
+        with patch("grading.course_cards._outcomes", return_value={self.offering.pk: {"PO1": (Decimal("61.0"), False), "PO2": (Decimal("80.0"), False), "PO3": (Decimal("12.0"), True)}}):
+            response = self.get_home(self.teacher)
+        self.assertContains(response, "1 missing")
+        self.assertContains(response, "marks missing")
+        self.assertContains(response, "2 outcomes measured")
+        self.assertContains(response, '<b class="below">61.0</b>')
+        self.assertNotContains(response, "12.0")  # one graded work is no score yet
+
+    def test_a_slice_tells_where_its_score_comes_from(self):
+        refresh_materialized_views()
+        self.client.force_login(self.teacher)
+        found = self.client.get(reverse("class_outcomes", args=[self.offering.pk])).json()
+        shown = {s["code"]: s for g in self.get_home(self.teacher).context["terms"] for i in g["courses"] for s in i["slices"] if s["score"] is not None or s["thin"]}
+        self.assertEqual(found.keys(), shown.keys())
+        self.assertTrue(found)
+        for code, outcome in found.items():
+            self.assertEqual(outcome["thin"], shown[code]["thin"])
+            self.assertLessEqual(outcome["reached"], outcome["students"])
 
     def test_head_sees_the_report_but_no_import_link(self):
         response = self.get_home(self.head)
@@ -357,7 +383,7 @@ class LoginViewTests(TestCase):
         response = self.client.post(reverse("login"), {"username": "elif", "password": "wrong"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Wrong username or password")
+        self.assertContains(response, "Wrong email or password")
 
     def test_correct_credentials_follow_next(self):
         report_url = reverse("course_report", args=[1])

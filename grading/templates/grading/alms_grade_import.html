@@ -2,9 +2,8 @@
 {% load i18n %}
 {% block title %}{% trans "Import grades from ALMS" %}, {{ offering.course.code }}{% endblock %}
 {% block content %}
-<p class="eyebrow"><a href="{% url 'course_report' offering.pk %}">{{ offering.course.code }} {{ offering.course.name }}</a>, {{ offering.term }}</p>
-<h1>{% trans "Import grades from ALMS" %}</h1>
-<p class="lede">{% trans "Match each ALMS grade item to an assessment and preview the changes. Nothing is saved until you confirm." %}</p>
+{% url "course_report" offering.pk as back %}{% blocktrans with code=offering.course.code asvar back_label %}Back to {{ code }}{% endblocktrans %}
+<div class="titled">{% include "grading/_back.html" with url=back label=back_label %}<h1>{% blocktrans with code=offering.course.code %}{{ code }} grades from ALMS{% endblocktrans %}</h1></div>
 
 {% if errors %}
 <section class="problems" role="alert" aria-labelledby="problems-title">
@@ -29,7 +28,7 @@
 <form method="post">
   {% csrf_token %}
   <input type="hidden" name="preview_token" value="{{ preview_token }}">
-  <div class="actions"><button class="action large" type="submit" name="action" value="confirm">{% trans "Confirm and save" %}</button></div>
+  <div class="actions"><button class="action large" type="submit" name="action" value="confirm" data-busy="{% trans "Saving" %}">{% trans "Confirm and save" %}</button></div>
 </form>
 {% elif previewed and not errors %}
 <p class="notice">{% trans "ALMS has no new or changed grades for the matched items." %}</p>
@@ -92,7 +91,7 @@
     </select>
   </div>
   {% endfor %}
-  <div class="actions"><button class="action" type="submit" name="action" value="preview">{% trans "Preview changes" %}</button></div>
+  <div class="actions"><button class="action" type="submit" name="action" value="preview" data-busy="{% trans "Reading" %}" data-act="read">{% trans "Preview changes" %}</button> <span class="muted">{% trans "Nothing is saved until you confirm." %}</span></div>
 </form>
 {% endif %}
 {% endblock %}

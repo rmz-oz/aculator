@@ -2,13 +2,13 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
 from grading import demo_scenarios
-from grading.demo import ensure_demo_accounts
+from grading.demo import ensure_demo_accounts, ensure_demo_plans
 from grading.models import Grade, GradeChange
 
 
 class Command(BaseCommand):
     help = (
-        "Fake data with the realistic mistakes of docs/demo_scenarios.md, plus the three demo accounts (#46, #100). "
+        "Fake data with the realistic mistakes of docs/demo_scenarios.md, plus the demo accounts and the weekly plans (#46, #100). "
         "Runs on start when DEMO=1."
     )
 
@@ -42,5 +42,7 @@ class Command(BaseCommand):
         ready = ensure_demo_accounts()
         if ready:
             self.stdout.write(self.style.SUCCESS(f"Demo accounts: {', '.join(ready)}."))
+            if not options["clean"] and (plans := ensure_demo_plans()):
+                self.stdout.write(f"Weekly plans: {', '.join(plans)}.")
         else:
             self.stdout.write(self.style.WARNING("Real students in the database: no demo accounts, the switcher stays shut."))

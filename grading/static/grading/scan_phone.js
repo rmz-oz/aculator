@@ -1,7 +1,7 @@
-// Phone side of reading cover sheets (decision 0014). The camera frame stays
-// here: find the two QR codes of the strip, straighten the strip with a
-// homography from their outer corners, read every box with Digits, and send
-// only the numbers and small crops of the boxes.
+// Phone side of reading cover sheets (decisions 0014 and 0015). The camera frame
+// stays here: find every strip in it by its two QR codes, straighten each strip
+// with a homography, read its boxes with Digits, weigh them against the written
+// total with ScanDecode, and send only the numbers and small crops of the boxes.
 "use strict";
 {
   const cfg = JSON.parse(document.getElementById("scan-phone").textContent);
@@ -15,9 +15,24 @@
   const csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
   const frame = document.createElement("canvas");
   const fctx = frame.getContext("2d", { willReadFrequently: true });
-  const modelReady = Digits.load(cfg.model);
   const queue = [];
-  let lastStudent = null, seenStudent = null, seenCount = 0, emptyFrames = 0, busy = false, running = false;
+  // Sheets in view: student -> { key, best, frames, last (time seen), accepted }.
+  const inView = new Map();
+  const FORGET_MS = 2000;  // out of view this long, a sheet may be shown again
+  let busy = false, running = false, audio = null;
+
+  // zxing-cpp finds every code of a frame at once. If it cannot load, jsQR
+  // still reads one sheet at a time.
+  let findAll = null;
+  const codesReady = (async () => {
+    try {
+      await ZXingWASM.prepareZXingModule({ overrides: { locateFile: () => cfg.wasm }, fireImmediately: true });
+      const options = { formats: ["QRCode"], tryHarder: true, maxNumberOfSymbols: 255 };
+      findAll = async (image) => (await ZXingWASM.readBarcodes(image, options))
+        .filter((c) => c.isValid).map((c) => ({ data: c.text, corners: c.position }));
+    } catch (e) { findAll = null; }
+  })();
+  const ready = Promise.all([Digits.load(cfg.model), codesReady]);
 
   const say = (text, tone) => { status.textContent = text; status.dataset.tone = tone || ""; };
   say(S.looking);
@@ -63,8 +78,14 @@
     };
   }
 
-  // The centres of a code's three finder squares, in mm on the strip and in px.
-  function finderPairs(code, [qx, qy, size]) {
+  // Points of a code in mm on the strip and in px: its four corners, or with
+  // jsQR the centres of its three finder squares.
+  function codePairs(code, [qx, qy, size]) {
+    if (code.corners) {
+      const { topLeft, topRight, bottomRight, bottomLeft } = code.corners;
+      return [[[qx, qy], topLeft], [[qx + size, qy], topRight], [[qx + size, qy + size], bottomRight], [[qx, qy + size], bottomLeft]]
+        .map(([mm, px]) => [mm, [px.x, px.y]]);
+    }
     const modules = 17 + 4 * code.version, m = size / modules, c = 3.5 * m;
     const l = code.location;
     return [
@@ -163,50 +184,74 @@
     return c.toDataURL("image/png");
   }
 
-  function readGroup(H, at, boxes) {
-    const digits = boxes.map((b) => { const { patch, w, h } = boxPatch(H, at, b); return Digits.read(patch, w, h); });
-    const written = digits.filter((d) => !d.blank);
-    const p = Math.min(...digits.map((d) => d.p));
-    if (!written.length) return { value: null, p };
-    // A single digit in the left box of two ("7 _") is still 7, but worth a look.
-    const leftOnly = boxes.length === 2 && digits[1].blank && !digits[0].blank;
-    const value = Number(written.map((d) => d.digit).join(""));
-    return { value, p: leftOnly ? Math.min(p, 0.7) : p };
+  // Every box of the strip as the decoder wants it: digit probabilities and
+  // the probability that it is empty.
+  function readBox(H, at, box) {
+    const { patch, w, h } = boxPatch(H, at, box);
+    const d = Digits.read(patch, w, h);
+    return d.blank ? { probs: new Array(10).fill(0.1), blank: d.p } : { probs: d.probs, blank: 0.003, digit: d.digit };
   }
 
-  function readSheet(image, codes) {
-    const parsed = codes.map((c) => ({ ...parse(c.data), code: c }));
-    const ours = parsed.filter((c) => c.kind === "ours");
-    if (!ours.length) return { message: parsed.some((c) => c.kind === "other") ? S.other_exam : S.not_ours };
-    const left = ours.find((c) => c.side === "L"), right = ours.find((c) => c.side === "R");
-    if (left && right && left.student !== right.student) return { message: S.two_sheets };
-    if (!left || !right) return { message: S.one_code, partial: ours };
-    if (!(left.student in cfg.students)) return { message: S.not_enrolled };
+  function readStrip(at, student, left, right) {
     const [qL, qR] = cfg.layout.qr;
-    const pairs = [...finderPairs(left.code, qL), ...finderPairs(right.code, qR)];
+    const pairs = [...codePairs(left, qL), ...codePairs(right, qR)];
     const H = homography(pairs.map((p) => p[0]), pairs.map((p) => p[1]));
-    if (!H) return { message: S.one_code };
-    const at = sampler(grey(image), image.width, image.height);
-    const scores = [], confidence = [], crops = [];
-    let total = null;
-    for (const group of cfg.layout.groups) {
-      const r = readGroup(H, at, group.boxes);
-      crops.push(cropOf(H, at, group.boxes));
-      confidence.push(Number(r.p.toFixed(3)));
-      if (group.total) total = r.value; else scores.push(r.value);
-    }
-    return { student: left.student, scores, confidence, total, crops, H };
+    if (!H) return null;
+    const groups = cfg.layout.groups.filter((g) => !g.total), last = cfg.layout.groups.find((g) => g.total);
+    const boxes = groups.map((g) => g.boxes.map((b) => readBox(H, at, b)));
+    const read = ScanDecode.decode(boxes, last.boxes.map((b) => readBox(H, at, b)), cfg.question_max);
+    const confidence = read.questions.map((q, i) => {
+      // A single digit in the left box of two ("7 _") is still 7, but worth a look.
+      const [first, second] = boxes[i];
+      return Number((first.digit !== undefined && second.digit === undefined ? Math.min(q.p, 0.7) : q.p).toFixed(3));
+    });
+    return {
+      student, H, scores: read.questions.map((q) => q.value), total: read.total.value,
+      confidence: [...confidence, Number(read.total.p.toFixed(3))],
+      crops: () => cfg.layout.groups.map((g) => cropOf(H, at, g.boxes)),
+    };
   }
 
-  function drawOverlay(result) {
+  // Every strip in the frame. sheets: read, both codes in view. message: what to
+  // say when there is none. half: strips with only one code in view.
+  function readFrame(image, codes, skip) {
+    const strips = new Map();
+    let message = null;
+    for (const code of codes) {
+      const c = parse(code.data);
+      if (c.kind !== "ours") { message = c.kind === "other" ? S.other_exam : message || S.not_ours; continue; }
+      if (!(c.student in cfg.students)) { message = S.not_enrolled; continue; }
+      if (!strips.has(c.student)) strips.set(c.student, {});
+      strips.get(c.student)[c.side] = code;
+    }
+    const at = strips.size ? sampler(grey(image), image.width, image.height) : null;
+    const sheets = [], known = [];
+    let half = 0;
+    for (const [student, { L, R }] of strips) {
+      if (!L || !R) { half++; continue; }
+      if (skip && skip(student)) { known.push(student); continue; }
+      const sheet = readStrip(at, student, L, R);
+      if (sheet) sheets.push(sheet);
+    }
+    if (!sheets.length && !known.length && half) message = S.one_code;
+    return { sheets, known, half, message };
+  }
+
+  async function codesOf(image) {
+    return findAll ? findAll(image) : findCodes(image);
+  }
+
+  function drawOverlay(sheets) {
     const ctx = overlay.getContext("2d");
     overlay.width = video.clientWidth; overlay.height = video.clientHeight;
     ctx.clearRect(0, 0, overlay.width, overlay.height);
-    if (!result || !result.H || !video.videoWidth) return;
-    const k = overlay.width / frame.width;
+    if (!sheets.length || !video.videoWidth) return;
+    // The video is fitted inside the viewer, so its picture may leave a margin.
+    const k = Math.min(overlay.width / frame.width, overlay.height / frame.height);
+    const mx = (overlay.width - frame.width * k) / 2, my = (overlay.height - frame.height * k) / 2;
     ctx.strokeStyle = "#1a7f37"; ctx.lineWidth = 2;
-    for (const g of cfg.layout.groups) for (const [x, y, w, h] of g.boxes) {
-      const pts = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map((p) => result.H(p).map((v) => v * k));
+    for (const { H } of sheets) for (const g of cfg.layout.groups) for (const [x, y, w, h] of g.boxes) {
+      const pts = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map((p) => { const [u, v] = H(p); return [mx + u * k, my + v * k]; });
       ctx.beginPath(); ctx.moveTo(...pts[0]); pts.slice(1).forEach((p) => ctx.lineTo(...p)); ctx.closePath(); ctx.stroke();
     }
   }
@@ -214,8 +259,9 @@
   function beep() {
     try {
       navigator.vibrate?.(80);
-      const a = new AudioContext(), o = a.createOscillator();
-      o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + 0.08);
+      audio = audio || new AudioContext();  // Safari allows only a few per page
+      const o = audio.createOscillator();
+      o.frequency.value = 880; o.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.08);
     } catch (e) { /* sound is a nicety */ }
   }
 
@@ -249,28 +295,51 @@
     }
   }
 
+  // One sender at a time, however many sheets a frame added.
+  let sending = false;
   async function flush() {
+    if (sending) return;
+    sending = true;
     while (queue.length) {
-      if (!(await send(queue[0]))) { setTimeout(flush, 3000); return; }
+      if (!(await send(queue[0]))) { sending = false; setTimeout(flush, 3000); return; }
       queue.shift();
     }
+    sending = false;
   }
 
-  function accept(result) {
-    lastStudent = result.student;
-    const { student, scores, confidence, total, crops } = result;
-    const li = show(result);
-    queue.push({ li, body: { student, scores, confidence, total, crops } });
+  function accept(sheets) {
+    for (const sheet of sheets) {
+      const { student, scores, confidence, total } = sheet;
+      queue.push({ li: show(sheet), body: { student, scores, confidence, total, crops: sheet.crops() } });
+    }
     flush();
     beep();
-    say(`${S.read}: ${student} ${cfg.students[student] || ""}`, "ok");
+    const [first] = sheets;
+    say(sheets.length > 1 ? S.read_many.replace("%(n)s", sheets.length)
+      : `${S.read}: ${first.student} ${cfg.students[first.student] || ""}`, "ok");
   }
 
-  function grab(source, width, height) {
-    const scale = Math.min(1, 1600 / Math.max(width, height));
+  function grab(source, width, height, limit) {
+    const scale = Math.min(1, limit / Math.max(width, height));
     frame.width = Math.round(width * scale); frame.height = Math.round(height * scale);
     fctx.drawImage(source, 0, 0, frame.width, frame.height);
     return fctx.getImageData(0, 0, frame.width, frame.height);
+  }
+
+  // Take a sheet once two frames in a row read the same points: the hand has
+  // stopped moving. After four frames that disagree, the surest reading goes in
+  // and its marked cells ask for a look.
+  function settled(sheet, now) {
+    const sure = Math.min(...sheet.confidence), key = JSON.stringify([sheet.scores, sheet.total]);
+    const seen = inView.get(sheet.student) || { frames: 0, best: null, sure: -1 };
+    const same = seen.key === key;
+    seen.frames++; seen.key = key; seen.last = now;
+    if (sure > seen.sure) { seen.sure = sure; seen.best = { ...sheet, cropped: sheet.crops() }; }
+    inView.set(sheet.student, seen);
+    if (!same && seen.frames < 4) return null;
+    seen.accepted = true;
+    const best = same ? sheet : { ...seen.best, crops: () => seen.best.cropped };
+    return best;
   }
 
   async function tick() {
@@ -278,29 +347,24 @@
     if (!busy && video.readyState >= 2) {
       busy = true;
       try {
-        await modelReady;
-        const image = grab(video, video.videoWidth, video.videoHeight);
-        const codes = findCodes(image);
-        if (!codes.length) {
-          // After about two seconds with no sheet in view, the last sheet may be shown again.
-          if (++emptyFrames > 5) lastStudent = null;
-          seenStudent = null; seenCount = 0; say(S.looking); drawOverlay(null);
-        } else {
-          emptyFrames = 0;
-          const result = readSheet(image, codes);
-          drawOverlay(result);
-          if (result.message) { say(result.message, "warn"); seenStudent = null; }
-          else if (result.student === lastStudent) say(S.same, "ok");
-          else {
-            // Read on the second frame in a row with this sheet: the hand has stopped moving.
-            seenCount = result.student === seenStudent ? seenCount + 1 : 1;
-            seenStudent = result.student;
-            if (seenCount >= 2) accept(result);
-          }
+        await ready;
+        const image = grab(video, video.videoWidth, video.videoHeight, 1920);
+        const codes = await codesOf(image);
+        const now = performance.now();
+        for (const [student, seen] of inView) if (now - seen.last > FORGET_MS) inView.delete(student);
+        const result = readFrame(image, codes, (student) => inView.get(student)?.accepted);
+        for (const student of result.known) inView.get(student).last = now;
+        drawOverlay(result.sheets);
+        const taken = result.sheets.map((sheet) => settled(sheet, now)).filter(Boolean);
+        if (taken.length) accept(taken);
+        else if (!result.sheets.length) {
+          if (result.known.length) say(S.same, "ok");
+          else if (result.message) say(result.message, "warn");
+          else say(S.looking);
         }
       } finally { busy = false; }
     }
-    setTimeout(tick, 350);
+    setTimeout(tick, 60);
   }
 
   startButton.addEventListener("click", async () => {
@@ -319,26 +383,31 @@
     }
   });
 
+  // One photo of many sheets: every strip whose two codes are in it.
+  async function readPhoto(source, width, height) {
+    await ready;
+    const image = grab(source, width, height, 4096);
+    const result = readFrame(image, await codesOf(image));
+    if (result.sheets.length) accept(result.sheets);
+    else say(result.message || S.photo_none, "warn");
+    if (result.sheets.length && result.half) say(`${status.textContent} ${S.half.replace("%(n)s", result.half)}`, "warn");
+    return result;
+  }
+
   photo.addEventListener("change", async () => {
     const file = photo.files[0];
     if (!file) return;
-    await modelReady;
-    const bitmap = await createImageBitmap(file);
-    const image = grab(bitmap, bitmap.width, bitmap.height);
-    const codes = findCodes(image);
-    const result = codes.length ? readSheet(image, codes) : { message: S.photo_none };
-    if (result.message) say(result.message, "warn");
-    else { lastStudent = null; accept(result); }
+    say(S.reading_photo);
+    try {
+      const bitmap = await createImageBitmap(file);
+      await readPhoto(bitmap, bitmap.width, bitmap.height);
+    } catch (e) { say(S.photo_none, "warn"); }
     photo.value = "";
   });
 
   // Tests and the synthetic sheet check call this with an image, no camera needed.
   window.scanImage = async (source) => {
-    await modelReady;
-    const image = grab(source, source.width, source.height);
-    const codes = findCodes(image);
-    const result = codes.length ? readSheet(image, codes) : { message: S.photo_none };
-    if (!result.message) { lastStudent = null; accept(result); }
-    return result.message ? { message: result.message } : { student: result.student, scores: result.scores, total: result.total, confidence: result.confidence };
+    const { sheets, half, message } = await readPhoto(source, source.width, source.height);
+    return { half, message, sheets: sheets.map(({ student, scores, total, confidence }) => ({ student, scores, total, confidence })) };
   };
 }

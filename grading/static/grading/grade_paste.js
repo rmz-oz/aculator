@@ -26,7 +26,11 @@
 
   const formatCell = (cell) => {
     const content = document.createElement("div");
-    content.textContent = cell.getValue() ?? "";
+    content.className = cell.getField() === "score" ? "mark-box" : "";
+    const wish = cell.getField() === "score" && cell.getRow().getData().do;
+    content.textContent = wish ? t[`will_${wish}`] : cell.getValue() ?? "";
+    if (wish) content.classList.add("wish");
+    if (cell.getField() === "score" && !content.textContent) content.dataset.empty = t.type_here;
 
     const message = cellErrors.get(
       errorKey(cell.getRow().getIndex(), cell.getField()),
@@ -49,23 +53,54 @@
     variableHeight: true,
     headerSort: false,
     // Fixed widths so the name takes what is left and wraps between words.
-    width: field === "student_number" ? 140 : 64,
+    width: field === "student_number" ? 140 : 112,
     cellClick: (event, cell) => {
       anchor = cell;
-      if (!(event.target instanceof HTMLInputElement)) grid.focus();
+      if (event.target instanceof HTMLInputElement) return;
+      if (field === "score") cell.edit();
+      else grid.focus();
     },
     cellEdited: (cell) => {
+      if (field === "score") cell.getRow().getData().do = "";
       cellErrors.delete(errorKey(cell.getRow().getIndex(), cell.getField()));
       cell.getRow().reformat();
+      countTyped();
     },
   });
+
+  // Absent, or no mark at all: chosen here, done with Save like the typed ones; a second press takes it back.
+  const actions = {
+    title: "", field: "_do", headerSort: false, width: 216,
+    formatter: (cell) => {
+      const row = cell.getRow().getData(), student = students[row.student_number?.trim()], box = document.createElement("div");
+      box.className = "row-do";
+      for (const wish of ["absent", ...(student?.mark ? ["delete"] : [])]) {
+        const key = box.appendChild(document.createElement("button"));
+        Object.assign(key, { type: "button", textContent: t[wish] });
+        key.setAttribute("aria-label", `${t[wish]}: ${student?.name || row.student_number}`);
+        key.setAttribute("aria-pressed", String(row.do === wish));
+        key.dataset.do = wish;
+      }
+      return box;
+    },
+    cellClick: (event, cell) => {
+      const wish = event.target.closest("button")?.dataset.do;
+      if (!wish || saving) return;
+      const row = cell.getRow(), data = row.getData();
+      data.do = data.do === wish ? "" : wish;
+      cellErrors.delete(errorKey(row.getIndex(), "score"));
+      row.reformat();
+      countTyped();
+      requestAnimationFrame(() => requestAnimationFrame(() => row.getElement().querySelector(`[data-do="${wish}"]`)?.focus()));
+    },
+  };
 
   // Read only, looked up from the student number in the same row.
   const lookup = (key) => ({
     title: key === "name" ? t.name : t.current,
     field: `_${key}`,
     headerSort: false,
-    formatter: (cell) => students[cell.getRow().getData().student_number?.trim()]?.[key] ?? "",
+    formatter: (cell) => students[cell.getRow().getData().student_number?.trim()]?.[key] || (key === "name" ? cell.getRow().getData().student_number : "") || "",
   });
 
   const table = new Tabulator(grid, {
@@ -78,6 +113,7 @@
       lookup("name"),
       lookup("current"),
       column(t.score, "score"),
+      actions,
     ],
   });
 
@@ -105,8 +141,11 @@
     const now = grid.clientWidth < 440;
     if (now === narrow) return;
     narrow = now;
-    if (narrow) table.hideColumn("_current");
-    else table.showColumn("_current");
+    for (const field of ["_current", "student_number"]) table[narrow ? "hideColumn" : "showColumn"](field);
+    grid.classList.toggle("narrow", narrow);
+    table.getColumn("_do").getDefinition().width = narrow ? 104 : 216;  // what fitColumns reads
+    table.getColumn("_do").setWidth(narrow ? 104 : 216);
+    table.redraw(true);  // the name takes the room that is left, and rows grow with their words
   };
 
   // Keyboard: the cell Tab lands on is where a paste starts, like a click,
@@ -127,12 +166,31 @@
   });
 
   const redrawRows = () => table.getRows().forEach((row) => row.reformat());
+  // What is typed stays only on this page until it is saved, so say so and ask before leaving.
+  let unsaved = false;
+  const countTyped = () => {
+    const n = table.getData().filter((row) => row.do || row.score?.trim()).length;
+    unsaved = n > 0;
+    status.textContent = n ? withN(n === 1 ? t.typed_one : t.typed_other, n) : "";
+  };
+  addEventListener("beforeunload", (event) => { if (unsaved && !saving) event.preventDefault(); });
+  // Enter in a box goes on to the next student, as in a spreadsheet.
+  grid.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement) || anchor?.getField() !== "score") return;
+    const rows = table.getRows(), id = anchor.getRow().getIndex();
+    const next = rows[rows.findIndex((row) => row.getIndex() === id) + 1];
+    if (next) setTimeout(() => { anchor = next.getCell("score"); anchor.edit(); });
+  }, true);
   const withN = (template, n) => template.replace("%(n)s", n);
 
   grid.addEventListener("paste", async (event) => {
-    if (saving || event.target instanceof HTMLInputElement) return;
+    if (saving) return;
+    const inBox = event.target instanceof HTMLInputElement;
+    // One value goes into the open box as usual; a column fills the rows below it.
+    if (inBox && !/[\t\n\r]./.test(event.clipboardData.getData("text/plain"))) return;
 
     event.preventDefault();
+    if (inBox) anchor?.cancelEdit();
     if (!anchor) {
       status.textContent = t.click_or_tab;
       return;
@@ -175,9 +233,16 @@
     requestAnimationFrame(() => requestAnimationFrame(() => {
       // Not table.getRow(id): the first row's id is 0, which it treats as "no row".
       anchor = table.getRows().find((row) => row.getIndex() === id).getCell(field);
-      anchor.getElement().focus();
+      const hold = (frames) => {
+        // Taller rows are measured and drawn once more, which drops the focus; take it back unless it went elsewhere.
+        if (document.activeElement === document.body || frames === 6) anchor.getElement().focus();
+        if (frames) requestAnimationFrame(() => hold(frames - 1));
+      };
+      hold(6);
     }));
+    unsaved = true;
     status.textContent = withN(t.rows_pasted, updates.length);
+    document.querySelector("canvas.calculator")?.calculator?.act("stack");
   });
 
   form.addEventListener("submit", async (event) => {
@@ -200,28 +265,48 @@
           "X-CSRFToken": csrfToken,
         },
         body: JSON.stringify({
-          rows: data.map(({student_number, score}) => ({student_number, score})),
+          rows: data.map(({student_number, score, do: wish}) => ({student_number, score, do: wish || "", seen: students[student_number.trim()]?.mark ?? ""})),
         }),
       });
       const result = await response.json();
 
       if (response.ok) {
-        for (const {student_number, score} of data) {
-          const student = students[student_number.trim()];
-          if (student && score.trim()) student.current = currentFormat.format(Number(score.trim().replace(",", ".")));
+        const wishes = data.some((row) => row.do);
+        for (const row of data) {
+          const { student_number, score } = row, student = students[student_number.trim()];
+          if (student && row.do) {
+            Object.assign(student, row.do === "absent" ? { current: t.will_absent, mark: "absent" } : { current: "", mark: "" });
+            Object.assign(row, { do: "", score: "" });
+            table.getRows().find((r) => r.getIndex() === row.id).update({ score: "" });
+            table.getRows().find((r) => r.getIndex() === row.id).getData().do = "";
+            continue;
+          }
+          if (!student || !score.trim()) continue;
+          const mark = Number(score.trim().replace(",", "."));
+          student.current = currentFormat.format(mark);
+          student.mark = String(mark);
         }
+        unsaved = false;
         redrawRows();
+        const everyone = Object.values(students), graded = everyone.filter((s) => s.current !== "").length;
+        const calculator = document.querySelector("canvas.calculator")?.calculator;
+        calculator?.type({ text: `${graded}/${everyone.length}`, tone: "good" });
+        calculator?.act("five", 2);
         status.textContent = withN(
-          result.saved_count === 1 ? t.grade_saved_one : t.grade_saved_other,
+          wishes ? (result.saved_count === 1 ? t.changed_one : t.changed_other) : result.saved_count === 1 ? t.grade_saved_one : t.grade_saved_other,
           result.saved_count,
         );
         return;
       }
 
-      for (const {row, field, message} of result.errors ?? []) {
+      for (const {row, field, message, current, mark} of result.errors ?? []) {
+        // Seen now: pressing Save again replaces it knowingly.
+        if (mark !== undefined) Object.assign(students[data[row].student_number.trim()], {current, mark});
         cellErrors.set(errorKey(data[row].id, field), message);
       }
       redrawRows();
+      const first = table.getRows().find((row) => row.getIndex() === data[result.errors?.[0]?.row]?.id);
+      first?.getElement().scrollIntoView({ block: "center" });
       status.textContent = result.message ?? t.nothing_saved;
     } catch {
       status.textContent = t.save_unconfirmed;

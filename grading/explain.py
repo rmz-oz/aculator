@@ -8,6 +8,10 @@ over the grades that fed it: percentage times an effective weight. Here each
 score is carried as {grade: effective weight}, and the contributions are
 those weights times the percentages. They add up to the score, no rounding.
 
+An exam whose marks are known question by question gives each LO its own
+percentage (question_scores.py). Inside, such a grade is one leaf per LO; the
+page shows it once, with the mean of those percentages by their weight.
+
 The rules (which grades count, how missing evidence drops out, the weights)
 must stay the same as in services.py; test_explain checks the two agree.
 """
@@ -18,7 +22,7 @@ from decimal import Decimal
 
 from django.db.models import F
 
-from .models import AssessmentLOWeight, Enrollment, Grade, LOPOWeight
+from .models import AssessmentLOWeight, Enrollment, Grade, LOPOWeight, QuestionScore
 from .services import counting_enrollment_ids, counting_enrollments, replaced_grades
 
 ZERO = Decimal(0)
@@ -122,6 +126,16 @@ def explain_all(student, enrollments=None, only=None):
             ))
         percent.pop(leaf, None)
 
+    # What the questions say about each LO, while it belongs to the grade that counts, as in services.
+    grade_score = {("grade", grade.enrollment_id, grade.assessment_id): grade.score for grade in grades}
+    by_questions = {}
+    for enrollment_id, assessment_id, lo_id, score, belongs_to in QuestionScore.objects.filter(
+        enrollment_id__in=offering_of,
+    ).values_list("enrollment_id", "assessment_id", "learning_outcome_id", "score", "grade_score"):
+        leaf = ("grade", enrollment_id, assessment_id)
+        if leaf in percent and grade_score[leaf] == belongs_to:
+            by_questions[(*leaf, lo_id)] = score
+
     lo_inputs = defaultdict(list)
     for offering_id, assessment_id, lo_id, lo_code, weight in AssessmentLOWeight.objects.filter(
         learning_outcome__offering_id__in=offering_of.values(),
@@ -132,6 +146,9 @@ def explain_all(student, enrollments=None, only=None):
         enrollment = enrollment_by_offering[offering_id]
         leaf = ("grade", enrollment.pk, assessment_id)
         if leaf in percent:
+            if (*leaf, lo_id) in by_questions:
+                leaf = (*leaf, lo_id)
+                percent[leaf] = by_questions[leaf]
             lo_inputs[("lo", enrollment.pk, lo_id, lo_code)].append((leaf, weight))
 
     # LO: weighted mean of its grades, the same skip-missing rule as aculator_engine.grouped_means.
@@ -203,9 +220,14 @@ def _explain(po_code, component_inputs, lo_forms, percent, grade_label, course_o
     def value(form):
         return sum((w * percent[leaf] for leaf, w in form.items()), ZERO)
 
+    # One row per grade: its leaves, one per LO when the questions are known, come together again.
+    leaves = defaultdict(list)
+    for leaf, w in po_form.items():
+        leaves[leaf[:3]].append((percent[leaf], w))
     grade_parts = [
-        Part(key=leaf, label=grade_label[leaf], course=course_of[leaf[1]], score=percent[leaf], share=w)
-        for leaf, w in po_form.items()
+        Part(key=grade, label=grade_label[grade], course=course_of[grade[1]], share=sum(w for _, w in parts),
+             score=parts[0][0] if len(parts) == 1 else sum(p * w for p, w in parts) / sum(w for _, w in parts))
+        for grade, parts in leaves.items()
     ]
 
     lo_share = _lo_shares(component_forms, component_inputs, len(component_forms))
@@ -216,7 +238,7 @@ def _explain(po_code, component_inputs, lo_forms, percent, grade_label, course_o
             course=course_of[lo_key[1]],
             score=value(form),
             share=lo_share.get(lo_key, ZERO),
-            inputs=[(leaf, w) for leaf, w in form.items()],
+            inputs=[(leaf[:3], w) for leaf, w in form.items()],
         )
         for lo_key, form in lo_forms.items()
         if lo_share.get(lo_key, ZERO) > ZERO

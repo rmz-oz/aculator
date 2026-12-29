@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load i18n l10n static %}
+{% block title %}{% trans "Department" %}, aculator{% endblock %}
+{% block content %}
+{# The head's Department page (department_page.py), one part at a time (parts.js). Without JavaScript the parts stand under each other. #}
+{% if desk %}<h1 class="sr-only">{% trans "Department" %}</h1>
+{% include "grading/_desk.html" %}{% else %}<h1>{% blocktrans with name=user.first_name|default:user.username %}Hello, {{ name }}{% endblocktrans %}</h1>{% endif %}
+<div class="visit rooms" data-visit>
+<nav class="visit-parts switch" aria-label="{% trans "Parts of this page" %}">
+  <a href="#todo" aria-current="true">{% trans "To do" %}{% if todo %} <b class="hot">{{ todo }}</b>{% endif %}</a>
+  <a href="#outcomes">{% trans "Outcomes" %} <b>{{ department.rows|length }}</b></a>
+  <a href="#courses">{% trans "Courses" %}{% if terms %} <b>{{ terms.0.courses|length }}</b>{% endif %}</a>
+  <a href="#files">{% trans "Files" %}</a>
+</nav>
+
+<section id="todo" aria-label="{% trans "To do" %}">
+  {% if not todo %}<h2>{% trans "Nothing is waiting for you" %}</h2>{% endif %}
+  {% if without %}
+  <h2>{% trans "Low outcomes without an action" %}</h2>
+  {% for row in without %}{% include "grading/_action_row.html" %}{% endfor %}
+  {% endif %}
+
+  {% if late %}
+  <h2 id="late-marks">{% trans "Marks not entered yet" %}</h2>
+  {% for row in late %}
+  {% if row.own %}<a class="job job-link" href="{% url 'grade_import' row.work.pk %}"><span><strong>{{ row.course.code }}</strong> {{ row.work.name }}</span><span>{{ row.work.held_on|date:"j F" }}</span>{% trans "Enter marks" as say %}{% include "grading/_job.html" with icon="edit" %}</a>
+  {% elif row.today %}<div class="job job-link"><span><strong>{{ row.course.code }}</strong> {{ row.work.name }}</span><span>{{ row.work.held_on|date:"j F" }}</span><span class="job-do is-ready" role="status">{% blocktrans with names=row.others|join:", " %}{{ names }} reminded today{% endblocktrans %}</span></div>
+  {% else %}
+  <details class="job">
+    <summary><span><strong>{{ row.course.code }}</strong> {{ row.work.name }}</span><span>{{ row.work.held_on|date:"j F" }}</span>{% if row.others %}{% blocktrans with names=row.others|join:", " asvar say %}Remind {{ names }}{% endblocktrans %}{% include "grading/_job.html" with icon="bell" %}{% else %}{% trans "Add the instructor" as say %}{% include "grading/_job.html" with icon="teacher" %}{% endif %}</summary>
+    <div class="job-body">
+    {% if row.others %}<p>{% blocktrans with names=row.others|join:", " %}{{ names }} will see this on their first page:{% endblocktrans %}</p>
+    <p><strong>{% blocktrans with name=user.first_name|default:user.username course=row.course.code title=row.work.name %}{{ name }} is waiting for the {{ course }} {{ title }} marks{% endblocktrans %}</strong></p>
+    <form method="post" action="{% url 'mark_remind' row.work.pk %}">{% csrf_token %}<button class="action" type="submit">{% trans "Send" %}</button></form>
+    {% else %}{% include "grading/_teacher_form.html" with offering=row.work.offering where="late" %}{% endif %}
+    </div>
+  </details>
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+
+  {% if missing %}
+  <h2>{% trans "Courses without a syllabus" %}</h2>
+  {% for row in missing %}
+  {% if row.own %}<a class="job job-link" href="{% url 'course_syllabus' row.offering.pk %}"><span><strong>{{ row.offering.course.code }}</strong> {{ row.offering.course.name }}</span><span></span>{% trans "Add the syllabus" as say %}{% include "grading/_job.html" with icon="plus" %}</a>
+  {% else %}
+  <details class="job" id="syllabus-{{ row.offering.pk|unlocalize }}">
+    <summary><span><strong>{{ row.offering.course.code }}</strong> {{ row.offering.course.name }}</span><span>{{ row.name }}</span>{% if row.sent %}<span class="job-do is-ready">{% blocktrans with day=row.sent.sent_at|date:"j F" %}asked on {{ day }}{% endblocktrans %}</span>{% elif row.to %}{% blocktrans with name=row.name asvar say %}Ask {{ name }}{% endblocktrans %}{% include "grading/_job.html" with icon="send" %}{% else %}{% trans "Add the instructor" as say %}{% include "grading/_job.html" with icon="teacher" %}{% endif %}</summary>
+    <div class="job-body">
+    {% if row.to %}<form method="post" action="{% url 'requests_send' %}">{% csrf_token %}<input type="hidden" name="to" value="{{ row.to.pk|unlocalize }}"><input type="hidden" name="offering" value="{{ row.offering.pk|unlocalize }}">
+      <label for="ask-{{ row.offering.course.code }}">{% blocktrans with name=row.name %}{{ name }} will see this on their first page:{% endblocktrans %}</label>
+      <textarea id="ask-{{ row.offering.course.code }}" name="text" rows="4" maxlength="2000">{{ row.text }}</textarea>
+      <button class="action" type="submit">{% if row.sent %}{% trans "Send again" %}{% else %}{% trans "Send" %}{% endif %}</button></form>
+    {% else %}{% include "grading/_teacher_form.html" with offering=row.offering where="syllabus" %}{% endif %}
+    </div>
+  </details>
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+</section>
+
+<section id="outcomes" aria-labelledby="po-overview-title">
+  <h2 id="po-overview-title">{% if department.below_count %}{% blocktrans count counter=department.below_count with target=department.target %}{{ counter }} PO below {{ target }}{% plural %}{{ counter }} POs below {{ target }}{% endblocktrans %}{% else %}{% trans "Program outcomes" %}{% endif %}</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="po-overview-title">
+  <table>
+    <thead><tr><th scope="col">{% trans "PO" %}</th><th scope="col">{% trans "Department" %}</th>{% for term in department.terms %}<th scope="col">{{ term }}</th>{% endfor %}<th scope="col">{% trans "Trend" %}</th></tr></thead>
+    <tbody>
+      {% for row in department.rows %}
+      <tr>
+        <th scope="row" title="{{ row.text }}">{{ row.po.code }} <span class="po-name">{{ row.name }}</span></th>
+        <td class="{% if row.below %}below{% else %}po{% endif %}">{% if row.mean is not None %}{{ row.mean }}{% if row.below %}<span class="sr-only">, {% blocktrans with target=department.target %}below {{ target }}{% endblocktrans %}</span>{% endif %}{% else %}<span class="muted">{% trans "no course measures it" %}</span>{% endif %}</td>
+        {% for cell in row.cells %}<td{% if cell.below %} class="below"{% endif %}>{% if cell.value is not None %}{{ cell.value }}{% else %}<span class="missing" title="{% trans "Not enough evidence" %}"><span class="sr-only">{% trans "no evidence" %}</span></span>{% endif %}</td>{% endfor %}
+        <td class="trend">{% if row.trend %}{% with t=row.trend %}<svg role="img" width="{{ t.width }}" height="{{ t.height }}" viewBox="0 0 {{ t.width }} {{ t.height }}" aria-label="{% blocktrans with code=row.po.code first=t.first.value first_term=t.first.term last=t.last.value last_term=t.last.term %}{{ code }} from {{ first }} in {{ first_term }} to {{ last }} in {{ last_term }}{% endblocktrans %}">
+          <line class="target" x1="0" x2="{{ t.width }}" y1="{{ t.target_y|unlocalize }}" y2="{{ t.target_y|unlocalize }}"></line>
+          <polyline points="{{ t.line }}"></polyline>
+          {% for m in t.marks %}<circle class="{% if m.below %}below{% endif %}" cx="{{ m.x|unlocalize }}" cy="{{ m.y|unlocalize }}" r="4"><title>{{ m.term }}: {{ m.value }}</title></circle>{% endfor %}
+        </svg>{% endwith %}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <details class="why"><summary>{% trans "How to read the table" %}</summary><p>{% blocktrans with target=department.target %}Department mean of every student, counting each course once by its latest attempt. Then each term: the class reports' means, averaged, every course counting once. Red is below {{ target }}; a term with fewer than five scored students shows no number.{% endblocktrans %}</p></details>
+
+  <h2>{% trans "The department's target" %}</h2>
+  <details class="job" id="target">
+    <summary><span>{% trans "Every outcome should reach this score" %}</span><b class="po">{{ department.target }}</b>{% trans "Change the target" as say %}{% include "grading/_job.html" with icon="target" %}</summary>
+    <div class="job-body">
+    <p>{% trans "MÜDEK gives no number; the department chooses its own and explains it. Scores do not change, only which of them count as low." %}</p>
+    <form method="post" action="{% url 'target_save' %}">{% csrf_token %}
+      <label for="target-value">{% trans "Target, out of 100" %}</label>
+      <input id="target-value" type="number" name="value" min="1" max="100" required value="{{ department.target }}">
+      <label for="target-reason">{% trans "Why this number?" %}</label>
+      <textarea id="target-reason" name="reason" rows="2" maxlength="500" placeholder="{% trans "For example: decided at the department meeting of 5 January" %}"></textarea>
+      <button class="action" type="submit">{% trans "Save" %}</button>
+    </form>
+    {% if changes %}<ul>{% for c in changes %}<li>{{ c.changed_at|date:"j F Y" }}, {% blocktrans with old=c.before new=c.value %}from {{ old }} to {{ new }}{% endblocktrans %}{% if c.changed_by %}, {{ c.changed_by.get_full_name|default:c.changed_by.username }}{% endif %}{% if c.reason %}: {{ c.reason }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </details>
+
+  {% if with_action %}
+  <h2>{% trans "Planned actions" %}</h2>
+  {% for row in with_action %}{% include "grading/_action_row.html" %}{% endfor %}
+  {% endif %}
+
+  {% if outcome_map %}
+  <details class="why map-fold"><summary id="map-title">{% trans "Which course feeds which outcome" %}</summary>
+  <div class="map-terms" role="group" aria-label="{% trans "Term" %}">{% for entry in outcome_map %}<button class="action quiet" type="button" data-map-term aria-pressed="false">{{ entry.term }}</button>{% endfor %}</div>
+  <div class="table-wrap map-wrap" tabindex="0" role="region" aria-labelledby="map-title">
+  <div id="outcome-map" class="outcome-map" data-start="{{ outcome_map_start }}" data-label="{% trans "Courses and the program outcomes they measure" %}" data-none="{% trans "no evidence" %}"></div></div>
+  <p class="muted">{% blocktrans with target=department.target %}A line is a course's mean on that outcome, red below {{ target }}. Point at a course or an outcome to read its scores.{% endblocktrans %}</p>
+  {{ outcome_map|json_script:"outcome-map-data" }}
+  </details>
+  {% endif %}
+</section>
+
+<section id="courses" aria-label="{% trans "Courses" %}">
+  {% if terms %}{% include "grading/_courses.html" %}{% else %}<h2>{% trans "Courses" %}</h2><p class="empty">{% trans "No course offerings yet. Add them in the admin." %}</p>{% endif %}
+</section>
+
+<section id="files" aria-labelledby="files-title">
+  <h2 id="files-title">{% trans "Files" %}</h2>
+  {% if department.terms %}
+  <a class="job job-link" href="{% url 'accreditation' %}" target="_blank" rel="noopener"><span><strong>{% trans "Accreditation file" %}</strong></span><span>PDF</span>{% trans "Open" as say %}{% include "grading/_job.html" with icon="sheet" %}</a>
+  <p>{% trans "Every outcome with its results, its evidence and the actions taken, in one PDF." %}</p>
+  <h2>{% trans "Download a term" %}</h2>
+  <ul class="downloads">
+    {% for term in department.terms reversed %}<li><span>{{ term }}</span>
+      <a class="action" href="{% url 'department_export' term.pk 'pdf' %}" aria-label="{{ term }}, PDF">PDF</a>
+      <a class="action" href="{% url 'department_export' term.pk 'xlsx' %}" aria-label="{{ term }}, Excel">Excel</a></li>{% endfor %}
+  </ul>
+  {% else %}<p>{% trans "There is no result to download yet." %}</p>{% endif %}
+</section>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if outcome_map %}<script src="{% static 'vendor/d3-7.9.2.min.js' %}"></script>
+<script src="{% static 'grading/outcome_map.js' %}"></script>{% endif %}
+{% if desk %}<script src="{% static 'grading/cover_send.js' %}"></script>
+<script src="{% static 'grading/drop.js' %}"></script>
+<script src="{% static 'grading/desk.js' %}"></script>
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>{% endif %}
+<script src="{% static 'grading/cards.js' %}"></script>
+<script src="{% static 'grading/parts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% load i18n %}
+{# The head's assistant (desk.js): the outcomes below target first, then questions and documents. #}
+<section class="skills desk" aria-label="{% trans "Your assistant" %}" data-look="{% url 'calendar_look' %}" data-picture="{% url 'picture' %}" data-change="{% url 'calendar_change' %}">
+  <canvas class="calculator" aria-hidden="true" data-solo="big" data-dress="none"></canvas>
+  <div class="desk-talk">
+    <div class="bubble" aria-live="polite"></div>
+    <div class="talk-next"></div>
+    <form class="skills-ask">
+      {% csrf_token %}
+      <label class="sr-only" for="desk-question">{% trans "Ask us" %}</label>
+      <input type="text" id="desk-question" name="question" autocomplete="off" maxlength="500" placeholder="{% trans "Ask Ada about the department" %}">
+      <button class="send" type="submit"><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="next" %}</span><span class="sr-only">{% trans "Ask" %}</span></button>
+    </form>
+    <button type="button" class="key-link hint choose" data-choose><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="sheet" %}</span><span class="by-mouse">{% trans "Drag a photo or PDF here, or choose one" %}</span><span class="by-touch">{% trans "Choose a photo or PDF" %}</span></button>
+  </div>
+</section>
+{{ desk|json_script:"desk-data" }}

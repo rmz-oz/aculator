@@ -1,0 +1,6 @@
+{% load i18n %}
+<form method="post" action="{% url 'instructor_add' offering.pk %}">{% csrf_token %}{% if late %}<input type="hidden" name="late" value="1">{% endif %}
+  <label for="teacher-{{ where }}-{{ offering.course.code }}">{% blocktrans with code=offering.course.code %}Who teaches {{ code }}?{% endblocktrans %}</label>
+  <select id="teacher-{{ where }}-{{ offering.course.code }}" name="teacher" required><option value="">{% trans "Choose" %}</option>{% for t in teachers %}<option value="{{ t.pk }}">{{ t.get_full_name|default:t.username }}</option>{% endfor %}</select>
+  <button class="action" type="submit">{% trans "Save" %}</button>
+</form>

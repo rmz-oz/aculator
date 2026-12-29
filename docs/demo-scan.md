@@ -1,11 +1,15 @@
 # Demo: reading cover sheets with a phone
 
+The short version for a room, about a minute: fan 15 labelled papers in two columns so every strip shows, open *Show on
+the projector* on the board, point the phone at the code, press *Take one photo of many sheets*, and watch the class and
+the program outcomes fill in. Leave at least 5 cm of each paper visible. The long version, sheet by sheet:
+
 Five minutes, one laptop on the projector, one phone. Decision [0014](decisions/0014-reading-cover-sheets-with-a-phone.md).
 
-Before: print the labels for CSE301 2026 Fall Final (two pages are enough), stick three on blank sheets, and write
+Before: print the labels for CSE304 2026 Fall Final (two pages are enough), stick three on blank sheets, and write
 points in the boxes by hand. Make one sheet wrong on purpose: a total that does not match, or a 9 that looks like a 4.
 
-1. **The problem.** Sign in as the demo instructor. Open CSE301 2026 Fall, Final, Import. "Grading is on paper; typing
+1. **The problem.** Sign in as an instructor of CSE304. Open CSE304 2026 Fall, Final, Import. "Grading is on paper; typing
    the points of 40 students takes an evening."
 2. **Start.** Press *Read cover sheets with your phone*, type `15, 17, 16, 18, 17, 17`, *Start reading*. Show the
    *Labels, six to a page* link: the strip sticks on the first page of any exam.

@@ -1,0 +1,9 @@
+{% load i18n static %}
+{# What sheets.js says while a workbook goes to Google Sheets. #}
+<script type="application/json" id="google-words">{
+  "client": "{{ google_client_id|escapejs }}", "close": "{% trans "Close" %}", "ready": "{% trans "The workbook is ready, filled in" %}",
+  "step_file": "{% trans "It is in your downloads: {name}" %}", "step_drop": "{% trans "Open Google Drive and drop the file on it." %}", "step_open": "{% trans "Double-click it there. The first sheet has the marks of the course, the second this exam question by question, the third PO x LO." %}",
+  "drive": "{% trans "Open Google Drive" %}", "making": "{% trans "Making the sheet in your Google Drive" %}", "in_drive": "{% trans "The sheet is in your Google Drive" %}",
+  "in_drive_line": "{% trans "The first sheet has the marks of the course, the second this exam question by question, the third PO x LO." %}", "open": "{% trans "Open the sheet" %}", "failed": "{% trans "The workbook could not be made. Try again." %}"
+}</script>
+<script src="{% static 'grading/sheets.js' %}"{% if defer %} defer{% endif %}></script>

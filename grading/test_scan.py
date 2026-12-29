@@ -95,11 +95,76 @@ class ScanFlowTests(TestCase):
         self.assertFalse(self.post_sheet(phone, scores=(1, 2)).json()["already"])
         self.assertEqual(ScanSheet.objects.get().scores, [1, 2])
 
+    def approve(self, approved=True):
+        return self.client.post(reverse("scan_approve", args=[self.session.token]), json.dumps({"student": "weak0", "approved": approved}), content_type="application/json").status_code
+
+    def test_a_row_is_approved_once_its_marks_can_be_right(self):
+        self.post_sheet(self.client_class(), scores=(35, 51))
+        most = self.session.question_max
+        self.assertEqual(self.approve(), 200)
+        self.assertEqual(ScanSheet.objects.get().edited, [0, 1, 2])
+        self.assertTrue(self.client.get(reverse("scan_rows", args=[self.session.token])).json()["rows"][0]["approved"])
+        self.assertEqual(self.approve(False), 200)
+        self.assertEqual(ScanSheet.objects.get().edited, [])
+        self.approve()
+        self.client.post(reverse("scan_edit", args=[self.session.token]), json.dumps({"student": "weak0", "question": 0, "value": most[0] + 1}), content_type="application/json")
+        self.assertEqual(ScanSheet.objects.get().edited, [0, 1])
+        self.assertEqual(self.approve(), 409)
+
     def test_labels_six_to_a_page(self):
         page = self.client.get(reverse("scan_sheets", args=[self.session.token]) + "?strips=1")
         self.assertContains(page, 'class="label-strip"', count=6)
         self.assertContains(page, 'class="page labels"', count=1)
         self.assertContains(page, 'class="segno"', count=12)
+
+
+    def test_stage_sends_only_what_changed(self):
+        page = self.client.get(reverse("scan_stage", args=[self.session.token]))
+        self.assertContains(page, 'class="segno"', count=1)
+        url = reverse("scan_stage_data", args=[self.session.token])
+        self.assertEqual(self.client.get(url).json()["sheets"], [])
+        phone = self.client_class()
+        self.post_sheet(phone)
+        data = self.client.get(url).json()
+        self.assertEqual([(s["sum"], s["total"], s["sure"]) for s in data["sheets"]], [(86, 86, [True, False, True])])
+        self.assertEqual(self.client.get(url, {"seen": data["seal"]}).json(), {"seal": data["seal"]})
+        self.post_sheet(phone, student="weak1")
+        more = self.client.get(url, {"seen": data["seal"], "has": data["sheets"][0]["id"]}).json()
+        self.assertEqual([s["crops"] is None for s in more["sheets"]], [True, False])
+
+    def test_forecast_is_what_the_import_then_saves(self):
+        from .models import Grade
+        from .scan_insight import forecast
+        from .services import scores_with_evidence_by_enrollment
+
+        Grade.objects.filter(assessment=self.final, enrollment__student__username="weak0").delete()
+        self.post_sheet(self.client_class(), scores=(30, 45))
+        sheets = list(self.session.sheets.all())
+        before = Grade.objects.count()
+        told = {po["code"]: po["after"] for po in forecast(self.session, sheets)["pos"]}
+        self.assertEqual(Grade.objects.count(), before)
+        enrollment = self.weak_offering.enrollments.get(student__username="weak0")
+        Grade.objects.create(enrollment=enrollment, assessment=self.final, score=75)
+        _los, pos, _n, counts = scores_with_evidence_by_enrollment([enrollment])[enrollment.pk]
+        for code, after in told.items():
+            self.assertEqual(after, round(float(pos[code]), 1) if counts.get(code, 0) >= 2 else None)
+
+    def test_questions_need_enough_sheets_to_judge(self):
+        from .scan_insight import questions
+
+        def sheet(*scores):
+            return ScanSheet(session=self.session, scores=list(scores))
+
+        few = questions(self.session, [sheet(10, 30), sheet(20, 40)])
+        self.assertEqual([(q["mean"], q["separates"]) for q in few], [(38, None), (58, None)])
+        self.assertEqual([few[0][k] for k in ("points", "least", "most", "full", "low")], [15, 10, 20, 0, 1])
+        wrong = questions(self.session, [sheet(10, 74), sheet(None, 40)])  # 74 of 60 and an empty box are readings to check
+        self.assertEqual([(q["points"], q["read"]) for q in wrong], [(10, 1), (40, 1)])
+        together = questions(self.session, [sheet(i, i * 2) for i in range(20)])
+        self.assertEqual(together[0]["separates"], 1.0)
+        apart = questions(self.session, [sheet(i, 40 - i) for i in range(20)])
+        self.assertEqual(apart[0]["note"], "separates")
+        self.assertIsNone(questions(self.session, [sheet(5, i) for i in range(20)])[0]["separates"])
 
 
 class TrainingDataTests(TestCase):

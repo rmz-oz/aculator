@@ -15,6 +15,8 @@ from grading.models import (
     LearningOutcome,
     LOPOWeight,
     POComponent,
+    ScanSession,
+    ScanSheet,
     Term,
 )
 
@@ -48,6 +50,7 @@ class ScoreChanges:
     def __init__(self):
         self.offerings, self.assessments, self.los, self.students = set(), set(), set(), set()
         self.everything = False
+        self.quiet = False  # nobody's mark changed: no email about it
 
 
 def _changes(using):
@@ -77,7 +80,7 @@ def _queue(changes, using):
 
 def apply_changes(changes, using):
     if changes.everything:
-        if not settings.WEAK_PO_EMAIL:
+        if changes.quiet or not settings.WEAK_PO_EMAIL:
             refresh_materialized_views(using=using)
             return
         with transaction.atomic(using=using), connections[using].cursor() as cursor:
@@ -97,7 +100,7 @@ def apply_changes(changes, using):
                 offerings.update(row[0] for row in cursor.fetchall())
     if not (offerings or changes.students):
         return
-    if not (settings.SCORE_CHANGE_EMAIL or settings.WEAK_PO_EMAIL):
+    if changes.quiet or not (settings.SCORE_CHANGE_EMAIL or settings.WEAK_PO_EMAIL):
         refresh_scores(offerings, changes.students, using=using)
         return
     # With SCORE_CHANGE_EMAIL on, the students' shown scores before and after
@@ -139,6 +142,15 @@ def record(instance, using, old=None):
         _queue(changes, using)
 
 
+def record_quietly(lo, using="default"):
+    """The parts of an outcome were rearranged (parts.py): refresh the scores of the class, write to nobody."""
+    changes, new = _changes(using)
+    changes.quiet = True
+    changes.offerings.add(lo.offering_id)
+    if new:
+        _queue(changes, using)
+
+
 def remember_loaded_values(sender, instance, **kwargs):
     # Read from __dict__, not getattr: a deferred field would cost a query.
     instance._score_loaded = {f: instance.__dict__.get(f) for f in TRACKED[sender]}
@@ -157,6 +169,18 @@ def score_input_deleted(sender, instance, using, **kwargs):
     record(instance, using, getattr(instance, "_score_loaded", None))
 
 
+def paper_changed(sender, instance, using, **kwargs):
+    """A corrected paper moves the outcomes only of a student who already has a course mark for that exam."""
+    exam = ScanSession.objects.using(using).filter(pk=instance.session_id).values_list("assessment_id", flat=True).first()
+    if exam and Grade.objects.using(using).filter(assessment_id=exam, enrollment__student__username=instance.student_number).exists():
+        changes, new = _changes(using)
+        changes.assessments.add(exam)
+        if new:
+            _queue(changes, using)
+
+
+for signal in (post_save, post_delete):
+    signal.connect(paper_changed, sender=ScanSheet, dispatch_uid=f"scores-after-paper-{id(signal)}")
 for model in (*TRACKED, *EVERYTHING):
     post_save.connect(score_input_saved, sender=model, dispatch_uid=f"scores-after-save-{model.__name__}")
     post_delete.connect(score_input_deleted, sender=model, dispatch_uid=f"scores-after-delete-{model.__name__}")

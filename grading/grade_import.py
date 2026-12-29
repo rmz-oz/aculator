@@ -252,7 +252,7 @@ def validate_pasted_grades(rows, assessment, enrollments):
 
     for index, row in enumerate(rows):
         number = row["student_number"].strip()
-        raw_score = row["score"].strip()
+        raw_score = "" if row.get("do") else row["score"].strip()
 
         if not raw_score:
             continue

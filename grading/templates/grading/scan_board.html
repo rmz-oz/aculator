@@ -2,36 +2,77 @@
 {% load i18n static %}
 {% block title %}{% trans "Reading cover sheets" %}, {{ assessment.offering.course.code }} {{ assessment.name }}{% endblock %}
 {% block content %}
-<p class="eyebrow"><a href="{% url 'grade_import' assessment.pk %}">{{ assessment.offering.course.code }} {{ assessment.name }}</a>, {{ assessment.offering.term }}</p>
-<h1>{% trans "Reading cover sheets" %}</h1>
+{% url "grade_import" assessment.pk as back %}{% blocktrans with code=assessment.offering.course.code|add:" "|add:assessment.name asvar back_label %}Back to {{ code }}{% endblocktrans %}
+<div class="titled">{% include "grading/_back.html" with url=back label=back_label %}<h1>{% blocktrans with code=assessment.offering.course.code name=assessment.name %}{{ code }} {{ name }} papers{% endblocktrans %}</h1></div>
 <div class="scan-pair">
+  <canvas class="calculator" id="scan-calculator" aria-hidden="true" data-show='{"text": "0", "act": "scan"}'></canvas>
   <div class="scan-qr">{{ phone_qr|safe }}</div>
-  <ol class="scan-steps">
-    <li><a href="{% url 'scan_sheets' session.token %}" target="_blank" rel="noopener">{% trans "Print the cover sheets" %}</a>{% blocktrans count counter=assessment.offering.enrollments.count %}, one for {{ counter }} student{% plural %}, one for each of {{ counter }} students{% endblocktrans %}, {% trans "or" %} <a href="{% url 'scan_sheets' session.token %}?strips=1" target="_blank" rel="noopener">{% trans "labels to stick on each exam's first page" %}</a>. {% trans "Write the points of each question in its two boxes, one digit per box, and the total in the last three." %}</li>
+  {% if session.covers %}<ol class="scan-steps">
+    <li>{% trans "Point your phone's camera at the code and open the link." %}</li>
+    <li>{% trans "Take a photo of each paper's cover page, one after another." %}</li>
+    <li>{% trans "The marks appear here, ready for Google Sheets or Excel." %}</li>
+  </ol>
+  {% else %}<ol class="scan-steps">
+    {% if prints %}<li><a href="{% url 'scan_sheets' session.token %}" target="_blank" rel="noopener">{% trans "Print the cover sheets" %}</a>{% blocktrans count counter=assessment.offering.enrollments.count %}, one for {{ counter }} student{% plural %}, one for each of {{ counter }} students{% endblocktrans %}, {% trans "or" %} <a href="{% url 'scan_sheets' session.token %}?strips=1" target="_blank" rel="noopener">{% trans "labels to stick on each exam's first page" %}</a>. {% trans "Write the points of each question in its two boxes, one digit per box, and the total in the last three." %}</li>{% endif %}
     <li>{% trans "Point your phone's camera at this code and open the link. Allow the camera." %}</li>
     <li>{% trans "Show the sheets one by one. The phone reads a sheet when both codes of its strip are in view, and the row appears below." %}</li>
-  </ol>
+  </ol>{% endif %}
 </div>
-<p class="muted">{% blocktrans with until=expires|date:"j F H:i" %}The phone link works until {{ until }}.{% endblocktrans %} <span class="scan-link">{{ phone_url }}</span></p>
+{% if not session.covers %}<p><a class="action large" href="{% url 'scan_stage' session.token %}" target="_blank" rel="noopener">{% trans "Show on the projector" %}</a></p>{% endif %}
 
-<section aria-labelledby="scan-table-title">
-  <h2 id="scan-table-title">{% trans "What the phone read" %}</h2>
-  <p id="scan-summary" aria-live="polite"></p>
-  <p id="scan-progress" class="muted scan-missing"></p>
+<section id="scan-read" data-icons="{% static 'grading/icons.svg' %}" aria-labelledby="scan-table-title" data-empty>
+  <div class="scan-now">
+    <div>
+      <h2 id="scan-table-title">{% trans "What the phone read" %}</h2>
+      <p id="scan-latest"></p>
+      <p id="scan-summary" aria-live="polite"></p>
+      <p id="scan-progress" class="muted scan-missing"></p>
+    </div>
+  </div>
   <div class="scroll"><table class="scan-table" id="scan-table">
-    <thead><tr><th>{% trans "Student" %}</th>{% for m in session.question_max %}<th>Q{{ forloop.counter }} <span class="muted">/{{ m }}</span></th>{% endfor %}<th>{% trans "Sum" %}</th><th>{% trans "Written total" %}</th><th><span class="sr-only">{% trans "Read again" %}</span></th></tr></thead>
+    <thead><tr>{% if session.covers %}<th>{% trans "Student number" %}</th><th>{% trans "Name" %}</th>{% else %}<th>{% trans "Student" %}</th>{% endif %}{% for label, m in session.columns %}<th>{{ label }} <span class="muted">/{{ m }}</span></th>{% endfor %}<th>{% trans "Sum" %}</th><th>{% trans "Written total" %}</th><th>{% trans "Approve" %}</th></tr></thead>
     <tbody></tbody>
   </table></div>
+  <details id="scan-approved" hidden>
+    <summary></summary>
+    <div class="scroll"><table class="scan-table">
+      <thead><tr>{% if session.covers %}<th>{% trans "Student number" %}</th><th>{% trans "Name" %}</th>{% else %}<th>{% trans "Student" %}</th>{% endif %}{% for label, m in session.columns %}<th>{{ label }} <span class="muted">/{{ m }}</span></th>{% endfor %}<th>{% trans "Sum" %}</th><th>{% trans "Change" %}</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </details>
   <div class="actions">
-    <a class="action" href="{% url 'scan_export' session.token %}">{% trans "Download for Excel" %}</a>
-    <form id="scan-import" method="post" action="{% url 'grade_import' assessment.pk %}" enctype="multipart/form-data">
+    <a class="action" id="scan-download" href="{% url 'scan_export' session.token %}">{% trans "Download for Excel" %}</a>
+    <button type="button" class="action" id="scan-sheets">{% trans "Open in Google Sheets" %}</button>
+    {% if not session.covers %}<form id="scan-import" method="post" action="{% url 'grade_import' assessment.pk %}" enctype="multipart/form-data">
       {% csrf_token %}
       <input type="file" name="csv_file" hidden>
       <button class="action" type="submit" name="action" value="preview">{% trans "Send the sums to the import preview" %}</button>
-    </form>
+    </form>{% elif not prints %}<form method="post" action="{% url 'scan_start' assessment.pk %}">{% csrf_token %}
+      <button class="action quiet" type="submit">{% trans "Start an empty table" %}</button>
+    </form>{% endif %}
   </div>
-  <p class="muted">{% trans "Marked cells: the model was unsure, the box was empty, or the points are over the maximum. Type over a cell to correct it." %} {% trans "If the phone misread a sheet, press Read again and show the sheet once more." %}</p>
+  <div id="scan-questions" hidden>
+    <h3>{% trans "Question by question" %}</h3>
+    <div class="scroll"><table class="scan-table"><thead><tr><th>{% trans "Question" %}</th><th>{% trans "Class mean" %}</th><th>{% trans "Lowest to highest" %}</th><th>{% trans "Full marks" %}</th><th>{% trans "Under half" %}</th><th>{% trans "Measures" %}</th><th>{% trans "To look at" %}</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <p class="muted">{% trans "Point at a marked cell to see why it is marked. Type over a mark, a number or a name to correct it." %} {% trans "If the marks of a paper are right, approve it with the tick, and it moves to the approved papers. With the arrow the phone reads the paper again." %}</p>
+  {% if has_questions %}<div id="scan-levels">
+    <h3>{% trans "What each question measures" %}</h3>
+    <p>{% if source.0 == "file" %}{% blocktrans with file=source.1 %}LO and PO scores follow your file, {{ file }}.{% endblocktrans %}{% elif source.0 == "typed" %}{% trans "LO and PO scores follow the levels typed on the mark sheet. Your own file takes their place." %}{% else %}{% trans "There is no LO and PO file yet, so every LO of the exam gets the exam's total." %}{% endif %}</p>
+    <figure id="scan-flow" hidden><figcaption>{% trans "From the questions to the program outcomes, class means out of 100. A thicker line counts more. Point at a question or an outcome to follow its lines." %}</figcaption><div class="scroll"></div><p aria-live="polite"></p></figure>
+    <ol class="scan-steps">
+      <li><a class="action" href="{% url 'exam_levels_form' assessment.pk %}" download>{% trans "Download the Excel template" %}</a> {% trans "It has the questions of this exam." %}</li>
+      <li>{% trans "Fill in how much each question measures each LO, from 0 to 5." %}</li>
+      <li><button type="button" class="action" id="levels-add">{% if source.0 == "file" %}{% trans "Upload a newer file" %}{% else %}{% trans "Upload the LO and PO file" %}{% endif %}</button> {% trans "If yours is already filled in, start here." %}
+        <input type="file" id="levels-file" accept=".xlsx" hidden aria-label="{% trans "LO and PO file" %}"></li>
+    </ol>
+    <p><a class="action quiet" href="{% url 'mark_sheet' assessment.offering_id %}">{% trans "Or type the levels on the mark sheet" %}</a></p>
+  </div>{% endif %}
 </section>
+<p id="cell-why" role="tooltip" hidden></p>
 {{ board|json_script:"scan-board" }}
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>
+{% include "grading/_google_sheet.html" with defer=True %}
 <script src="{% static 'grading/scan_board.js' %}" defer></script>
 {% endblock %}

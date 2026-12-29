@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Sign in by email" %}, aculator{% endblock %}
+{% block content %}
+{% if sent %}
+<h1>{% trans "Look at your inbox" %}</h1>
+<p class="says" role="status">{% blocktrans %}If this address belongs to an instructor, a link is on its way. It works once, for {{ minutes }} minutes.{% endblocktrans %}</p>
+<div class="actions"><a class="action" href="{% url 'email_link' %}">{% trans "Send it again" %}</a></div>
+{% else %}
+<h1>{% trans "Sign in by email" %}</h1>
+<form method="post" action="{% url 'email_link' %}">
+  {% csrf_token %}
+  {% if form.errors %}<p class="problems" role="alert">{% trans "Type your email address." %}</p>{% endif %}
+  <div class="field">
+    <label for="id_email">{% trans "Your university email" %}</label>
+    <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" autocomplete="email" required>
+  </div>
+  <div class="actions"><button class="action large" type="submit">{% trans "Send me a link" %}</button></div>
+</form>
+{% endif %}
+{% endblock %}

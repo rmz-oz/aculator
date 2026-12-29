@@ -32,7 +32,7 @@ h1 { font-size: 20pt; margin: 10mm 0 2mm; }
 </style>
 </head>
 <body>
-<div class="toolbar"><button type="button" onclick="print()">{% trans "Print" %}</button> {% if strips %}{% blocktrans count counter=pages|length %}{{ counter }} label{% plural %}{{ counter }} labels{% endblocktrans %}{% else %}{% blocktrans count counter=pages|length %}{{ counter }} sheet{% plural %}{{ counter }} sheets{% endblocktrans %}{% endif %}{% if strips %}<a href="?">{% trans "Whole cover sheets" %}</a>{% else %}<a href="?strips=1">{% trans "Labels, six to a page" %}</a>{% endif %}</div>
+<div class="toolbar"><button type="button" onclick="print()">{% trans "Print" %}</button> {% if strips %}{% blocktrans count counter=pages|length %}{{ counter }} label{% plural %}{{ counter }} labels{% endblocktrans %}{% else %}{% blocktrans count counter=pages|length %}{{ counter }} sheet{% plural %}{{ counter }} sheets{% endblocktrans %}{% endif %}{% if strips %}<a href="?">{% trans "Whole cover sheets" %}</a>{% else %}<a href="?strips=1">{% trans "Labels, six to a page" %}</a>{% endif %}<a href="?strips=1&amp;first=18">{% trans "Labels of the first 18 students" %}</a></div>
 {% if strips %}
 {% for sheet in strip_pages %}
 <section class="page labels">

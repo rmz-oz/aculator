@@ -1,0 +1,18 @@
+{% load i18n l10n %}
+{# One outcome and the department's planned action; the key opens the text in place. #}
+<details class="job" id="action-{{ row.po.code }}"{% if action_saved == row.po.code %} open{% endif %}>
+  <summary><span><strong>{{ row.po.code }}</strong> {{ row.name }}</span><b class="{% if row.below %}below{% else %}po{% endif %}">{{ row.mean|default_if_none:"" }}</b>{% if row.action %}{% trans "Change the action" as say %}{% else %}{% trans "Write the action" as say %}{% endif %}{% include "grading/_job.html" with icon="edit" %}</summary>
+  <div class="job-body">
+  {% if row.text %}<p>{{ row.text }}</p>{% endif %}
+  {% if row.courses %}<p>{% blocktrans with term=row.term %}Lowest in {{ term }}:{% endblocktrans %} {% for c in row.courses %}<a href="{% url 'course_report' c.offering.pk %}">{{ c.offering.course.code }}</a> {{ c.mean }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  <form method="post" action="{% url 'po_action' %}">
+    {% csrf_token %}
+    <input type="hidden" name="program_outcome" value="{{ row.po.pk|unlocalize }}">
+    <label for="action-text-{{ row.po.code }}">{% trans "What will the department do about it?" %}</label>
+    <textarea id="action-text-{{ row.po.code }}" name="text" rows="2" maxlength="2000" placeholder="{% trans "For example: a second project milestone in CSE301, checked again next term" %}">{{ row.action.text|default:"" }}</textarea>
+    {% if row.action %}<p>{% if row.action.updated_by %}{% blocktrans with who=row.action.updated_by.get_full_name|default:row.action.updated_by.username when=row.action.updated_at|date:"j F Y" %}Written by {{ who }} on {{ when }}.{% endblocktrans %}{% else %}{% blocktrans with when=row.action.updated_at|date:"j F Y" %}Written on {{ when }}.{% endblocktrans %}{% endif %}{% if row.action.score_then is not None %} {% blocktrans with then=row.action.score_then %}The mean was {{ then }} then.{% endblocktrans %}{% endif %}</p>{% endif %}
+    {% if action_saved == row.po.code %}<p class="notice done" role="status">{% trans "Saved." %}</p>{% endif %}
+    <button class="action" type="submit">{% trans "Save" %}</button>
+  </form>
+  </div>
+</details>

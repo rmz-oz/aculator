@@ -1,0 +1,53 @@
+{% load i18n static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ assessment.offering.course.code }} {{ assessment.name }}, {% trans "on the projector" %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'grading/scan_stage.css' %}">
+</head>
+<body data-state="waiting">
+<main>
+  <header>
+    <h1>{{ assessment.offering.course.code }} {{ assessment.name }}</h1>
+    <p class="controls">
+      <button type="button" id="names" aria-pressed="false">{% trans "Show names" %}</button>
+      <button type="button" id="full">{% trans "Full screen" %}</button>
+      <a href="{% url 'scan_board' session.token %}">{% trans "Table" %}</a>
+    </p>
+  </header>
+
+  <section class="join" aria-label="{% trans "Join with a phone" %}">
+    <div class="qr">{{ phone_qr|safe }}</div>
+    <p>{% trans "Point a phone here" %}</p>
+  </section>
+
+  <section class="count" aria-live="polite"><span id="count">0</span> <span id="count-label"></span><span id="clock"></span></section>
+
+  <section class="ink" aria-label="{% trans "Last sheet" %}">
+    <p id="who"></p>
+    <div id="boxes"></div>
+  </section>
+
+  <section class="sums" aria-labelledby="sums-title">
+    <h2 id="sums-title">{% trans "The class" %}</h2>
+    <svg id="dots" role="img" aria-labelledby="dots-text"><title id="dots-text"></title></svg>
+  </section>
+
+  <section class="exam" aria-labelledby="exam-title">
+    <h2 id="exam-title">{% trans "Questions" %}</h2>
+    <div id="questions"></div>
+  </section>
+
+  <section class="outcomes" aria-labelledby="outcomes-title">
+    <h2 id="outcomes-title">{% trans "Program outcomes" %}</h2>
+    <div id="outcomes"></div>
+  </section>
+</main>
+{{ stage|json_script:"scan-stage" }}
+<script src="{% static 'grading/scan_stage.js' %}" defer></script>
+</body>
+</html>

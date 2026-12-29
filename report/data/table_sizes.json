@@ -1,0 +1,322 @@
+[
+ {
+  "name": "grade",
+  "kind": "p",
+  "rows": 8956,
+  "cols": 6,
+  "data": 720896,
+  "total": 2293760
+ },
+ {
+  "name": "student_component_scores",
+  "kind": "r",
+  "rows": 10631,
+  "cols": 5,
+  "data": 843776,
+  "total": 1400832
+ },
+ {
+  "name": "student_lo_scores",
+  "kind": "r",
+  "rows": 7223,
+  "cols": 4,
+  "data": 507904,
+  "total": 819200
+ },
+ {
+  "name": "cross_course_po_scores",
+  "kind": "r",
+  "rows": 4536,
+  "cols": 3,
+  "data": 311296,
+  "total": 475136
+ },
+ {
+  "name": "enrollment",
+  "kind": "r",
+  "rows": 2764,
+  "cols": 3,
+  "data": 147456,
+  "total": 425984
+ },
+ {
+  "name": "auth_user",
+  "kind": "r",
+  "rows": 589,
+  "cols": 11,
+  "data": 106496,
+  "total": 221184
+ },
+ {
+  "name": "assessmentloweight",
+  "kind": "r",
+  "rows": 478,
+  "cols": 4,
+  "data": 32768,
+  "total": 163840
+ },
+ {
+  "name": "auth_user_groups",
+  "kind": "r",
+  "rows": 589,
+  "cols": 3,
+  "data": 32768,
+  "total": 147456
+ },
+ {
+  "name": "lopoweight",
+  "kind": "r",
+  "rows": 406,
+  "cols": 4,
+  "data": 24576,
+  "total": 122880
+ },
+ {
+  "name": "assessment",
+  "kind": "r",
+  "rows": 296,
+  "cols": 8,
+  "data": 32768,
+  "total": 114688
+ },
+ {
+  "name": "coursesyllabus",
+  "kind": "r",
+  "rows": 10,
+  "cols": 4,
+  "data": 57344,
+  "total": 90112
+ },
+ {
+  "name": "courseoffering",
+  "kind": "r",
+  "rows": 76,
+  "cols": 6,
+  "data": 16384,
+  "total": 81920
+ },
+ {
+  "name": "learningoutcome",
+  "kind": "r",
+  "rows": 219,
+  "cols": 4,
+  "data": 32768,
+  "total": 81920
+ },
+ {
+  "name": "courseoffering_instructors",
+  "kind": "r",
+  "rows": 99,
+  "cols": 3,
+  "data": 8192,
+  "total": 73728
+ },
+ {
+  "name": "auth_permission",
+  "kind": "r",
+  "rows": 124,
+  "cols": 4,
+  "data": 16384,
+  "total": 65536
+ },
+ {
+  "name": "poaction",
+  "kind": "r",
+  "rows": 1,
+  "cols": 6,
+  "data": 16384,
+  "total": 65536
+ },
+ {
+  "name": "pocomponent",
+  "kind": "r",
+  "rows": 11,
+  "cols": 4,
+  "data": 16384,
+  "total": 65536
+ },
+ {
+  "name": "programoutcome",
+  "kind": "r",
+  "rows": 11,
+  "cols": 3,
+  "data": 16384,
+  "total": 65536
+ },
+ {
+  "name": "auth_group",
+  "kind": "r",
+  "rows": 3,
+  "cols": 2,
+  "data": 8192,
+  "total": 57344
+ },
+ {
+  "name": "course",
+  "kind": "r",
+  "rows": 18,
+  "cols": 6,
+  "data": 8192,
+  "total": 57344
+ },
+ {
+  "name": "planitem",
+  "kind": "r",
+  "rows": 60,
+  "cols": 9,
+  "data": 8192,
+  "total": 57344
+ },
+ {
+  "name": "scansession",
+  "kind": "r",
+  "rows": 0,
+  "cols": 8,
+  "data": 8192,
+  "total": 49152
+ },
+ {
+  "name": "django_content_type",
+  "kind": "r",
+  "rows": 31,
+  "cols": 3,
+  "data": 8192,
+  "total": 40960
+ },
+ {
+  "name": "questionscore",
+  "kind": "r",
+  "rows": 0,
+  "cols": 6,
+  "data": 0,
+  "total": 40960
+ },
+ {
+  "name": "term",
+  "kind": "r",
+  "rows": 10,
+  "cols": 3,
+  "data": 8192,
+  "total": 40960
+ },
+ {
+  "name": "auth_group_permissions",
+  "kind": "r",
+  "rows": 0,
+  "cols": 3,
+  "data": 0,
+  "total": 32768
+ },
+ {
+  "name": "auth_user_user_permissions",
+  "kind": "r",
+  "rows": 0,
+  "cols": 3,
+  "data": 0,
+  "total": 32768
+ },
+ {
+  "name": "coursefile",
+  "kind": "r",
+  "rows": 0,
+  "cols": 10,
+  "data": 8192,
+  "total": 32768
+ },
+ {
+  "name": "department_po_means",
+  "kind": "m",
+  "rows": 10,
+  "cols": 3,
+  "data": 16384,
+  "total": 32768
+ },
+ {
+  "name": "django_admin_log",
+  "kind": "r",
+  "rows": 0,
+  "cols": 8,
+  "data": 8192,
+  "total": 32768
+ },
+ {
+  "name": "django_migrations",
+  "kind": "r",
+  "rows": 51,
+  "cols": 4,
+  "data": 16384,
+  "total": 32768
+ },
+ {
+  "name": "django_session",
+  "kind": "r",
+  "rows": 0,
+  "cols": 3,
+  "data": 8192,
+  "total": 32768
+ },
+ {
+  "name": "gradechange",
+  "kind": "r",
+  "rows": 0,
+  "cols": 7,
+  "data": 8192,
+  "total": 32768
+ },
+ {
+  "name": "scansheet",
+  "kind": "r",
+  "rows": 0,
+  "cols": 11,
+  "data": 8192,
+  "total": 32768
+ },
+ {
+  "name": "authtoken_token",
+  "kind": "r",
+  "rows": 0,
+  "cols": 3,
+  "data": 0,
+  "total": 24576
+ },
+ {
+  "name": "headrequest",
+  "kind": "r",
+  "rows": 0,
+  "cols": 6,
+  "data": 0,
+  "total": 40960
+ },
+ {
+  "name": "markreminder",
+  "kind": "r",
+  "rows": 0,
+  "cols": 4,
+  "data": 0,
+  "total": 24576
+ },
+ {
+  "name": "seenscores",
+  "kind": "r",
+  "rows": 0,
+  "cols": 4,
+  "data": 8192,
+  "total": 24576
+ },
+ {
+  "name": "graduatingstudent",
+  "kind": "r",
+  "rows": 0,
+  "cols": 3,
+  "data": 0,
+  "total": 40960
+ },
+ {
+  "name": "departmenttarget",
+  "kind": "r",
+  "rows": 0,
+  "cols": 5,
+  "data": 0,
+  "total": 24576
+ }
+]

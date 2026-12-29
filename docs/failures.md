@@ -85,7 +85,25 @@ With `DB_PORT=5433` (README), use port 5433 in the URL. This is also the plan fo
 
 ## Replication
 
-The free plan has one database and no replica, so we describe it instead of running it.
+The free plan has one database and no replica, so the live site runs without one. `scripts/replication_demo.sh` shows it
+on one computer, with aculator's own tables and generated grades, on two PostgreSQL servers of its own (ports 5441 and
+5442), so the database of the app is not touched:
+
+```
+scripts/replication_demo.sh setup   # master, demo data, slave
+scripts/replication_demo.sh run     # Enter goes to the next step
+scripts/replication_demo.sh stop
+```
+
+1. A grade is written to the master and arrives at the slave.
+2. The slave refuses a write.
+3. The master crashes, the slave still answers.
+4. The slave is promoted and takes writes.
+5. aculator refreshes its scores on the new master.
+
+The script stops with an error if a step does not do this. After a run the slave is the master, so `setup` comes first
+again. It needs the PostgreSQL programs on the `PATH`, not Docker. The takeover is started by hand; nothing watches the
+master.
 
 PostgreSQL streaming replication: the primary writes every change to its write-ahead log (WAL) first, and a standby
 server receives the WAL over a connection and applies it, so it holds a copy that is seconds behind or, with

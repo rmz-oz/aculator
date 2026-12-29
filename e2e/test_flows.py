@@ -80,7 +80,8 @@ class BrowserFlowTests(StaticLiveServerTestCase):
 
     def log_in(self, username, next_url=""):
         self.page.goto(f"{self.live_server_url}{reverse('login')}?next={next_url}")
-        self.page.get_by_label("Username").fill(username)
+        self.page.get_by_label("Email").fill(username)
+        self.page.keyboard.press("Enter")
         self.page.get_by_label("Password").fill(PASSWORD)
         self.page.get_by_role("button", name="Sign in").click()
 
@@ -89,6 +90,7 @@ class BrowserFlowTests(StaticLiveServerTestCase):
 
     def po1_cell(self):
         """Elif's cell in the PO1 column, found by the header text, not by position."""
+        expect(self.page.locator("thead th", has_text="PO1").first).to_be_visible()  # the report has opened
         headers = self.page.locator("thead th").all_inner_texts()
         column = [h.strip() for h in headers].index("PO1")
         row = self.page.get_by_role("row").filter(has_text="Demir")
@@ -119,16 +121,17 @@ class BrowserFlowTests(StaticLiveServerTestCase):
     def test_wrong_password_stays_on_the_sign_in_page(self):
         self.page.goto(self.live_server_url + reverse("login"))
         self.shot("0-sign-in")
-        self.page.get_by_label("Username").fill("ayse")
+        self.page.get_by_label("Email").fill("ayse")
+        self.page.get_by_role("button", name="Continue").click()
         self.page.get_by_label("Password").fill("not-the-password")
         self.page.get_by_role("button", name="Sign in").click()
 
-        expect(self.page.get_by_role("alert")).to_have_text("Wrong username or password.")
+        expect(self.page.get_by_role("alert")).to_have_text("Wrong email or password.")
 
     def test_instructor_imports_grades_with_preview_and_absence(self):
         self.log_in("ayse")
 
-        expect(self.page.get_by_role("heading", level=1)).to_have_text("Your courses")
+        expect(self.page.locator("h1, .bubble h2", has_text="Hello").first).to_be_visible()
         self.shot("5-instructor-home")
         self.page.get_by_role("link", name="Import grades for CSE311 Midterm").click()
 
@@ -179,7 +182,7 @@ class BrowserFlowTests(StaticLiveServerTestCase):
         expect(score_cells.nth(0)).to_have_text("12,5")
         expect(score_cells.nth(1)).to_have_text("abc")
 
-        save_button = self.page.get_by_role("button", name="Save pasted grades")
+        save_button = self.page.get_by_role("button", name="Save the marks")
         status = self.page.locator("#paste-grades-status")
         save_button.click()
 
@@ -233,7 +236,7 @@ class BrowserFlowTests(StaticLiveServerTestCase):
         expect(editor).to_be_focused()
         editor.fill("57")
         editor.press("Enter")
-        self.page.get_by_role("button", name="Save pasted grades").click()
+        self.page.get_by_role("button", name="Save the marks").click()
 
         expect(self.page.locator("#paste-grades-status")).to_have_text("2 grades saved.")
         grades = Grade.objects.filter(assessment=self.midterm)
@@ -243,7 +246,7 @@ class BrowserFlowTests(StaticLiveServerTestCase):
     def test_head_sees_the_report_but_cannot_import(self):
         self.log_in("head")
 
-        expect(self.page.get_by_role("heading", level=1)).to_have_text("Every course in the department")
+        expect(self.page.locator("h1, .bubble h2", has_text="Hello").first).to_be_visible()
         expect(self.page.get_by_role("link", name="Import grades for CSE311 Midterm")).to_have_count(0)
         response = self.page.goto(self.live_server_url + reverse("grade_import", args=[self.midterm.pk]))
         self.assertEqual(response.status, 404)
@@ -251,7 +254,7 @@ class BrowserFlowTests(StaticLiveServerTestCase):
     def test_student_signs_in_to_their_profile_and_not_the_report(self):
         self.log_in("elif")
 
-        expect(self.page.get_by_role("heading", level=1)).to_have_text("Elif Demir")
+        expect(self.page.get_by_role("heading", level=1)).to_have_text("Hello, Elif")
         expect(self.page.locator(".outcome").first).to_contain_text("PO1")
         expect(self.page.locator("[data-ring='ring-PO1'] svg")).to_be_visible()
         self.shot("10-student-profile")

@@ -8,12 +8,19 @@ materialized view, refreshed at the end of every refresh_scores() call.
 
 from django.db import connections, transaction
 
+from . import question_scores
+
 SCORE_TABLES = (
     "student_lo_scores",
     "student_component_scores",
     "cross_course_po_scores",
     "department_po_means",
 )
+
+
+# The lock refresh_scores() takes in SQL, taken before the question scores are compared: two refreshes at once
+# would otherwise both add the same rows. Taking it twice in one transaction is allowed.
+LOCK = "SELECT pg_advisory_xact_lock(hashtext('grading.refresh_scores'))"
 
 
 def refresh_scores(offerings, students=(), using="default"):
@@ -25,6 +32,8 @@ def refresh_scores(offerings, students=(), using="default"):
     courses that share students fail with a serialization error.
     """
     with transaction.atomic(using=using), connections[using].cursor() as cursor:
+        cursor.execute(LOCK)
+        question_scores.sync(offerings)
         cursor.execute(
             "SELECT refresh_scores(%s::bigint[], %s::bigint[])",
             [sorted(offerings), sorted(students)],
@@ -38,4 +47,6 @@ def refresh_materialized_views(using="default"):
     backup) and for `manage.py refresh_materialized_views`.
     """
     with transaction.atomic(using=using), connections[using].cursor() as cursor:
+        cursor.execute(LOCK)
+        question_scores.sync()
         cursor.execute("SELECT refresh_all_scores()")

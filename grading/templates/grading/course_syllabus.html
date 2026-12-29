@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ code }} {% trans "Syllabus" %}, aculator{% endblock %}
+{% block content %}
+<article class="syllabus">
+<div class="titled">{% trans "Back to the calendar" as label %}{% include "grading/_back.html" with url=back label=label %}<h1>{{ code }} {{ offering.course.name }}</h1></div>
+{% if advice %}<section class="skills desk" aria-label="{% trans "Your assistant" %}">
+  <canvas class="calculator" aria-hidden="true" data-solo="big" data-dress="none"></canvas>
+  <div class="desk-talk"><div class="bubble" aria-live="polite"><h2>{{ advice.title }}</h2><p>{{ advice.line }}</p></div>
+  <div class="talk-next">{% if advice.page %}<a class="action" href="{% url advice.page offering.pk %}">{% trans "Which exam measures what" %}</a>{% elif advice.part %}<button type="button" class="action" data-edit="{{ advice.part }}">{% trans "Go there" %}</button>{% endif %}<a class="action" href="{% url 'mark_sheet' offering.pk %}">{% trans "Mark sheet" %}</a></div></div>
+</section>{% endif %}
+{% if syllabus.files %}<p class="syllabus-files">{% for file in syllabus.files %}<a class="action" href="{% url 'course_file' file.pk %}" target="_blank" rel="noopener">{% trans "Open the instructor's syllabus" %}{% if syllabus.files|length > 1 %}, {{ file.name }}{% endif %}</a>{% endfor %}</p>{% endif %}
+{% if syllabus.called %}<p>{% blocktrans with name=syllabus.called %}The university's catalogue calls this course {{ name }}.{% endblocktrans %}</p>{% endif %}
+{% if can_upload %}<section data-part="objective"><h2>{% trans "What the course is about" %}{% if can_upload %}<button type="button" class="gicon" data-edit="objective" title="{% trans "Edit what the course is about" %}" aria-label="{% trans "Edit what the course is about" %}"><svg class="icon" aria-hidden="true"><use href="{% static 'grading/icons.svg' %}#edit"/></svg></button>{% endif %}</h2><div class="part"><p class="aim">{{ syllabus.objective }}</p></div></section>{% elif syllabus.objective %}<p class="aim">{{ syllabus.objective }}</p>{% endif %}
+<dl class="syllabus-facts">
+  <div><dt>{% trans "Term" %}</dt><dd>{{ offering.term }}</dd></div>
+  <div><dt>{% trans "ECTS" %}</dt><dd>{{ offering.ects }}</dd></div>
+  {% if syllabus.prerequisite %}<div><dt>{% trans "Before this course" %}</dt><dd>{{ syllabus.prerequisite }}</dd></div>{% endif %}
+</dl>
+<div class="syllabus-two">
+  {% if syllabus.weeks or can_upload %}<section aria-labelledby="s-weeks" data-part="weeks"><h2><span id="s-weeks">{% trans "Weeks" %}</span>{% if can_upload %}<button type="button" class="gicon" data-edit="weeks" title="{% trans "Edit the weeks" %}" aria-label="{% trans "Edit the weeks" %}"><svg class="icon" aria-hidden="true"><use href="{% static 'grading/icons.svg' %}#edit"/></svg></button>{% endif %}</h2>
+  <div class="part"><ol class="syllabus-weeks">{% for w in syllabus.weeks %}<li><b>{{ w.week|default_if_none:"" }}</b><span>{{ w.topic }}</span>{% if w.date %}<time datetime="{{ w.date|date:"Y-m-d" }}">{{ w.date|date:"j M" }}</time>{% endif %}</li>{% endfor %}</ol></div></section>{% endif %}
+  <div>
+  {% if syllabus.grading or can_upload %}<section aria-labelledby="s-grading" data-part="grading"><h2><span id="s-grading">{% trans "How it is graded" %}</span>{% if can_upload %}<button type="button" class="gicon" data-edit="grading" title="{% trans "Edit how it is graded" %}" aria-label="{% trans "Edit how it is graded" %}"><svg class="icon" aria-hidden="true"><use href="{% static 'grading/icons.svg' %}#edit"/></svg></button>{% endif %}</h2>
+  <div class="part"><ul class="syllabus-grading">{% for g in syllabus.grading %}<li><span>{% if g.count %}{{ g.count }} × {% endif %}{{ g.name }}{% if g.date %}, {{ g.date|date:"j F" }}{% endif %}</span><b>{% blocktrans with n=g.percent|floatformat %}{{ n }}%{% endblocktrans %}</b></li>{% endfor %}</ul></div></section>{% endif %}
+  {% if syllabus.outcomes or can_upload %}<section aria-labelledby="s-outcomes" data-part="outcomes"><h2><span id="s-outcomes">{% trans "What you will learn" %}</span>{% if can_upload %}<button type="button" class="gicon" data-edit="outcomes" title="{% trans "Edit what they will learn" %}" aria-label="{% trans "Edit what they will learn" %}"><svg class="icon" aria-hidden="true"><use href="{% static 'grading/icons.svg' %}#edit"/></svg></button>{% endif %}</h2>
+  <div class="part"><ul>{% for text in syllabus.outcomes %}<li>{{ text }}</li>{% endfor %}</ul></div></section>{% endif %}
+  {% if syllabus.reading or can_upload %}<section aria-labelledby="s-reading" data-part="reading"><h2><span id="s-reading">{% trans "Books and sources" %}</span>{% if can_upload %}<button type="button" class="gicon" data-edit="reading" title="{% trans "Edit the books and sources" %}" aria-label="{% trans "Edit the books and sources" %}"><svg class="icon" aria-hidden="true"><use href="{% static 'grading/icons.svg' %}#edit"/></svg></button>{% endif %}</h2>
+  <div class="part"><ul>{% for text in syllabus.reading %}<li>{{ text|urlize }}</li>{% endfor %}</ul></div></section>{% endif %}
+  </div>
+</div>
+{% if not syllabus.catalogue and not syllabus.files and not syllabus.weeks and not syllabus.grading %}<p>{% if can_upload %}{% trans "There is no syllabus yet. Drop it on the calendar page and it will be here." %}{% else %}{% trans "There is no syllabus yet." %}{% endif %}</p>{% endif %}
+{% if syllabus.catalogue %}<p class="source">{% if syllabus.all_catalogue %}{% blocktrans with day=syllabus.updated %}From the university's course catalogue, updated on {{ day }}.{% endblocktrans %}{% else %}{% blocktrans with day=syllabus.updated %}The course's own plan and marks come first; the rest is from the university's course catalogue, updated on {{ day }}.{% endblocktrans %}{% endif %}</p>{% endif %}
+</article>
+{% if can_upload %}{% csrf_token %}{{ editable|json_script:"syllabus-data" }}
+<script type="application/json" id="syllabus-words">{"url": "{% url 'syllabus_save' offering.pk %}", "icons": "{% static 'grading/icons.svg' %}", "show": "{{ code }}", "save": "{% trans "Save" %}", "back": "{% trans "Back" %}", "remove": "{% trans "Remove {what}" %}", "failed": "{% trans "That did not work. Try again." %}", "topic": "{% trans "Topic" %}", "day": "{% trans "Day" %}", "name": "{% trans "Name" %}", "share": "{% trans "Share of the course (%)" %}", "together": "{% trans "Together: {n}%" %}", "text": "{% trans "Text" %}",
+"add": {"weeks": "{% trans "Add a week" %}", "grading": "{% trans "Add an exam or homework" %}", "outcomes": "{% trans "Add an outcome" %}", "reading": "{% trans "Add a book" %}"}}</script>{% endif %}
+{% endblock %}
+{% block scripts %}{% if can_upload %}<script src="{% static 'grading/syllabus.js' %}"></script>
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>{% endif %}{% endblock %}

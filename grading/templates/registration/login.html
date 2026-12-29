@@ -1,30 +1,79 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% trans "Sign in" %}, aculator{% endblock %}
+{% block wordmark %}<h1 class="wordmark">{% include "grading/logo.html" %}</h1>{% endblock %}
 {% block content %}
 <div class="signin">
-  <div>
-    <h1>{% trans "Program outcomes, from every grade." %}</h1>
-    <p class="lede">{% trans "Instructors import assessment grades. Every learning outcome and program outcome score follows from them, with no rounding until the number is shown." %}</p>
+  <div class="gate">
+    <form method="post" action="{% url 'login' %}" id="signin"{% if demo_roles %} data-demo="{% for slug, label, first, username in demo_roles %}{{ first|lower }} {% endfor %}"{% endif %} data-home="{% url 'home' %}" data-step="{% if form.errors and form.username.value %}password{% else %}name{% endif %}" novalidate>
+      {% csrf_token %}
+      {% if form.errors %}
+        <p class="problems" role="alert">{% trans "Wrong email or password." %}</p>
+      {% endif %}
+      <div class="step">
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">{% trans "Email" %}</label>
+          <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+                 value="{{ form.username.value|default:'' }}" autocomplete="{% if demo_roles %}off{% else %}username{% endif %}" autocapitalize="none" inputmode="email" spellcheck="false" placeholder="{% trans "name@acibadem.edu.tr" %}" required>
+        </div>
+        <div class="actions js-only"><button class="send" type="submit"><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="next" %}</span><span class="sr-only">{% trans "Continue" %}</span></button></div>
+      </div>
+      <div class="step">
+        <p class="signin-who js-only"><strong id="signin-who"></strong> <button class="action quiet" type="button" id="signin-back">{% trans "Not you?" %}</button></p>
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}">{% trans "Password" %}</label>
+          <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
+                 autocomplete="current-password" required>
+          <button class="reveal js-only" type="button" aria-pressed="false" aria-label="{% trans "Show what you type" %}">{% include "grading/icon.html" with name="eye" %}</button>
+        </div>
+        <div class="actions"><button class="send" type="submit"><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="next" %}</span><span class="sr-only">{% trans "Sign in" %}</span></button></div>
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+    </form>
+    {# An email address that is not of the demo asks for a link instead of a password (signin.js). #}
+    {% if email_sign_in %}<form hidden id="by-email" method="post" action="{% url 'email_link' %}">{% csrf_token %}<input type="hidden" name="email"></form>{% endif %}
   </div>
-  <form method="post" action="{% url 'login' %}" novalidate>
-    {% csrf_token %}
-    {% if form.errors %}
-      <p class="problems" role="alert">{% trans "Wrong username or password." %}</p>
-    {% endif %}
-    <div class="field">
-      <label for="{{ form.username.id_for_label }}">{% trans "Username" %}</label>
-      <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
-             value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" autofocus required>
+  <div class="scene">
+    {# The campus from its front gate, drawn from the building itself (campus.js: the clock, the lights and the flag). #}
+    <div class="backdrop" aria-hidden="true" data-night="{% static 'grading/campus-night.webp' %}" data-unlit="{% static 'grading/campus-unlit.webp' %}">
+      <div class="frame">
+        <div class="daylight"></div><div class="night"></div>
+        <svg class="beam" viewBox="0 0 2880 1800">
+          <defs>
+            <linearGradient id="pole"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#DDE6F7"/><stop offset="1" stop-color="#8FA6D2"/></linearGradient>
+            <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E6EEFF" stop-opacity="0.75"/><stop offset="0.55" stop-color="#C9D9FF" stop-opacity="0.26"/><stop offset="1" stop-color="#C9D9FF" stop-opacity="0"/></linearGradient>
+            <filter id="soft" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+          </defs>
+          <g class="beam-light"><path d="M2297 1306L2236 670H2580L2317 1306Z" fill="url(#beam)" filter="url(#soft)"/><ellipse cx="2307" cy="1305" rx="18" ry="6" fill="#FFFFFF"/></g>
+          <g class="pole"><rect x="2275" y="700" width="10" height="609" fill="url(#pole)"/><circle cx="2280" cy="696" r="10" fill="url(#pole)"/></g>
+        </svg>
+        <canvas class="flag"></canvas>
+        <svg class="tower-clock" viewBox="0 0 2880 1800"><g><path d="M0 9V-38"/></g><g><path d="M0 11V-56"/></g></svg>
+      </div>
     </div>
-    <div class="field">
-      <label for="{{ form.password.id_for_label }}">{% trans "Password" %}</label>
-      <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
-             autocomplete="current-password" required>
+    <div class="talk">
+      {# What they say. Answers are also announced; the rest is decoration. #}
+      <p id="says" aria-hidden="true" data-bye="{% trans "Goodbye, see you soon." %}" data-greet="{% trans "Hello!" %}" data-countdown="{% trans "Ready for the new year?" %}" data-sled="{% trans "One ride and we are back." %}" data-gift="{% trans "We brought you something." %}" data-nap="{% trans "We will take a nap." %}" data-reading="{% trans "We are reading." %}" data-password="{% trans "Hello NAME. Type your password, we are not looking." %}" data-again="{% trans "Let us try once more." %}" data-caps="{% trans "Caps Lock is on." %}" data-thinking="{% trans "We are thinking." %}" data-turn="{% trans "Your turn, ask us" %}" data-unknown="{% trans "We do not know that one." %}">{% if not form.errors %}{% trans "Hello!" %}{% endif %}</p>
+      <p id="answer" class="sr-only" role="status"></p>
+      <p class="ask-link"><a id="ask-link" hidden target="_blank" rel="noopener">{% trans "Open the page" %}</a></p>
+      <form id="ask" hidden data-bank="{% static 'grading/answers.json' %}">
+        <label class="sr-only" for="ask-text">{% trans "Ask us" %}</label>
+        <input type="text" id="ask-text" autocomplete="off" maxlength="200" placeholder="{% trans "What is a program outcome (PO)?" %}">
+        <button class="send" type="submit"><span class="key blue" aria-hidden="true">{% include "grading/icon.html" with name="next" %}</span><span class="sr-only">{% trans "Ask" %}</span></button>
+      </form>
     </div>
-    <input type="hidden" name="next" value="{{ next }}">
-    <div class="actions"><button class="action large" type="submit">{% trans "Sign in" %}</button></div>
-  </form>
-  {% if demo_roles %}{% trans "Demo, sign in as" as demo_label %}{% include "grading/demo_switch.html" with label=demo_label %}{% endif %}
+    {# What their screens say while a password is typed. #}
+    {% trans "NOT LOOKING" as not_looking %}{% trans "ME NEITHER" as me_neither %}{% trans "SAW NOTHING" as saw_nothing %}{% trans "3RD LETTER?" as third %}{% trans "KIDDING" as joke %}{% trans "SECRET" as secret %}{% trans "TOP SECRET" as top_secret %}{% trans "OH NO" as oh_no %}{% trans "RUN" as run %}{% trans "NOPE" as wrong %}{% trans "NOT ME" as not_me %}{% trans "TEA?" as tea %}{% trans "WELCOME" as welcome %}{% trans "BYE BYE" as bye %}{% trans "TOO LOUD" as loud %}{% trans "FORGOT IT?" as forgot %}
+    <canvas data-words='{"not_looking": "{{ not_looking }}", "me_neither": "{{ me_neither }}", "saw_nothing": "{{ saw_nothing }}", "third": "{{ third }}", "joke": "{{ joke }}", "secret": "{{ secret }}", "top_secret": "{{ top_secret }}", "oh_no": "{{ oh_no }}", "run": "{{ run }}", "wrong": "{{ wrong }}", "not_me": "{{ not_me }}", "tea": "{{ tea }}", "welcome": "{{ welcome }}", "bye": "{{ bye }}", "loud": "{{ loud }}", "forgot": "{{ forgot }}"}'
+            class="calculator{% if winter and not form.errors %} winter{% endif %}" aria-hidden="true" data-show='{"text": "0"{% if form.errors %}, "tone": "low"{% endif %}}'></canvas>
+  </div>
 </div>
 {% endblock %}
+
+{% block scripts %}
+<script src="{% static 'grading/campus.js' %}"></script>
+<script src="{% static 'grading/ask.js' %}"></script>
+<script src="{% static 'grading/signin.js' %}"></script>
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/newyear.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>{% endblock %}

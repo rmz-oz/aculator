@@ -1,0 +1,5 @@
+{% load i18n %}
+<details class="syllabuses why" id="syllabuses">
+  <summary class="key-link hint"><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="book" %}</span>{% trans "Syllabuses" %}</summary>
+  <ul>{% for row in syllabuses %}<li>{% if row.known %}<a href="{% url 'course_syllabus' row.offering.pk %}"><b>{{ row.offering.course.code }}</b> {{ row.offering.course.name }}</a>{% else %}<span><b>{{ row.offering.course.code }}</b> {{ row.offering.course.name }}, {% trans "no syllabus yet" %}</span>{% endif %}{% if role == "Head of department" %} <a class="sheet-link" href="{% url 'mark_sheet' row.offering.pk %}">{% trans "Mark sheet" %}<span class="sr-only">, {{ row.offering.course.code }}</span></a>{% endif %}</li>{% endfor %}</ul>
+</details>

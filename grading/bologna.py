@@ -18,6 +18,7 @@ import re
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
+from html import unescape
 from html.parser import HTMLParser
 
 from django.conf import settings
@@ -236,3 +237,80 @@ def fetch_course(code, lang="en"):
         raise CatalogueError(_("%(code)s is not in the course catalogue of this program.") % {"code": code})
     query = urllib.parse.urlencode({"curCourse": course_id, "lang": lang})
     return parse_course_page(_get(f"{settings.BOLOGNA_URL}progCourseDetails.aspx?{query}"))
+
+
+# The whole page, for the syllabus of a course (course_syllabus.py). Names of people are left out here too.
+
+LABELS = {
+    "en": {"objective": ("Objectives of the Course", "Course Content"), "content": ("Course Content", "Course Methods and Techniques"),
+           "prerequisite": ("Prerequisites and co-requisities", "Course Coordinator"), "reading": ("Recommended or Required Reading", "Course Category")},
+    "tr": {"objective": ("Dersin Amacı", "Dersin İçeriği"), "content": ("Dersin İçeriği", "Dersin Yöntem ve Teknikleri"),
+           "prerequisite": ("Ön Koşulları", "Dersin Koordinatörü"), "reading": ("Ders Kaynakları", "Ders Yapısı")},
+}
+READING_LABELS = {"resources", "kaynaklar", "lecture notes", "course notes", "ders notları"}
+TURKISH = re.compile("[çğışöüÇĞİŞÖÜ]")
+
+
+class _Text(HTMLParser):
+    """The words of a page, one string per piece of text."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.pieces, self._hidden = [], False
+
+    def handle_starttag(self, tag, attrs):
+        self._hidden = tag in ("script", "style")
+
+    def handle_endtag(self, tag):
+        self._hidden = False
+
+    def handle_data(self, data):
+        text = " ".join(unescape(data).split())
+        if text and not self._hidden:
+            self.pieces.append(text)
+
+
+def parse_course_details(html, lang):
+    """What a student looks for in a syllabus: the aim, the weeks, how it is graded, the reading and the outcomes."""
+    course = parse_course_page(html)
+    tables, words = _Tables(), _Text()
+    tables.feed(html)
+    words.feed(html)
+    found = {"title": unescape(course.title), "ects": course.ects, "outcomes": [unescape(text) for text in course.los]}
+    info = tables.tables.get("grdDers", {"rows": []})["rows"]
+    found["updated"] = info[1][-1]["text"] if len(info) > 1 and info[1] and re.fullmatch(r"\d\d\.\d\d\.\d{4}", info[1][-1]["text"]) else ""
+    for key, (first, last) in LABELS[lang].items():
+        try:
+            start = words.pieces.index(first) + 1
+            pieces = words.pieces[start:words.pieces.index(last, start)]
+        except ValueError:
+            pieces = []
+        found[key] = list(dict.fromkeys(p for p in pieces if p.casefold() not in READING_LABELS)) if key == "reading" else " ".join(pieces).strip("() ")
+    found["weeks"] = []
+    rows = [[unescape(cell["text"]) for cell in row] for row in tables.tables.get("grdDersKonu", {"rows": []})["rows"][1:]]
+    rows = [cells for cells in rows if len(cells) > 1 and cells[0].isdigit()]
+    column = 1
+    if lang == "en" and sum(bool(TURKISH.search(cells[1])) for cells in rows) > len(rows) / 2:
+        # Some courses keep the English topics in another column of the same table.
+        column = next((c for c in range(2, max(map(len, rows))) if sum(len(cells) > c and bool(cells[c]) for cells in rows) > len(rows) / 2), 1)
+    for cells in rows:
+        topic = (cells[column] if len(cells) > column else "") or cells[1]
+        if topic:
+            found["weeks"].append({"week": int(cells[0]), "topic": topic})
+    found["grading"] = []
+    # Written as: Midterm | 1 | % | 35
+    for name, count, sign, share in zip(words.pieces, words.pieces[1:], words.pieces[2:], words.pieces[3:], strict=False):
+        if sign == "%" and count.isdigit() and share.isdigit() and name.casefold() not in ("total", "toplam"):
+            found["grading"].append({"name": name, "count": int(count), "percent": int(share)})
+    return found
+
+
+def fetch_details(code):
+    """{"en": details, "tr": details} of a course, and its page as fetch_course gives it."""
+    page = {}
+    for lang in LABELS:
+        course_id = _course_ids(lang).get(code.replace(" ", "").upper())
+        if course_id is None:
+            raise CatalogueError(_("%(code)s is not in the course catalogue of this program.") % {"code": code})
+        page[lang] = _get(f"{settings.BOLOGNA_URL}progCourseDetails.aspx?{urllib.parse.urlencode({'curCourse': course_id, 'lang': lang})}")
+    return {lang: parse_course_details(html, lang) for lang, html in page.items()}, parse_course_page(page["en"])

@@ -1,10 +1,9 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% blocktrans with code=offering.course.code %}{{ code }} assessment weights{% endblocktrans %}, aculator{% endblock %}
 {% block content %}
-<p class="eyebrow"><a href="{% url 'course_report' offering.pk %}">{{ offering.course.code }} {{ offering.course.name }}</a>, {{ offering.term }}</p>
-<h1>{% trans "Which assessment measures which learning outcome" %}</h1>
-<p class="lede">{% blocktrans %}Each LO score is the weighted mean of the assessments that measure it. Weights are relative within an LO: 30 and 70 count the same as 3 and 7. Leave a cell empty when the assessment does not measure that LO.{% endblocktrans %}</p>
+{% url "course_report" offering.pk as back %}{% blocktrans with code=offering.course.code asvar back_label %}Back to {{ code }}{% endblocktrans %}
+<div class="titled">{% include "grading/_back.html" with url=back label=back_label %}<h1>{% blocktrans with code=offering.course.code %}Which {{ code }} assessment measures which learning outcome{% endblocktrans %}</h1></div>
 
 {% if errors %}
 <section class="problems" role="alert" aria-labelledby="problems-title">
@@ -13,6 +12,7 @@
 </section>
 {% endif %}
 {% if saved %}
+<canvas class="calculator" aria-hidden="true" data-show='{"text": "=", "act": "balance"}'></canvas>
 <p class="notice done" role="status">{% trans "Weights saved." %} <a href="{% url 'course_report' offering.pk %}">{% trans "Open the class report" %}</a>.</p>
 {% endif %}
 
@@ -38,7 +38,14 @@
     </tbody>
   </table>
   </div>
-  <div class="actions"><button class="action large" type="submit">{% trans "Save weights" %}</button></div>
+  <details class="why"><summary>{% trans "How the weights work" %}</summary><p>{% blocktrans %}Each LO score is the weighted mean of the assessments that measure it. Weights are relative within an LO: 30 and 70 count the same as 3 and 7. Leave a cell empty when the assessment does not measure that LO.{% endblocktrans %}</p></details>
+  <div class="actions"><button class="key-link" type="submit" data-busy="{% trans "Saving" %}"><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="check" %}</span>{% trans "Save weights" %}</button>
+    <a class="key-link" href="{% url 'mark_sheet' offering.pk %}"><span class="key" aria-hidden="true">{% include "grading/icon.html" with name="sheet" %}</span>{% trans "See them in the mark sheet" %}</a></div>
 </form>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}{% if saved %}
+<script src="{% static 'vendor/three-0.188.0.subset.min.js' %}" defer></script>
+<script src="{% static 'grading/calculator.js' %}" defer></script>{% endif %}
 {% endblock %}

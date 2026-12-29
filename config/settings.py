@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+import sys
+import tempfile
 from pathlib import Path
 
 import dj_database_url
@@ -56,6 +58,14 @@ if ON_RENDER:
     # A month; no includeSubDomains, onrender.com is not ours.
     SECURE_HSTS_SECONDS = 30 * 24 * 3600
 
+# The state before an uploaded form is kept for taking it back. The web server runs in several processes, so it lies in
+# a file they all reach; tests keep it in memory.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    "undo": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "undo"} if "test" in sys.argv else
+            {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache", "LOCATION": Path(tempfile.gettempdir()) / "aculator-undo"},
+}
+
 # A logged out user hitting a @login_required page lands here instead of a 404 (#77).
 # A PO is met when every one of its components reaches this score (MÜDEK 3.3,
 # docs/decisions/0006). Red on the profile means below it.
@@ -78,6 +88,25 @@ EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '0') == '1'
 # Grades are saved before the email goes out; a mail server that does not
 # answer must not hold the instructor's request.
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT') or '10')
+# Render's free plan blocks the SMTP ports, so there the emails go out over https (mail.py).
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
+if BREVO_API_KEY:
+    EMAIL_BACKEND = 'grading.mail.BrevoBackend'
+# Instructors can ask for a sign-in link by email (email_signin.py). Off without a way to send it.
+EMAIL_SIGN_IN = os.environ.get('EMAIL_SIGN_IN', '0') == '1'
+# Where messages from the users go (support.py). Empty: the pages do not offer to write one.
+SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '')
+
+# Typed questions about the scores are answered by Claude (assistant.py). Without a
+# key nothing leaves the server and the page answers by itself.
+CLAUDE_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-opus-5-6")
+
+# "Open in Google Sheets" makes the sheet in the instructor's own Drive (sheets.js). The id is public; without one the
+# page downloads the workbook and says where to drop it. Google's sign-in window needs to talk back to the page.
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
+if GOOGLE_CLIENT_ID:
+    SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 
 # The Bologna course catalogue LOs and LO-PO levels are read from (#85, #86):
 # Acıbadem's Proliz OIBS, Computer Engineering (English).
@@ -96,6 +125,11 @@ ALMS_GRADEBOOK_LOADER = (
 # or the head, as accounts that have no password. Never set it with real data.
 DEMO = os.environ.get('DEMO', '0') == '1'
 
+# Where a phone finds this server when the page itself was opened as localhost (http://192.168.1.20:8000).
+PHONE_BASE_URL = os.environ.get('PHONE_BASE_URL', '').rstrip('/')
+
+# The email or the username in one field (signin_backend.py). The second one is named by views and tests that sign in directly.
+AUTHENTICATION_BACKENDS = ['grading.signin_backend.EmailOrName', 'django.contrib.auth.backends.ModelBackend']
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
@@ -215,7 +249,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {
-        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'
+        'BACKEND': 'config.dev_static.DatedStaticFilesStorage'
         if DEBUG
         else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
     },

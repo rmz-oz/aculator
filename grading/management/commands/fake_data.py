@@ -28,7 +28,7 @@ COURSES = [
     ("CSE201", "Data Structures", 6),
     ("CSE202", "Algorithms", 6),
     ("CSE203", "Database Systems", 5),
-    ("CSE301", "Software Engineering", 6),
+    ("CSE304", "Software Engineering", 6),
     ("CSE302", "Operating Systems", 6),
     ("CSE303", "Computer Networks", 5),
 ]
@@ -55,7 +55,7 @@ LO_TEXTS = {
     "CSE203": ("Design a relational schema from requirements and normalise it",
                "Write SQL queries with joins, grouping and subqueries",
                "Explain transactions, isolation levels and indexes"),
-    "CSE301": ("Gather requirements and write them as user stories with acceptance criteria",
+    "CSE304": ("Gather requirements and write them as user stories with acceptance criteria",
                "Plan and run a project in sprints with a team",
                "Test software at the unit, integration and system level"),
     "CSE302": ("Explain processes, threads and scheduling",
@@ -106,7 +106,6 @@ class Command(BaseCommand):
                 username=username,
                 defaults={
                     "first_name": f"Student{i + 1}",
-                    "last_name": "Demo",
                     "email": f"{username}@example.com",
                     "is_active": True,
                 },

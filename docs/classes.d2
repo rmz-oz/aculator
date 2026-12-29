@@ -66,6 +66,8 @@ Course: {
 CourseOffering: {
   shape: class
   "ects": "int"
+  "syllabus_text": "JSONField"
+  "beside": "JSONField"
   "save()": ""
   "clean()": ""
   style: {
@@ -92,6 +94,9 @@ Assessment: {
   shape: class
   "name": "str(100)"
   "max_score": "Decimal(6,2) >= 0.01"
+  "percent": "Decimal(5,2) 0..100"
+  "held_on": "DateField"
+  "questions": "JSONField"
   "term_grades()": ""
   "clean()": ""
   style: {
@@ -195,6 +200,8 @@ ScanSession: {
   shape: class
   "token": "str(40) unique"
   "question_max": "JSONField"
+  "covers": "BooleanField"
+  "parts": "JSONField"
   "created_at": "DateTimeField"
   style: {
     fill: "#0D1117"
@@ -207,12 +214,120 @@ ScanSession: {
 ScanSheet: {
   shape: class
   "student_number": "str(150)"
+  "name": "str(150)"
   "scores": "JSONField"
-  "written_total": "int"
+  "written_total": "FloatField"
   "confidence": "JSONField"
   "crops": "JSONField"
   "edited": "JSONField"
+  "absent": "BooleanField"
   "updated_at": "DateTimeField"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+QuestionScore: {
+  shape: class
+  "score": "Decimal(18,15)"
+  "grade_score": "Decimal(7,2)"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+PlanItem: {
+  shape: class
+  "kind": "choice(lecture, homework, project, exam)"
+  "week": "int"
+  "date": "DateField"
+  "given_on": "DateField"
+  "title": "str(200)"
+  "title_tr": "str(200)"
+  "clean()": ""
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+CourseFile: {
+  shape: class
+  "kind": "choice(syllabus, homework, material, solution)"
+  "name": "str(150)"
+  "content_type": "str(100)"
+  "size": "int"
+  "data": "BinaryField"
+  "found": "JSONField"
+  "created_at": "DateTimeField"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+MarkReminder: {
+  shape: class
+  "sent_at": "DateTimeField"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+HeadRequest: {
+  shape: class
+  "text": "text"
+  "sent_at": "DateTimeField"
+  "done_at": "DateTimeField"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+GraduatingStudent: {
+  shape: class
+  "year": "int"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+CourseSyllabus: {
+  shape: class
+  "data": "JSONField"
+  "read_at": "DateTimeField"
+  style: {
+    fill: "#0D1117"
+    stroke: "#FFFFFF"
+    font-color: "#FFFFFF"
+    font-size: 16
+  }
+}
+
+DepartmentTarget: {
+  shape: class
+  "value": "int 1..100"
+  "reason": "text"
+  "changed_at": "DateTimeField"
   style: {
     fill: "#0D1117"
     stroke: "#FFFFFF"
@@ -335,6 +450,76 @@ ScanSession -> User: "created_by" {
 ScanSheet -> ScanSession: "session" {
   source-arrowhead.label: "*"
   target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+QuestionScore -> Enrollment: "enrollment" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+QuestionScore -> Assessment: "assessment" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+QuestionScore -> LearningOutcome: "learning_outcome" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+PlanItem -> CourseOffering: "offering" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+PlanItem -> CourseFile: "source" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "0..1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+CourseFile -> CourseOffering: "offering" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+CourseFile -> User: "uploaded_by" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "0..1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+MarkReminder -> Assessment: "assessment" {
+  source-arrowhead.label: "1"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+MarkReminder -> User: "sent_by" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "0..1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+HeadRequest -> User: "to" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+HeadRequest -> User: "sent_by" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "0..1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+GraduatingStudent -> User: "student" {
+  source-arrowhead.label: "1"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+CourseSyllabus -> Course: "course" {
+  source-arrowhead.label: "1"
+  target-arrowhead.label: "1"
+  style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
+}
+DepartmentTarget -> User: "changed_by" {
+  source-arrowhead.label: "*"
+  target-arrowhead.label: "0..1"
   style: {stroke: "#41464E"; stroke-width: 2; font-color: "#41464E"}
 }
 CourseOffering -> User: "instructors" {

@@ -43,7 +43,7 @@ def _whole(value):
 
 
 def elif_example(target):
-    """The example's numbers; `target` is settings.PO_TARGET, so "met" is the app's own verdict."""
+    """The example's numbers; `target` is po_target(), so "met" is the app's own verdict."""
     lo, components, _, _ = calculate_course(GRADES, LO_WEIGHTS, LEVELS)
     po = po_display_scores(components)
 

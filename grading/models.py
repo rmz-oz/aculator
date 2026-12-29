@@ -70,7 +70,7 @@ class Course(models.Model):
     ects = models.PositiveSmallIntegerField()
     is_elective = models.BooleanField(default=False)
     # The class report's "share at or above" uses this; empty falls back to
-    # settings.PO_TARGET, the department-wide default (#20).
+    # the department-wide target (target.py, #20).
     threshold = models.PositiveSmallIntegerField(
         null=True, blank=True,
         validators=[MaxValueValidator(100)],
@@ -113,6 +113,13 @@ class CourseOffering(models.Model):
     instructors = models.ManyToManyField(
         settings.AUTH_USER_MODEL, blank=True, related_name="teaching"
     )
+
+    # What the instructor wrote over the catalogue's text: {"objective", "reading", "weeks"} (course_syllabus.py).
+    syllabus_text = models.JSONField(default=dict, blank=True, editable=False)
+
+    # What the instructor keeps beside the marks in the workbook, by student: {"attendance", "letter", "note",
+    # "work": {assessment id: percent}} (workbook.py). It is not part of any score.
+    beside = models.JSONField(default=dict, blank=True, editable=False)
 
     class Meta:
         ordering = ("-term__year", "term__season", "course__code")
@@ -171,6 +178,14 @@ class Assessment(models.Model):
         max_digits=6, decimal_places=2, default=100,
         validators=[MinValueValidator(Decimal("0.01"))],
     )
+    percent = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="Its share of the course grade, as the syllabus says. Outcome scores do not use it.",
+    )
+    held_on = models.DateField(null=True, blank=True, help_text="The day of the exam, or the day it was due.")
+    # The exam's own parts: [{"name": "A", "topic": "", "max": 20, "los": {"LO1": 4}}], levels 0 to 5.
+    questions = models.JSONField(default=list, blank=True)
     # A makeup (bütünleme) replaces the final for the students who take it
     # (#105, decision 0011): a graded score here leaves `replaces` out of
     # that student's calculation. Same offering, and no chains.
@@ -509,10 +524,21 @@ class ScanSession(models.Model):
     assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="scan_sessions")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     question_max = models.JSONField()  # the most points per question, e.g. [15, 17, 16]
+    # The exam's own cover pages, read by Claude (cover.py). The first one says what the parts are.
+    covers = models.BooleanField(default=False)
+    parts = models.JSONField(default=list, blank=True)  # labels, e.g. ["A", "B1"]; empty means Q1, Q2
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.assessment} scan {self.created_at:%Y-%m-%d %H:%M}"
+
+    @property
+    def labels(self):
+        return self.parts or [f"Q{i + 1}" for i in range(len(self.question_max))]
+
+    @property
+    def columns(self):
+        return list(zip(self.labels, self.question_max, strict=True))
 
 
 class ScanSheet(models.Model):
@@ -520,11 +546,13 @@ class ScanSheet(models.Model):
 
     session = models.ForeignKey(ScanSession, on_delete=models.CASCADE, related_name="sheets")
     student_number = models.CharField(max_length=150)
+    name = models.CharField(max_length=150, blank=True)  # as written on a cover page
     scores = models.JSONField()  # one per question: a number, or None for an empty box
-    written_total = models.IntegerField(null=True, blank=True)
+    written_total = models.FloatField(null=True, blank=True)
     confidence = models.JSONField()  # per question then the total, 0 to 1
     crops = models.JSONField(default=list)  # small PNG data URLs of the boxes, same order
     edited = models.JSONField(default=list)  # question indexes the instructor typed
+    absent = models.BooleanField(default=False)  # did not sit the exam; the marks are then empty
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -532,3 +560,142 @@ class ScanSheet(models.Model):
 
     def __str__(self):
         return f"{self.student_number}: {self.scores}"
+
+
+class QuestionScore(models.Model):
+    """What the questions of an exam say about one LO for one student, in percent (question_scores.py)."""
+
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE, related_name="question_scores")
+    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="question_scores")
+    learning_outcome = models.ForeignKey(LearningOutcome, on_delete=models.CASCADE, related_name="question_scores")
+    score = models.DecimalField(max_digits=18, decimal_places=15)
+    grade_score = models.DecimalField(max_digits=7, decimal_places=2)  # the course mark it belongs to
+
+    class Meta:
+        constraints = (models.UniqueConstraint(fields=["enrollment", "assessment", "learning_outcome"], name="one_question_score"),)
+
+    def __str__(self):
+        return f"{self.enrollment_id}, {self.assessment_id}, {self.learning_outcome_id}: {self.score}"
+
+
+class PlanItem(models.Model):
+    """One line of a course's weekly plan: a lecture, or something handed in or sat on a day."""
+
+    class Kind(models.TextChoices):
+        LECTURE = "lecture", _("Lecture")
+        HOMEWORK = "homework", _("Homework")
+        PROJECT = "project", _("Project")
+        EXAM = "exam", _("Exam")
+
+    offering = models.ForeignKey(CourseOffering, on_delete=models.CASCADE, related_name="plan")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    week = models.PositiveSmallIntegerField(null=True, blank=True, help_text="The course's own week number, for a lecture.")
+    date = models.DateField(help_text="The day of the lecture or exam, or the day it is due.")
+    given_on = models.DateField(null=True, blank=True, help_text="For homework: the day it is handed out.")
+    title = models.CharField(max_length=200)
+    title_tr = models.CharField(max_length=200, blank=True)
+    # The syllabus it was read from. Deleting the file takes its days off the calendar.
+    source = models.ForeignKey("CourseFile", null=True, blank=True, editable=False, on_delete=models.CASCADE, related_name="days")
+
+    class Meta:
+        ordering = ("date", "kind", "pk")
+
+    def __str__(self):
+        return f"{self.offering} / {self.date} {self.title}"
+
+    def clean(self):
+        if self.given_on and self.given_on > self.date:
+            raise ValidationError({"given_on": "It cannot be handed out after the day it is due."})
+
+
+class CourseFile(models.Model):
+    """A file an instructor put on a course: the syllabus, a homework sheet, notes, or a solution.
+
+    Kept in the database, because the server's own disk is emptied at every deploy.
+    """
+
+    class Kind(models.TextChoices):
+        SYLLABUS = "syllabus", _("Syllabus")
+        HOMEWORK = "homework", _("Homework")
+        MATERIAL = "material", _("Course material")
+        SOLUTION = "solution", _("Solution, instructors only")
+
+    offering = models.ForeignKey(CourseOffering, on_delete=models.CASCADE, related_name="files")
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    name = models.CharField(max_length=150)
+    content_type = models.CharField(max_length=100)
+    size = models.PositiveIntegerField()
+    data = models.BinaryField()
+    # What Claude read in a syllabus, until the instructor puts it on the calendar (agent.py).
+    found = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("kind", "-created_at", "-pk")
+
+    def __str__(self):
+        return f"{self.offering} / {self.name}"
+
+
+class MarkReminder(models.Model):
+    """The head asked for the marks of this work; its instructors see it on their first page until the marks are in."""
+
+    assessment = models.OneToOneField(Assessment, on_delete=models.CASCADE, related_name="reminder")
+    sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    sent_at = models.DateTimeField()
+
+    def __str__(self):
+        return f"{self.assessment} / {self.sent_at:%Y-%m-%d}"
+
+
+class HeadRequest(models.Model):
+    """What the head asks an instructor to complete before an accreditation visit; on their first page until they say it is done."""
+
+    to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="head_requests")
+    sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    text = models.TextField()
+    sent_at = models.DateTimeField()
+    done_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = (models.UniqueConstraint(fields=["to"], condition=models.Q(done_at=None), name="uniq_open_head_request"),)
+
+    def __str__(self):
+        return f"{self.to} / {self.sent_at:%Y-%m-%d}"
+
+
+class GraduatingStudent(models.Model):
+    """A student on the head's list of the class about to graduate (MÜDEK 3.3.3)."""
+
+    student = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="graduating")
+    year = models.PositiveSmallIntegerField()
+
+    class Meta:
+        ordering = ("student__username",)
+
+    def __str__(self):
+        return f"{self.student} / {self.year}"
+
+
+class CourseSyllabus(models.Model):
+    """What the university's catalogue says about a course, in both languages (bologna.fetch_details, course_syllabus.py)."""
+
+    course = models.OneToOneField(Course, on_delete=models.CASCADE, related_name="syllabus")
+    data = models.JSONField()
+    read_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.course.code}, catalogue"
+
+
+class DepartmentTarget(models.Model):
+    """The score the department wants every outcome to reach. Every change is a row, the newest is in force (target.py)."""
+
+    value = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(100)])
+    reason = models.TextField(blank=True)
+    changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    changed_at = models.DateTimeField()
+
+    def __str__(self):
+        return f"{self.value} from {self.changed_at:%Y-%m-%d}"

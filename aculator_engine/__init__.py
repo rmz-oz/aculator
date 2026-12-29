@@ -36,7 +36,7 @@ def grouped_means(groups):
     return results
 
 
-def calculate_course(grades, lo_weights, component_weights):
+def calculate_course(grades, lo_weights, component_weights, question_scores=None):
     """Return LO scores, component scores, LO counts, and PO counts.
 
     grades maps assessment IDs to (score, max_score). max_score must be
@@ -44,7 +44,10 @@ def calculate_course(grades, lo_weights, component_weights):
     do not count (missing, or replaced by a makeup).
     lo_weights contains (assessment_id, lo_id, weight) rows.
     component_weights contains (lo_id, (po_code, component_code), level) rows.
+    question_scores maps (assessment_id, lo_id) to the percentage the questions
+    give that LO; without one the LO takes the percentage of the whole assessment.
     """
+    question_scores = question_scores or {}
     percentages = {
         assessment_id: score / max_score * HUNDRED
         for assessment_id, (score, max_score) in grades.items()
@@ -54,7 +57,8 @@ def calculate_course(grades, lo_weights, component_weights):
     lo_assessment_ids = defaultdict(set)
     for assessment_id, lo_id, weight in lo_weights:
         if assessment_id in percentages and weight > ZERO:
-            per_lo[lo_id].append((percentages[assessment_id], weight))
+            score = question_scores.get((assessment_id, lo_id), percentages[assessment_id])
+            per_lo[lo_id].append((score, weight))
             lo_assessment_ids[lo_id].add(assessment_id)
 
     lo_scores = grouped_means(per_lo)
